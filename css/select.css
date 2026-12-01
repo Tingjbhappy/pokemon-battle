@@ -1048,3 +1048,210 @@
   background-color: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
 }
+
+/* === 移动端响应式适配 === */
+@media screen and (max-width: 768px) {
+  #select-screen {
+    padding: 8px;
+  }
+
+  .select-header h1 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  .select-toolbar {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .current-player {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .player-switch-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .audio-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  /* 布局改为纵向堆叠 */
+  .select-main {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 队伍栏改为横向，固定在顶部 */
+  .team-sidebar {
+    width: 100%;
+    flex-direction: row;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .trainer-card {
+    flex-shrink: 0;
+    width: 90px;
+    padding: 4px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .trainer-sprite {
+    width: 50px;
+    height: 60px;
+    margin: 0 auto;
+  }
+
+  .trainer-info {
+    text-align: center;
+  }
+
+  .trainer-name {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .team-panel {
+    flex: 1;
+    padding: 6px;
+    max-height: 100px;
+  }
+
+  .team-panel h3 {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .team-slot {
+    min-height: 40px;
+    padding: 3px 4px;
+  }
+
+  .slot-sprite {
+    width: 28px;
+    height: 28px;
+  }
+
+  .slot-name {
+    font-size: 10px;
+  }
+
+  .slot-order {
+    width: 14px;
+    height: 14px;
+    font-size: 8px;
+    line-height: 14px;
+  }
+
+  .slot-move-btn {
+    width: 14px;
+    height: 11px;
+    font-size: 7px;
+    line-height: 11px;
+  }
+
+  .slot-remove {
+    font-size: 13px;
+  }
+
+  /* 精灵列表区域 */
+  .pokemon-list {
+    flex: 1;
+    min-height: 0;
+  }
+
+  #pokemon-search {
+    padding: 6px 28px 6px 10px;
+    font-size: 12px;
+  }
+
+  /* 网格改为4列 */
+  .pokemon-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .pokemon-card {
+    padding: 3px;
+    border-radius: 6px;
+  }
+
+  .sprite-container {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 2px;
+  }
+
+  .card-name {
+    font-size: 9px;
+  }
+
+  .card-dex {
+    font-size: 8px;
+  }
+
+  /* 详情面板改为底部弹出 */
+  .pokemon-detail {
+    width: 100%;
+    max-height: 45vh;
+    border-radius: 12px 12px 0 0;
+    padding: 10px;
+  }
+
+  .detail-sprite {
+    width: 72px;
+    height: 72px;
+  }
+
+  .pokemon-detail h3 {
+    font-size: 15px;
+  }
+
+  .stat-row {
+    font-size: 11px;
+  }
+
+  .move-detail {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+
+  .select-btn {
+    padding: 8px;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  #start-battle-btn {
+    padding: 10px 24px;
+    font-size: 15px;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sprite-container {
+    width: 36px;
+    height: 36px;
+  }
+
+  .trainer-card {
+    width: 75px;
+  }
+
+  .trainer-sprite {
+    width: 42px;
+    height: 50px;
+  }
+}
