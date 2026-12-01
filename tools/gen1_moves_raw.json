@@ -1,0 +1,3184 @@
+[
+  {
+    "id": 1,
+    "moves": [
+      "sweet-scent",
+      "growth",
+      "synthesis",
+      "solar-beam"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "growl(4)",
+      "leech-seed(7)",
+      "vine-whip(10)",
+      "poison-powder(15)",
+      "sleep-powder(15)",
+      "razor-leaf(20)",
+      "sweet-scent(25)",
+      "growth(32)",
+      "synthesis(39)",
+      "solar-beam(46)"
+    ]
+  },
+  {
+    "id": 2,
+    "moves": [
+      "sweet-scent",
+      "growth",
+      "synthesis",
+      "solar-beam"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "growl(1)",
+      "leech-seed(1)",
+      "growl(4)",
+      "leech-seed(7)",
+      "vine-whip(10)",
+      "poison-powder(15)",
+      "sleep-powder(15)",
+      "razor-leaf(22)",
+      "sweet-scent(29)",
+      "growth(38)",
+      "synthesis(47)",
+      "solar-beam(56)"
+    ]
+  },
+  {
+    "id": 3,
+    "moves": [
+      "sweet-scent",
+      "growth",
+      "synthesis",
+      "solar-beam"
+    ],
+    "allLevelMoves": [
+      "vine-whip(1)",
+      "tackle(1)",
+      "growl(1)",
+      "leech-seed(1)",
+      "growl(4)",
+      "leech-seed(7)",
+      "vine-whip(10)",
+      "poison-powder(15)",
+      "sleep-powder(15)",
+      "razor-leaf(22)",
+      "sweet-scent(29)",
+      "growth(41)",
+      "synthesis(53)",
+      "solar-beam(65)"
+    ]
+  },
+  {
+    "id": 4,
+    "moves": [
+      "flamethrower",
+      "slash",
+      "dragon-rage",
+      "fire-spin"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "ember(7)",
+      "metal-claw(13)",
+      "smokescreen(19)",
+      "scary-face(25)",
+      "flamethrower(31)",
+      "slash(37)",
+      "dragon-rage(43)",
+      "fire-spin(49)"
+    ]
+  },
+  {
+    "id": 5,
+    "moves": [
+      "flamethrower",
+      "slash",
+      "dragon-rage",
+      "fire-spin"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "ember(1)",
+      "ember(7)",
+      "metal-claw(13)",
+      "smokescreen(20)",
+      "scary-face(27)",
+      "flamethrower(34)",
+      "slash(41)",
+      "dragon-rage(48)",
+      "fire-spin(55)"
+    ]
+  },
+  {
+    "id": 6,
+    "moves": [
+      "wing-attack",
+      "slash",
+      "dragon-rage",
+      "fire-spin"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "ember(1)",
+      "metal-claw(1)",
+      "heat-wave(1)",
+      "ember(7)",
+      "metal-claw(13)",
+      "smokescreen(20)",
+      "scary-face(27)",
+      "flamethrower(34)",
+      "wing-attack(36)",
+      "slash(44)",
+      "dragon-rage(54)",
+      "fire-spin(64)"
+    ]
+  },
+  {
+    "id": 7,
+    "moves": [
+      "protect",
+      "rain-dance",
+      "skull-bash",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(4)",
+      "bubble(7)",
+      "withdraw(10)",
+      "water-gun(13)",
+      "bite(18)",
+      "rapid-spin(23)",
+      "protect(28)",
+      "rain-dance(33)",
+      "skull-bash(40)",
+      "hydro-pump(47)"
+    ]
+  },
+  {
+    "id": 8,
+    "moves": [
+      "protect",
+      "rain-dance",
+      "skull-bash",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "bubble(1)",
+      "tail-whip(4)",
+      "bubble(7)",
+      "withdraw(10)",
+      "water-gun(13)",
+      "bite(19)",
+      "rapid-spin(25)",
+      "protect(31)",
+      "rain-dance(37)",
+      "skull-bash(45)",
+      "hydro-pump(53)"
+    ]
+  },
+  {
+    "id": 9,
+    "moves": [
+      "protect",
+      "rain-dance",
+      "skull-bash",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "withdraw(1)",
+      "bubble(1)",
+      "tail-whip(4)",
+      "bubble(7)",
+      "withdraw(10)",
+      "water-gun(13)",
+      "bite(19)",
+      "rapid-spin(25)",
+      "protect(31)",
+      "rain-dance(42)",
+      "skull-bash(55)",
+      "hydro-pump(68)"
+    ]
+  },
+  {
+    "id": 10,
+    "moves": [
+      "tackle",
+      "string-shot"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "string-shot(1)"
+    ]
+  },
+  {
+    "id": 11,
+    "moves": [
+      "harden",
+      "harden"
+    ],
+    "allLevelMoves": [
+      "harden(1)",
+      "harden(7)"
+    ]
+  },
+  {
+    "id": 12,
+    "moves": [
+      "gust",
+      "psybeam",
+      "safeguard",
+      "silver-wind"
+    ],
+    "allLevelMoves": [
+      "confusion(1)",
+      "confusion(10)",
+      "poison-powder(13)",
+      "stun-spore(14)",
+      "sleep-powder(15)",
+      "supersonic(18)",
+      "whirlwind(23)",
+      "gust(28)",
+      "psybeam(34)",
+      "safeguard(40)",
+      "silver-wind(47)"
+    ]
+  },
+  {
+    "id": 13,
+    "moves": [
+      "poison-sting",
+      "string-shot"
+    ],
+    "allLevelMoves": [
+      "poison-sting(1)",
+      "string-shot(1)"
+    ]
+  },
+  {
+    "id": 14,
+    "moves": [
+      "harden",
+      "harden"
+    ],
+    "allLevelMoves": [
+      "harden(1)",
+      "harden(7)"
+    ]
+  },
+  {
+    "id": 15,
+    "moves": [
+      "pursuit",
+      "pin-missile",
+      "agility",
+      "endeavor"
+    ],
+    "allLevelMoves": [
+      "fury-attack(1)",
+      "fury-attack(10)",
+      "focus-energy(15)",
+      "twineedle(20)",
+      "rage(25)",
+      "pursuit(30)",
+      "pin-missile(35)",
+      "agility(40)",
+      "endeavor(45)"
+    ]
+  },
+  {
+    "id": 16,
+    "moves": [
+      "wing-attack",
+      "feather-dance",
+      "agility",
+      "mirror-move"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "sand-attack(5)",
+      "gust(9)",
+      "quick-attack(13)",
+      "whirlwind(19)",
+      "wing-attack(25)",
+      "feather-dance(31)",
+      "agility(39)",
+      "mirror-move(47)"
+    ]
+  },
+  {
+    "id": 17,
+    "moves": [
+      "wing-attack",
+      "feather-dance",
+      "agility",
+      "mirror-move"
+    ],
+    "allLevelMoves": [
+      "gust(1)",
+      "sand-attack(1)",
+      "tackle(1)",
+      "sand-attack(5)",
+      "gust(9)",
+      "quick-attack(13)",
+      "whirlwind(20)",
+      "wing-attack(27)",
+      "feather-dance(34)",
+      "agility(43)",
+      "mirror-move(52)"
+    ]
+  },
+  {
+    "id": 18,
+    "moves": [
+      "wing-attack",
+      "feather-dance",
+      "agility",
+      "mirror-move"
+    ],
+    "allLevelMoves": [
+      "gust(1)",
+      "sand-attack(1)",
+      "tackle(1)",
+      "quick-attack(1)",
+      "sand-attack(5)",
+      "gust(9)",
+      "quick-attack(13)",
+      "whirlwind(20)",
+      "wing-attack(27)",
+      "feather-dance(34)",
+      "agility(48)",
+      "mirror-move(62)"
+    ]
+  },
+  {
+    "id": 19,
+    "moves": [
+      "focus-energy",
+      "pursuit",
+      "super-fang",
+      "endeavor"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "quick-attack(7)",
+      "hyper-fang(13)",
+      "focus-energy(20)",
+      "pursuit(27)",
+      "super-fang(34)",
+      "endeavor(41)"
+    ]
+  },
+  {
+    "id": 20,
+    "moves": [
+      "scary-face",
+      "pursuit",
+      "super-fang",
+      "endeavor"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "quick-attack(1)",
+      "quick-attack(7)",
+      "hyper-fang(13)",
+      "scary-face(20)",
+      "pursuit(30)",
+      "super-fang(40)",
+      "endeavor(50)"
+    ]
+  },
+  {
+    "id": 21,
+    "moves": [
+      "aerial-ace",
+      "mirror-move",
+      "drill-peck",
+      "agility"
+    ],
+    "allLevelMoves": [
+      "growl(1)",
+      "peck(1)",
+      "leer(7)",
+      "fury-attack(13)",
+      "pursuit(19)",
+      "aerial-ace(25)",
+      "mirror-move(31)",
+      "drill-peck(37)",
+      "agility(43)"
+    ]
+  },
+  {
+    "id": 22,
+    "moves": [
+      "pursuit",
+      "mirror-move",
+      "drill-peck",
+      "agility"
+    ],
+    "allLevelMoves": [
+      "fury-attack(1)",
+      "leer(1)",
+      "growl(1)",
+      "peck(1)",
+      "leer(7)",
+      "fury-attack(13)",
+      "pursuit(26)",
+      "mirror-move(32)",
+      "drill-peck(40)",
+      "agility(47)"
+    ]
+  },
+  {
+    "id": 23,
+    "moves": [
+      "stockpile",
+      "spit-up",
+      "swallow",
+      "haze"
+    ],
+    "allLevelMoves": [
+      "wrap(1)",
+      "leer(1)",
+      "poison-sting(8)",
+      "bite(13)",
+      "glare(20)",
+      "screech(25)",
+      "acid(32)",
+      "stockpile(37)",
+      "spit-up(37)",
+      "swallow(37)",
+      "haze(44)"
+    ]
+  },
+  {
+    "id": 24,
+    "moves": [
+      "stockpile",
+      "spit-up",
+      "swallow",
+      "haze"
+    ],
+    "allLevelMoves": [
+      "wrap(1)",
+      "poison-sting(1)",
+      "leer(1)",
+      "bite(1)",
+      "poison-sting(8)",
+      "bite(13)",
+      "glare(20)",
+      "screech(28)",
+      "acid(38)",
+      "stockpile(46)",
+      "spit-up(46)",
+      "swallow(46)",
+      "haze(56)"
+    ]
+  },
+  {
+    "id": 25,
+    "moves": [
+      "thunderbolt",
+      "agility",
+      "thunder",
+      "light-screen"
+    ],
+    "allLevelMoves": [
+      "growl(1)",
+      "thunder-shock(1)",
+      "tail-whip(6)",
+      "thunder-wave(8)",
+      "quick-attack(11)",
+      "double-team(15)",
+      "slam(20)",
+      "thunderbolt(26)",
+      "agility(33)",
+      "thunder(41)",
+      "light-screen(50)"
+    ]
+  },
+  {
+    "id": 26,
+    "moves": [
+      "tail-whip",
+      "thunder-shock",
+      "thunderbolt",
+      "quick-attack"
+    ],
+    "allLevelMoves": [
+      "tail-whip(1)",
+      "thunder-shock(1)",
+      "thunderbolt(1)",
+      "quick-attack(1)"
+    ]
+  },
+  {
+    "id": 27,
+    "moves": [
+      "swift",
+      "fury-swipes",
+      "sand-tomb",
+      "sandstorm"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "defense-curl(6)",
+      "sand-attack(11)",
+      "poison-sting(17)",
+      "slash(23)",
+      "swift(30)",
+      "fury-swipes(37)",
+      "sand-tomb(45)",
+      "sandstorm(53)"
+    ]
+  },
+  {
+    "id": 28,
+    "moves": [
+      "swift",
+      "fury-swipes",
+      "sand-tomb",
+      "sandstorm"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "sand-attack(1)",
+      "defense-curl(1)",
+      "defense-curl(6)",
+      "sand-attack(11)",
+      "poison-sting(17)",
+      "slash(24)",
+      "swift(33)",
+      "fury-swipes(42)",
+      "sand-tomb(52)",
+      "sandstorm(62)"
+    ]
+  },
+  {
+    "id": 29,
+    "moves": [
+      "helping-hand",
+      "fury-swipes",
+      "flatter",
+      "crunch"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "tail-whip(8)",
+      "double-kick(12)",
+      "poison-sting(17)",
+      "bite(20)",
+      "helping-hand(23)",
+      "fury-swipes(30)",
+      "flatter(38)",
+      "crunch(47)"
+    ]
+  },
+  {
+    "id": 30,
+    "moves": [
+      "helping-hand",
+      "fury-swipes",
+      "flatter",
+      "crunch"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "tail-whip(8)",
+      "double-kick(12)",
+      "poison-sting(18)",
+      "bite(22)",
+      "helping-hand(26)",
+      "fury-swipes(34)",
+      "flatter(43)",
+      "crunch(53)"
+    ]
+  },
+  {
+    "id": 31,
+    "moves": [
+      "tail-whip",
+      "poison-sting",
+      "body-slam",
+      "superpower"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "double-kick(1)",
+      "tail-whip(1)",
+      "poison-sting(1)",
+      "body-slam(22)",
+      "superpower(43)"
+    ]
+  },
+  {
+    "id": 32,
+    "moves": [
+      "helping-hand",
+      "fury-attack",
+      "flatter",
+      "horn-drill"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "peck(1)",
+      "focus-energy(8)",
+      "double-kick(12)",
+      "poison-sting(17)",
+      "horn-attack(20)",
+      "helping-hand(23)",
+      "fury-attack(30)",
+      "flatter(38)",
+      "horn-drill(47)"
+    ]
+  },
+  {
+    "id": 33,
+    "moves": [
+      "helping-hand",
+      "fury-attack",
+      "flatter",
+      "horn-drill"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "peck(1)",
+      "focus-energy(8)",
+      "double-kick(12)",
+      "poison-sting(18)",
+      "horn-attack(22)",
+      "helping-hand(26)",
+      "fury-attack(34)",
+      "flatter(43)",
+      "horn-drill(53)"
+    ]
+  },
+  {
+    "id": 34,
+    "moves": [
+      "peck",
+      "focus-energy",
+      "thrash",
+      "megahorn"
+    ],
+    "allLevelMoves": [
+      "double-kick(1)",
+      "poison-sting(1)",
+      "peck(1)",
+      "focus-energy(1)",
+      "thrash(22)",
+      "megahorn(43)"
+    ]
+  },
+  {
+    "id": 35,
+    "moves": [
+      "cosmic-power",
+      "moonlight",
+      "light-screen",
+      "meteor-mash"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "growl(1)",
+      "encore(5)",
+      "sing(9)",
+      "double-slap(13)",
+      "follow-me(17)",
+      "minimize(21)",
+      "defense-curl(25)",
+      "metronome(29)",
+      "cosmic-power(33)",
+      "moonlight(37)",
+      "light-screen(41)",
+      "meteor-mash(45)"
+    ]
+  },
+  {
+    "id": 36,
+    "moves": [
+      "double-slap",
+      "sing",
+      "minimize",
+      "metronome"
+    ],
+    "allLevelMoves": [
+      "double-slap(1)",
+      "sing(1)",
+      "minimize(1)",
+      "metronome(1)"
+    ]
+  },
+  {
+    "id": 37,
+    "moves": [
+      "flamethrower",
+      "safeguard",
+      "grudge",
+      "fire-spin"
+    ],
+    "allLevelMoves": [
+      "ember(1)",
+      "tail-whip(5)",
+      "roar(9)",
+      "quick-attack(13)",
+      "will-o-wisp(17)",
+      "confuse-ray(21)",
+      "imprison(25)",
+      "flamethrower(29)",
+      "safeguard(33)",
+      "grudge(37)",
+      "fire-spin(41)"
+    ]
+  },
+  {
+    "id": 38,
+    "moves": [
+      "quick-attack",
+      "confuse-ray",
+      "safeguard",
+      "fire-spin"
+    ],
+    "allLevelMoves": [
+      "ember(1)",
+      "quick-attack(1)",
+      "confuse-ray(1)",
+      "safeguard(1)",
+      "fire-spin(45)"
+    ]
+  },
+  {
+    "id": 39,
+    "moves": [
+      "body-slam",
+      "mimic",
+      "hyper-voice",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "sing(1)",
+      "defense-curl(4)",
+      "pound(9)",
+      "disable(14)",
+      "rollout(19)",
+      "double-slap(24)",
+      "rest(29)",
+      "body-slam(34)",
+      "mimic(39)",
+      "hyper-voice(44)",
+      "double-edge(49)"
+    ]
+  },
+  {
+    "id": 40,
+    "moves": [
+      "double-slap",
+      "sing",
+      "disable",
+      "defense-curl"
+    ],
+    "allLevelMoves": [
+      "double-slap(1)",
+      "sing(1)",
+      "disable(1)",
+      "defense-curl(1)"
+    ]
+  },
+  {
+    "id": 41,
+    "moves": [
+      "air-cutter",
+      "mean-look",
+      "poison-fang",
+      "haze"
+    ],
+    "allLevelMoves": [
+      "leech-life(1)",
+      "astonish(6)",
+      "supersonic(11)",
+      "bite(16)",
+      "wing-attack(21)",
+      "confuse-ray(26)",
+      "air-cutter(31)",
+      "mean-look(36)",
+      "poison-fang(41)",
+      "haze(46)"
+    ]
+  },
+  {
+    "id": 42,
+    "moves": [
+      "air-cutter",
+      "mean-look",
+      "poison-fang",
+      "haze"
+    ],
+    "allLevelMoves": [
+      "supersonic(1)",
+      "screech(1)",
+      "leech-life(1)",
+      "astonish(1)",
+      "astonish(6)",
+      "supersonic(11)",
+      "bite(16)",
+      "wing-attack(21)",
+      "confuse-ray(28)",
+      "air-cutter(35)",
+      "mean-look(42)",
+      "poison-fang(49)",
+      "haze(56)"
+    ]
+  },
+  {
+    "id": 43,
+    "moves": [
+      "sleep-powder",
+      "acid",
+      "moonlight",
+      "petal-dance"
+    ],
+    "allLevelMoves": [
+      "absorb(1)",
+      "sweet-scent(7)",
+      "poison-powder(14)",
+      "stun-spore(16)",
+      "sleep-powder(18)",
+      "acid(23)",
+      "moonlight(32)",
+      "petal-dance(39)"
+    ]
+  },
+  {
+    "id": 44,
+    "moves": [
+      "sleep-powder",
+      "acid",
+      "moonlight",
+      "petal-dance"
+    ],
+    "allLevelMoves": [
+      "absorb(1)",
+      "poison-powder(1)",
+      "sweet-scent(1)",
+      "sweet-scent(7)",
+      "poison-powder(14)",
+      "stun-spore(16)",
+      "sleep-powder(18)",
+      "acid(24)",
+      "moonlight(35)",
+      "petal-dance(44)"
+    ]
+  },
+  {
+    "id": 45,
+    "moves": [
+      "mega-drain",
+      "stun-spore",
+      "aromatherapy",
+      "petal-dance"
+    ],
+    "allLevelMoves": [
+      "absorb(1)",
+      "mega-drain(1)",
+      "stun-spore(1)",
+      "aromatherapy(1)",
+      "petal-dance(44)"
+    ]
+  },
+  {
+    "id": 46,
+    "moves": [
+      "slash",
+      "growth",
+      "giga-drain",
+      "aromatherapy"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "stun-spore(7)",
+      "poison-powder(13)",
+      "leech-life(19)",
+      "spore(25)",
+      "slash(31)",
+      "growth(37)",
+      "giga-drain(43)",
+      "aromatherapy(49)"
+    ]
+  },
+  {
+    "id": 47,
+    "moves": [
+      "slash",
+      "growth",
+      "giga-drain",
+      "aromatherapy"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "poison-powder(1)",
+      "stun-spore(1)",
+      "stun-spore(7)",
+      "poison-powder(13)",
+      "leech-life(19)",
+      "spore(27)",
+      "slash(35)",
+      "growth(43)",
+      "giga-drain(51)",
+      "aromatherapy(59)"
+    ]
+  },
+  {
+    "id": 48,
+    "moves": [
+      "stun-spore",
+      "psybeam",
+      "sleep-powder",
+      "psychic"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "disable(1)",
+      "foresight(1)",
+      "supersonic(9)",
+      "confusion(17)",
+      "poison-powder(20)",
+      "leech-life(25)",
+      "stun-spore(28)",
+      "psybeam(33)",
+      "sleep-powder(36)",
+      "psychic(41)"
+    ]
+  },
+  {
+    "id": 49,
+    "moves": [
+      "gust",
+      "psybeam",
+      "sleep-powder",
+      "psychic"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "supersonic(1)",
+      "disable(1)",
+      "foresight(1)",
+      "silver-wind(1)",
+      "supersonic(9)",
+      "confusion(17)",
+      "poison-powder(20)",
+      "leech-life(25)",
+      "stun-spore(28)",
+      "gust(31)",
+      "psybeam(36)",
+      "sleep-powder(42)",
+      "psychic(52)"
+    ]
+  },
+  {
+    "id": 50,
+    "moves": [
+      "mud-slap",
+      "slash",
+      "earthquake",
+      "fissure"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "sand-attack(1)",
+      "growl(5)",
+      "magnitude(9)",
+      "dig(17)",
+      "fury-swipes(21)",
+      "mud-slap(25)",
+      "slash(33)",
+      "earthquake(41)",
+      "fissure(49)"
+    ]
+  },
+  {
+    "id": 51,
+    "moves": [
+      "sand-tomb",
+      "slash",
+      "earthquake",
+      "fissure"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "sand-attack(1)",
+      "growl(1)",
+      "tri-attack(1)",
+      "growl(5)",
+      "magnitude(9)",
+      "dig(17)",
+      "fury-swipes(21)",
+      "mud-slap(25)",
+      "sand-tomb(26)",
+      "slash(38)",
+      "earthquake(51)",
+      "fissure(64)"
+    ]
+  },
+  {
+    "id": 52,
+    "moves": [
+      "fury-swipes",
+      "slash",
+      "fake-out",
+      "swagger"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "growl(1)",
+      "bite(10)",
+      "pay-day(18)",
+      "feint-attack(25)",
+      "screech(31)",
+      "fury-swipes(36)",
+      "slash(40)",
+      "fake-out(43)",
+      "swagger(45)"
+    ]
+  },
+  {
+    "id": 53,
+    "moves": [
+      "fury-swipes",
+      "slash",
+      "fake-out",
+      "swagger"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "bite(1)",
+      "growl(1)",
+      "bite(10)",
+      "pay-day(18)",
+      "feint-attack(25)",
+      "screech(34)",
+      "fury-swipes(42)",
+      "slash(49)",
+      "fake-out(55)",
+      "swagger(61)"
+    ]
+  },
+  {
+    "id": 54,
+    "moves": [
+      "screech",
+      "psych-up",
+      "fury-swipes",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "water-sport(1)",
+      "tail-whip(5)",
+      "disable(10)",
+      "confusion(16)",
+      "screech(23)",
+      "psych-up(31)",
+      "fury-swipes(40)",
+      "hydro-pump(50)"
+    ]
+  },
+  {
+    "id": 55,
+    "moves": [
+      "screech",
+      "psych-up",
+      "fury-swipes",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "tail-whip(1)",
+      "disable(1)",
+      "water-sport(1)",
+      "tail-whip(5)",
+      "disable(10)",
+      "confusion(16)",
+      "screech(23)",
+      "psych-up(31)",
+      "fury-swipes(44)",
+      "hydro-pump(58)"
+    ]
+  },
+  {
+    "id": 56,
+    "moves": [
+      "cross-chop",
+      "swagger",
+      "screech",
+      "thrash"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "leer(1)",
+      "low-kick(6)",
+      "karate-chop(11)",
+      "fury-swipes(16)",
+      "focus-energy(21)",
+      "seismic-toss(26)",
+      "cross-chop(31)",
+      "swagger(36)",
+      "screech(41)",
+      "thrash(46)"
+    ]
+  },
+  {
+    "id": 57,
+    "moves": [
+      "cross-chop",
+      "swagger",
+      "screech",
+      "thrash"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "leer(1)",
+      "low-kick(1)",
+      "rage(1)",
+      "low-kick(6)",
+      "karate-chop(11)",
+      "fury-swipes(16)",
+      "focus-energy(21)",
+      "seismic-toss(26)",
+      "rage(28)",
+      "cross-chop(35)",
+      "swagger(44)",
+      "screech(53)",
+      "thrash(62)"
+    ]
+  },
+  {
+    "id": 58,
+    "moves": [
+      "flame-wheel",
+      "helping-hand",
+      "agility",
+      "flamethrower"
+    ],
+    "allLevelMoves": [
+      "bite(1)",
+      "roar(1)",
+      "ember(7)",
+      "leer(13)",
+      "odor-sleuth(19)",
+      "take-down(25)",
+      "flame-wheel(31)",
+      "helping-hand(37)",
+      "agility(43)",
+      "flamethrower(49)"
+    ]
+  },
+  {
+    "id": 59,
+    "moves": [
+      "roar",
+      "ember",
+      "odor-sleuth",
+      "extreme-speed"
+    ],
+    "allLevelMoves": [
+      "bite(1)",
+      "roar(1)",
+      "ember(1)",
+      "odor-sleuth(1)",
+      "extreme-speed(49)"
+    ]
+  },
+  {
+    "id": 60,
+    "moves": [
+      "rain-dance",
+      "body-slam",
+      "belly-drum",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "bubble(1)",
+      "hypnosis(7)",
+      "water-gun(13)",
+      "double-slap(19)",
+      "rain-dance(25)",
+      "body-slam(31)",
+      "belly-drum(37)",
+      "hydro-pump(43)"
+    ]
+  },
+  {
+    "id": 61,
+    "moves": [
+      "rain-dance",
+      "body-slam",
+      "belly-drum",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "water-gun(1)",
+      "hypnosis(1)",
+      "bubble(1)",
+      "hypnosis(7)",
+      "water-gun(13)",
+      "double-slap(19)",
+      "rain-dance(27)",
+      "body-slam(35)",
+      "belly-drum(43)",
+      "hydro-pump(51)"
+    ]
+  },
+  {
+    "id": 62,
+    "moves": [
+      "submission",
+      "hypnosis",
+      "submission",
+      "mind-reader"
+    ],
+    "allLevelMoves": [
+      "double-slap(1)",
+      "water-gun(1)",
+      "submission(1)",
+      "hypnosis(1)",
+      "submission(35)",
+      "mind-reader(51)"
+    ]
+  },
+  {
+    "id": 63,
+    "moves": [
+      "teleport"
+    ],
+    "allLevelMoves": [
+      "teleport(1)"
+    ]
+  },
+  {
+    "id": 64,
+    "moves": [
+      "future-sight",
+      "role-play",
+      "psychic",
+      "trick"
+    ],
+    "allLevelMoves": [
+      "confusion(1)",
+      "teleport(1)",
+      "kinesis(1)",
+      "confusion(16)",
+      "disable(18)",
+      "psybeam(21)",
+      "reflect(23)",
+      "recover(25)",
+      "future-sight(30)",
+      "role-play(33)",
+      "psychic(36)",
+      "trick(43)"
+    ]
+  },
+  {
+    "id": 65,
+    "moves": [
+      "future-sight",
+      "calm-mind",
+      "psychic",
+      "trick"
+    ],
+    "allLevelMoves": [
+      "confusion(1)",
+      "teleport(1)",
+      "kinesis(1)",
+      "confusion(16)",
+      "disable(18)",
+      "psybeam(21)",
+      "reflect(23)",
+      "recover(25)",
+      "future-sight(30)",
+      "calm-mind(33)",
+      "psychic(36)",
+      "trick(43)"
+    ]
+  },
+  {
+    "id": 66,
+    "moves": [
+      "submission",
+      "cross-chop",
+      "scary-face",
+      "dynamic-punch"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "low-kick(1)",
+      "focus-energy(7)",
+      "karate-chop(13)",
+      "seismic-toss(19)",
+      "foresight(22)",
+      "revenge(25)",
+      "vital-throw(31)",
+      "submission(37)",
+      "cross-chop(40)",
+      "scary-face(43)",
+      "dynamic-punch(49)"
+    ]
+  },
+  {
+    "id": 67,
+    "moves": [
+      "submission",
+      "cross-chop",
+      "scary-face",
+      "dynamic-punch"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "low-kick(1)",
+      "focus-energy(1)",
+      "focus-energy(7)",
+      "karate-chop(13)",
+      "seismic-toss(19)",
+      "foresight(22)",
+      "revenge(25)",
+      "vital-throw(33)",
+      "submission(41)",
+      "cross-chop(46)",
+      "scary-face(51)",
+      "dynamic-punch(59)"
+    ]
+  },
+  {
+    "id": 68,
+    "moves": [
+      "submission",
+      "cross-chop",
+      "scary-face",
+      "dynamic-punch"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "low-kick(1)",
+      "focus-energy(1)",
+      "focus-energy(7)",
+      "karate-chop(13)",
+      "seismic-toss(19)",
+      "foresight(22)",
+      "revenge(25)",
+      "vital-throw(33)",
+      "submission(41)",
+      "cross-chop(46)",
+      "scary-face(51)",
+      "dynamic-punch(59)"
+    ]
+  },
+  {
+    "id": 69,
+    "moves": [
+      "acid",
+      "sweet-scent",
+      "razor-leaf",
+      "slam"
+    ],
+    "allLevelMoves": [
+      "vine-whip(1)",
+      "growth(6)",
+      "wrap(11)",
+      "sleep-powder(15)",
+      "poison-powder(17)",
+      "stun-spore(19)",
+      "acid(23)",
+      "sweet-scent(30)",
+      "razor-leaf(37)",
+      "slam(45)"
+    ]
+  },
+  {
+    "id": 70,
+    "moves": [
+      "acid",
+      "sweet-scent",
+      "razor-leaf",
+      "slam"
+    ],
+    "allLevelMoves": [
+      "vine-whip(1)",
+      "wrap(1)",
+      "growth(1)",
+      "growth(6)",
+      "wrap(11)",
+      "sleep-powder(15)",
+      "poison-powder(17)",
+      "stun-spore(19)",
+      "acid(24)",
+      "sweet-scent(33)",
+      "razor-leaf(42)",
+      "slam(54)"
+    ]
+  },
+  {
+    "id": 71,
+    "moves": [
+      "sweet-scent",
+      "stockpile",
+      "spit-up",
+      "swallow"
+    ],
+    "allLevelMoves": [
+      "vine-whip(1)",
+      "razor-leaf(1)",
+      "sleep-powder(1)",
+      "sweet-scent(1)",
+      "stockpile(1)",
+      "spit-up(1)",
+      "swallow(1)"
+    ]
+  },
+  {
+    "id": 72,
+    "moves": [
+      "wrap",
+      "barrier",
+      "screech",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "poison-sting(1)",
+      "supersonic(6)",
+      "constrict(12)",
+      "acid(19)",
+      "bubble-beam(25)",
+      "wrap(30)",
+      "barrier(36)",
+      "screech(43)",
+      "hydro-pump(49)"
+    ]
+  },
+  {
+    "id": 73,
+    "moves": [
+      "wrap",
+      "barrier",
+      "screech",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "poison-sting(1)",
+      "supersonic(1)",
+      "constrict(1)",
+      "supersonic(6)",
+      "constrict(12)",
+      "acid(19)",
+      "bubble-beam(25)",
+      "wrap(30)",
+      "barrier(38)",
+      "screech(47)",
+      "hydro-pump(55)"
+    ]
+  },
+  {
+    "id": 74,
+    "moves": [
+      "rock-blast",
+      "earthquake",
+      "explosion",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "defense-curl(1)",
+      "mud-sport(6)",
+      "rock-throw(11)",
+      "magnitude(16)",
+      "self-destruct(21)",
+      "rollout(26)",
+      "rock-blast(31)",
+      "earthquake(36)",
+      "explosion(41)",
+      "double-edge(46)"
+    ]
+  },
+  {
+    "id": 75,
+    "moves": [
+      "rock-blast",
+      "earthquake",
+      "explosion",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "rock-throw(1)",
+      "defense-curl(1)",
+      "mud-sport(1)",
+      "mud-sport(6)",
+      "rock-throw(11)",
+      "magnitude(16)",
+      "self-destruct(21)",
+      "rollout(29)",
+      "rock-blast(37)",
+      "earthquake(45)",
+      "explosion(53)",
+      "double-edge(62)"
+    ]
+  },
+  {
+    "id": 76,
+    "moves": [
+      "rock-blast",
+      "earthquake",
+      "explosion",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "rock-throw(1)",
+      "defense-curl(1)",
+      "mud-sport(1)",
+      "mud-sport(6)",
+      "rock-throw(11)",
+      "magnitude(16)",
+      "self-destruct(21)",
+      "rollout(29)",
+      "rock-blast(37)",
+      "earthquake(45)",
+      "explosion(53)",
+      "double-edge(62)"
+    ]
+  },
+  {
+    "id": 77,
+    "moves": [
+      "take-down",
+      "agility",
+      "bounce",
+      "fire-blast"
+    ],
+    "allLevelMoves": [
+      "quick-attack(1)",
+      "growl(5)",
+      "tail-whip(9)",
+      "ember(14)",
+      "stomp(19)",
+      "fire-spin(25)",
+      "take-down(31)",
+      "agility(38)",
+      "bounce(45)",
+      "fire-blast(53)"
+    ]
+  },
+  {
+    "id": 78,
+    "moves": [
+      "agility",
+      "fury-attack",
+      "bounce",
+      "fire-blast"
+    ],
+    "allLevelMoves": [
+      "tail-whip(1)",
+      "growl(1)",
+      "ember(1)",
+      "quick-attack(1)",
+      "growl(5)",
+      "tail-whip(9)",
+      "ember(14)",
+      "stomp(19)",
+      "fire-spin(25)",
+      "take-down(31)",
+      "agility(38)",
+      "fury-attack(40)",
+      "bounce(50)",
+      "fire-blast(63)"
+    ]
+  },
+  {
+    "id": 79,
+    "moves": [
+      "headbutt",
+      "amnesia",
+      "psychic",
+      "psych-up"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "curse(1)",
+      "yawn(1)",
+      "growl(6)",
+      "water-gun(13)",
+      "confusion(17)",
+      "disable(24)",
+      "headbutt(29)",
+      "amnesia(36)",
+      "psychic(40)",
+      "psych-up(47)"
+    ]
+  },
+  {
+    "id": 80,
+    "moves": [
+      "amnesia",
+      "withdraw",
+      "psychic",
+      "psych-up"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "growl(1)",
+      "curse(1)",
+      "yawn(1)",
+      "growl(6)",
+      "water-gun(13)",
+      "confusion(17)",
+      "disable(24)",
+      "headbutt(29)",
+      "amnesia(36)",
+      "withdraw(37)",
+      "psychic(44)",
+      "psych-up(55)"
+    ]
+  },
+  {
+    "id": 81,
+    "moves": [
+      "lock-on",
+      "swift",
+      "screech",
+      "zap-cannon"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "metal-sound(1)",
+      "thunder-shock(6)",
+      "supersonic(11)",
+      "sonic-boom(16)",
+      "thunder-wave(21)",
+      "spark(26)",
+      "lock-on(32)",
+      "swift(38)",
+      "screech(44)",
+      "zap-cannon(50)"
+    ]
+  },
+  {
+    "id": 82,
+    "moves": [
+      "lock-on",
+      "tri-attack",
+      "screech",
+      "zap-cannon"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "supersonic(1)",
+      "thunder-shock(1)",
+      "metal-sound(1)",
+      "thunder-shock(6)",
+      "supersonic(11)",
+      "sonic-boom(16)",
+      "thunder-wave(21)",
+      "spark(26)",
+      "lock-on(35)",
+      "tri-attack(44)",
+      "screech(53)",
+      "zap-cannon(62)"
+    ]
+  },
+  {
+    "id": 83,
+    "moves": [
+      "swords-dance",
+      "agility",
+      "slash",
+      "false-swipe"
+    ],
+    "allLevelMoves": [
+      "peck(1)",
+      "sand-attack(6)",
+      "leer(11)",
+      "fury-attack(16)",
+      "knock-off(21)",
+      "fury-cutter(26)",
+      "swords-dance(31)",
+      "agility(36)",
+      "slash(41)",
+      "false-swipe(46)"
+    ]
+  },
+  {
+    "id": 84,
+    "moves": [
+      "rage",
+      "uproar",
+      "drill-peck",
+      "agility"
+    ],
+    "allLevelMoves": [
+      "growl(1)",
+      "peck(1)",
+      "pursuit(9)",
+      "fury-attack(13)",
+      "tri-attack(21)",
+      "rage(25)",
+      "uproar(33)",
+      "drill-peck(37)",
+      "agility(45)"
+    ]
+  },
+  {
+    "id": 85,
+    "moves": [
+      "rage",
+      "uproar",
+      "drill-peck",
+      "agility"
+    ],
+    "allLevelMoves": [
+      "fury-attack(1)",
+      "growl(1)",
+      "peck(1)",
+      "pursuit(1)",
+      "pursuit(9)",
+      "fury-attack(13)",
+      "tri-attack(21)",
+      "rage(25)",
+      "uproar(38)",
+      "drill-peck(47)",
+      "agility(60)"
+    ]
+  },
+  {
+    "id": 86,
+    "moves": [
+      "rest",
+      "take-down",
+      "ice-beam",
+      "safeguard"
+    ],
+    "allLevelMoves": [
+      "headbutt(1)",
+      "growl(9)",
+      "icy-wind(17)",
+      "aurora-beam(21)",
+      "rest(29)",
+      "take-down(37)",
+      "ice-beam(41)",
+      "safeguard(49)"
+    ]
+  },
+  {
+    "id": 87,
+    "moves": [
+      "sheer-cold",
+      "take-down",
+      "ice-beam",
+      "safeguard"
+    ],
+    "allLevelMoves": [
+      "headbutt(1)",
+      "growl(1)",
+      "aurora-beam(1)",
+      "icy-wind(1)",
+      "signal-beam(1)",
+      "growl(9)",
+      "icy-wind(17)",
+      "aurora-beam(21)",
+      "rest(29)",
+      "sheer-cold(34)",
+      "take-down(42)",
+      "ice-beam(51)",
+      "safeguard(64)"
+    ]
+  },
+  {
+    "id": 88,
+    "moves": [
+      "screech",
+      "acid-armor",
+      "sludge-bomb",
+      "memento"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "poison-gas(1)",
+      "harden(4)",
+      "disable(8)",
+      "sludge(13)",
+      "minimize(19)",
+      "screech(26)",
+      "acid-armor(34)",
+      "sludge-bomb(43)",
+      "memento(53)"
+    ]
+  },
+  {
+    "id": 89,
+    "moves": [
+      "screech",
+      "acid-armor",
+      "sludge-bomb",
+      "memento"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "harden(1)",
+      "poison-gas(1)",
+      "harden(4)",
+      "disable(8)",
+      "sludge(13)",
+      "minimize(19)",
+      "screech(26)",
+      "acid-armor(34)",
+      "sludge-bomb(47)",
+      "memento(61)"
+    ]
+  },
+  {
+    "id": 90,
+    "moves": [
+      "protect",
+      "leer",
+      "clamp",
+      "ice-beam"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "withdraw(1)",
+      "icicle-spear(8)",
+      "supersonic(15)",
+      "aurora-beam(22)",
+      "protect(29)",
+      "leer(36)",
+      "clamp(43)",
+      "ice-beam(50)"
+    ]
+  },
+  {
+    "id": 91,
+    "moves": [
+      "withdraw",
+      "protect",
+      "spikes",
+      "spike-cannon"
+    ],
+    "allLevelMoves": [
+      "supersonic(1)",
+      "aurora-beam(1)",
+      "withdraw(1)",
+      "protect(1)",
+      "spikes(36)",
+      "spike-cannon(43)"
+    ]
+  },
+  {
+    "id": 92,
+    "moves": [
+      "destiny-bond",
+      "shadow-ball",
+      "nightmare",
+      "mean-look"
+    ],
+    "allLevelMoves": [
+      "hypnosis(1)",
+      "lick(1)",
+      "spite(8)",
+      "curse(13)",
+      "night-shade(16)",
+      "confuse-ray(21)",
+      "dream-eater(28)",
+      "destiny-bond(33)",
+      "shadow-ball(36)",
+      "nightmare(41)",
+      "mean-look(48)"
+    ]
+  },
+  {
+    "id": 93,
+    "moves": [
+      "destiny-bond",
+      "shadow-ball",
+      "nightmare",
+      "mean-look"
+    ],
+    "allLevelMoves": [
+      "hypnosis(1)",
+      "lick(1)",
+      "spite(1)",
+      "spite(8)",
+      "curse(13)",
+      "night-shade(16)",
+      "confuse-ray(21)",
+      "shadow-punch(25)",
+      "dream-eater(31)",
+      "destiny-bond(39)",
+      "shadow-ball(45)",
+      "nightmare(53)",
+      "mean-look(64)"
+    ]
+  },
+  {
+    "id": 94,
+    "moves": [
+      "destiny-bond",
+      "shadow-ball",
+      "nightmare",
+      "mean-look"
+    ],
+    "allLevelMoves": [
+      "hypnosis(1)",
+      "lick(1)",
+      "spite(1)",
+      "spite(8)",
+      "curse(13)",
+      "night-shade(16)",
+      "confuse-ray(21)",
+      "shadow-punch(25)",
+      "dream-eater(31)",
+      "destiny-bond(39)",
+      "shadow-ball(45)",
+      "nightmare(53)",
+      "mean-look(64)"
+    ]
+  },
+  {
+    "id": 95,
+    "moves": [
+      "slam",
+      "iron-tail",
+      "sand-tomb",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "screech(1)",
+      "bind(8)",
+      "rock-throw(12)",
+      "harden(19)",
+      "rage(23)",
+      "dragon-breath(30)",
+      "sandstorm(34)",
+      "slam(41)",
+      "iron-tail(45)",
+      "sand-tomb(52)",
+      "double-edge(56)"
+    ]
+  },
+  {
+    "id": 96,
+    "moves": [
+      "psychic",
+      "psych-up",
+      "swagger",
+      "future-sight"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "hypnosis(1)",
+      "disable(7)",
+      "confusion(11)",
+      "headbutt(17)",
+      "poison-gas(21)",
+      "meditate(27)",
+      "psychic(31)",
+      "psych-up(37)",
+      "swagger(41)",
+      "future-sight(47)"
+    ]
+  },
+  {
+    "id": 97,
+    "moves": [
+      "psychic",
+      "psych-up",
+      "swagger",
+      "future-sight"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "disable(1)",
+      "confusion(1)",
+      "hypnosis(1)",
+      "nightmare(1)",
+      "disable(7)",
+      "confusion(11)",
+      "headbutt(17)",
+      "poison-gas(21)",
+      "meditate(29)",
+      "psychic(35)",
+      "psych-up(43)",
+      "swagger(49)",
+      "future-sight(57)"
+    ]
+  },
+  {
+    "id": 98,
+    "moves": [
+      "guillotine",
+      "protect",
+      "crabhammer",
+      "flail"
+    ],
+    "allLevelMoves": [
+      "bubble(1)",
+      "leer(5)",
+      "vice-grip(12)",
+      "harden(16)",
+      "mud-shot(23)",
+      "stomp(27)",
+      "guillotine(34)",
+      "protect(38)",
+      "crabhammer(45)",
+      "flail(49)"
+    ]
+  },
+  {
+    "id": 99,
+    "moves": [
+      "guillotine",
+      "protect",
+      "crabhammer",
+      "flail"
+    ],
+    "allLevelMoves": [
+      "vice-grip(1)",
+      "leer(1)",
+      "harden(1)",
+      "bubble(1)",
+      "metal-claw(1)",
+      "leer(5)",
+      "vice-grip(12)",
+      "harden(16)",
+      "mud-shot(23)",
+      "stomp(27)",
+      "guillotine(38)",
+      "protect(42)",
+      "crabhammer(57)",
+      "flail(65)"
+    ]
+  },
+  {
+    "id": 100,
+    "moves": [
+      "light-screen",
+      "swift",
+      "explosion",
+      "mirror-coat"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "charge(1)",
+      "screech(8)",
+      "sonic-boom(15)",
+      "spark(21)",
+      "self-destruct(27)",
+      "rollout(32)",
+      "light-screen(37)",
+      "swift(42)",
+      "explosion(46)",
+      "mirror-coat(49)"
+    ]
+  },
+  {
+    "id": 101,
+    "moves": [
+      "light-screen",
+      "swift",
+      "explosion",
+      "mirror-coat"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "sonic-boom(1)",
+      "screech(1)",
+      "charge(1)",
+      "screech(8)",
+      "sonic-boom(15)",
+      "spark(21)",
+      "self-destruct(27)",
+      "rollout(34)",
+      "light-screen(41)",
+      "swift(48)",
+      "explosion(54)",
+      "mirror-coat(59)"
+    ]
+  },
+  {
+    "id": 102,
+    "moves": [
+      "stun-spore",
+      "poison-powder",
+      "sleep-powder",
+      "solar-beam"
+    ],
+    "allLevelMoves": [
+      "hypnosis(1)",
+      "barrage(1)",
+      "uproar(1)",
+      "reflect(7)",
+      "leech-seed(13)",
+      "confusion(19)",
+      "stun-spore(25)",
+      "poison-powder(31)",
+      "sleep-powder(37)",
+      "solar-beam(43)"
+    ]
+  },
+  {
+    "id": 103,
+    "moves": [
+      "hypnosis",
+      "barrage",
+      "stomp",
+      "egg-bomb"
+    ],
+    "allLevelMoves": [
+      "confusion(1)",
+      "hypnosis(1)",
+      "barrage(1)",
+      "stomp(19)",
+      "egg-bomb(31)"
+    ]
+  },
+  {
+    "id": 104,
+    "moves": [
+      "false-swipe",
+      "thrash",
+      "bone-rush",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "growl(1)",
+      "tail-whip(5)",
+      "bone-club(9)",
+      "headbutt(13)",
+      "leer(17)",
+      "focus-energy(21)",
+      "bonemerang(25)",
+      "rage(29)",
+      "false-swipe(33)",
+      "thrash(37)",
+      "bone-rush(41)",
+      "double-edge(45)"
+    ]
+  },
+  {
+    "id": 105,
+    "moves": [
+      "false-swipe",
+      "thrash",
+      "bone-rush",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "headbutt(1)",
+      "tail-whip(1)",
+      "growl(1)",
+      "bone-club(1)",
+      "tail-whip(5)",
+      "bone-club(9)",
+      "headbutt(13)",
+      "leer(17)",
+      "focus-energy(21)",
+      "bonemerang(25)",
+      "rage(32)",
+      "false-swipe(39)",
+      "thrash(46)",
+      "bone-rush(53)",
+      "double-edge(61)"
+    ]
+  },
+  {
+    "id": 106,
+    "moves": [
+      "foresight",
+      "endure",
+      "mega-kick",
+      "reversal"
+    ],
+    "allLevelMoves": [
+      "double-kick(1)",
+      "revenge(1)",
+      "meditate(6)",
+      "rolling-kick(11)",
+      "jump-kick(16)",
+      "brick-break(20)",
+      "focus-energy(21)",
+      "high-jump-kick(26)",
+      "mind-reader(31)",
+      "foresight(36)",
+      "endure(41)",
+      "mega-kick(46)",
+      "reversal(51)"
+    ]
+  },
+  {
+    "id": 107,
+    "moves": [
+      "sky-uppercut",
+      "mega-punch",
+      "detect",
+      "counter"
+    ],
+    "allLevelMoves": [
+      "comet-punch(1)",
+      "revenge(1)",
+      "agility(7)",
+      "pursuit(13)",
+      "mach-punch(20)",
+      "fire-punch(26)",
+      "ice-punch(26)",
+      "thunder-punch(26)",
+      "sky-uppercut(32)",
+      "mega-punch(38)",
+      "detect(44)",
+      "counter(50)"
+    ]
+  },
+  {
+    "id": 108,
+    "moves": [
+      "disable",
+      "slam",
+      "screech",
+      "refresh"
+    ],
+    "allLevelMoves": [
+      "lick(1)",
+      "supersonic(7)",
+      "defense-curl(12)",
+      "knock-off(18)",
+      "stomp(23)",
+      "wrap(29)",
+      "disable(34)",
+      "slam(40)",
+      "screech(45)",
+      "refresh(51)"
+    ]
+  },
+  {
+    "id": 109,
+    "moves": [
+      "haze",
+      "explosion",
+      "destiny-bond",
+      "memento"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "poison-gas(1)",
+      "smog(9)",
+      "self-destruct(17)",
+      "sludge(21)",
+      "smokescreen(25)",
+      "haze(33)",
+      "explosion(41)",
+      "destiny-bond(45)",
+      "memento(49)"
+    ]
+  },
+  {
+    "id": 110,
+    "moves": [
+      "haze",
+      "explosion",
+      "destiny-bond",
+      "memento"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "self-destruct(1)",
+      "smog(1)",
+      "poison-gas(1)",
+      "smog(9)",
+      "self-destruct(17)",
+      "sludge(21)",
+      "smokescreen(25)",
+      "haze(33)",
+      "explosion(44)",
+      "destiny-bond(51)",
+      "memento(58)"
+    ]
+  },
+  {
+    "id": 111,
+    "moves": [
+      "horn-drill",
+      "take-down",
+      "earthquake",
+      "megahorn"
+    ],
+    "allLevelMoves": [
+      "horn-attack(1)",
+      "tail-whip(1)",
+      "stomp(10)",
+      "fury-attack(15)",
+      "scary-face(24)",
+      "rock-blast(29)",
+      "horn-drill(38)",
+      "take-down(43)",
+      "earthquake(52)",
+      "megahorn(57)"
+    ]
+  },
+  {
+    "id": 112,
+    "moves": [
+      "horn-drill",
+      "take-down",
+      "earthquake",
+      "megahorn"
+    ],
+    "allLevelMoves": [
+      "stomp(1)",
+      "horn-attack(1)",
+      "fury-attack(1)",
+      "tail-whip(1)",
+      "stomp(10)",
+      "fury-attack(15)",
+      "scary-face(24)",
+      "rock-blast(29)",
+      "horn-drill(38)",
+      "take-down(46)",
+      "earthquake(58)",
+      "megahorn(66)"
+    ]
+  },
+  {
+    "id": 113,
+    "moves": [
+      "egg-bomb",
+      "defense-curl",
+      "light-screen",
+      "double-edge"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "growl(1)",
+      "tail-whip(5)",
+      "refresh(9)",
+      "soft-boiled(13)",
+      "double-slap(17)",
+      "minimize(23)",
+      "sing(29)",
+      "egg-bomb(35)",
+      "defense-curl(41)",
+      "light-screen(49)",
+      "double-edge(57)"
+    ]
+  },
+  {
+    "id": 114,
+    "moves": [
+      "mega-drain",
+      "stun-spore",
+      "slam",
+      "tickle"
+    ],
+    "allLevelMoves": [
+      "constrict(1)",
+      "ingrain(1)",
+      "sleep-powder(4)",
+      "absorb(10)",
+      "growth(13)",
+      "poison-powder(19)",
+      "vine-whip(22)",
+      "bind(28)",
+      "mega-drain(31)",
+      "stun-spore(37)",
+      "slam(40)",
+      "tickle(46)"
+    ]
+  },
+  {
+    "id": 115,
+    "moves": [
+      "rage",
+      "endure",
+      "dizzy-punch",
+      "reversal"
+    ],
+    "allLevelMoves": [
+      "comet-punch(1)",
+      "leer(1)",
+      "bite(7)",
+      "tail-whip(13)",
+      "fake-out(19)",
+      "mega-punch(25)",
+      "rage(31)",
+      "endure(37)",
+      "dizzy-punch(43)",
+      "reversal(49)"
+    ]
+  },
+  {
+    "id": 116,
+    "moves": [
+      "twister",
+      "agility",
+      "hydro-pump",
+      "dragon-dance"
+    ],
+    "allLevelMoves": [
+      "bubble(1)",
+      "smokescreen(8)",
+      "leer(15)",
+      "water-gun(22)",
+      "twister(29)",
+      "agility(36)",
+      "hydro-pump(43)",
+      "dragon-dance(50)"
+    ]
+  },
+  {
+    "id": 117,
+    "moves": [
+      "twister",
+      "agility",
+      "hydro-pump",
+      "dragon-dance"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "water-gun(1)",
+      "smokescreen(1)",
+      "bubble(1)",
+      "smokescreen(8)",
+      "leer(15)",
+      "water-gun(22)",
+      "twister(29)",
+      "agility(40)",
+      "hydro-pump(51)",
+      "dragon-dance(62)"
+    ]
+  },
+  {
+    "id": 118,
+    "moves": [
+      "waterfall",
+      "horn-drill",
+      "agility",
+      "megahorn"
+    ],
+    "allLevelMoves": [
+      "tail-whip(1)",
+      "peck(1)",
+      "water-sport(1)",
+      "supersonic(10)",
+      "horn-attack(15)",
+      "flail(24)",
+      "fury-attack(29)",
+      "waterfall(38)",
+      "horn-drill(43)",
+      "agility(52)",
+      "megahorn(57)"
+    ]
+  },
+  {
+    "id": 119,
+    "moves": [
+      "waterfall",
+      "horn-drill",
+      "agility",
+      "megahorn"
+    ],
+    "allLevelMoves": [
+      "tail-whip(1)",
+      "supersonic(1)",
+      "peck(1)",
+      "water-sport(1)",
+      "supersonic(10)",
+      "horn-attack(15)",
+      "flail(24)",
+      "fury-attack(29)",
+      "waterfall(41)",
+      "horn-drill(49)",
+      "agility(61)",
+      "megahorn(69)"
+    ]
+  },
+  {
+    "id": 120,
+    "moves": [
+      "minimize",
+      "light-screen",
+      "cosmic-power",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "harden(1)",
+      "water-gun(6)",
+      "rapid-spin(10)",
+      "recover(15)",
+      "camouflage(19)",
+      "swift(24)",
+      "bubble-beam(28)",
+      "minimize(33)",
+      "light-screen(37)",
+      "cosmic-power(42)",
+      "hydro-pump(46)"
+    ]
+  },
+  {
+    "id": 121,
+    "moves": [
+      "recover",
+      "swift",
+      "rapid-spin",
+      "confuse-ray"
+    ],
+    "allLevelMoves": [
+      "water-gun(1)",
+      "recover(1)",
+      "swift(1)",
+      "rapid-spin(1)",
+      "confuse-ray(33)"
+    ]
+  },
+  {
+    "id": 122,
+    "moves": [
+      "role-play",
+      "psychic",
+      "baton-pass",
+      "safeguard"
+    ],
+    "allLevelMoves": [
+      "barrier(1)",
+      "confusion(5)",
+      "substitute(8)",
+      "meditate(12)",
+      "double-slap(15)",
+      "light-screen(19)",
+      "reflect(19)",
+      "magical-leaf(22)",
+      "encore(26)",
+      "psybeam(29)",
+      "recycle(33)",
+      "trick(36)",
+      "role-play(40)",
+      "psychic(43)",
+      "baton-pass(47)",
+      "safeguard(50)"
+    ]
+  },
+  {
+    "id": 123,
+    "moves": [
+      "slash",
+      "swords-dance",
+      "double-team",
+      "fury-cutter"
+    ],
+    "allLevelMoves": [
+      "leer(1)",
+      "quick-attack(1)",
+      "focus-energy(6)",
+      "pursuit(11)",
+      "false-swipe(16)",
+      "agility(21)",
+      "wing-attack(26)",
+      "slash(31)",
+      "swords-dance(36)",
+      "double-team(41)",
+      "fury-cutter(46)"
+    ]
+  },
+  {
+    "id": 124,
+    "moves": [
+      "fake-tears",
+      "body-slam",
+      "perish-song",
+      "blizzard"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "lick(1)",
+      "lovely-kiss(1)",
+      "powder-snow(1)",
+      "lovely-kiss(9)",
+      "powder-snow(13)",
+      "double-slap(21)",
+      "ice-punch(25)",
+      "mean-look(35)",
+      "fake-tears(41)",
+      "body-slam(51)",
+      "perish-song(57)",
+      "blizzard(67)"
+    ]
+  },
+  {
+    "id": 125,
+    "moves": [
+      "swift",
+      "screech",
+      "thunderbolt",
+      "thunder"
+    ],
+    "allLevelMoves": [
+      "thunder-punch(1)",
+      "leer(1)",
+      "quick-attack(1)",
+      "thunder-punch(9)",
+      "light-screen(17)",
+      "swift(25)",
+      "screech(36)",
+      "thunderbolt(47)",
+      "thunder(58)"
+    ]
+  },
+  {
+    "id": 126,
+    "moves": [
+      "sunny-day",
+      "flamethrower",
+      "confuse-ray",
+      "fire-blast"
+    ],
+    "allLevelMoves": [
+      "fire-punch(1)",
+      "leer(1)",
+      "ember(1)",
+      "smog(1)",
+      "leer(7)",
+      "smog(13)",
+      "fire-punch(19)",
+      "smokescreen(25)",
+      "sunny-day(33)",
+      "flamethrower(41)",
+      "confuse-ray(49)",
+      "fire-blast(57)"
+    ]
+  },
+  {
+    "id": 127,
+    "moves": [
+      "brick-break",
+      "guillotine",
+      "submission",
+      "swords-dance"
+    ],
+    "allLevelMoves": [
+      "vice-grip(1)",
+      "focus-energy(1)",
+      "bind(7)",
+      "seismic-toss(13)",
+      "harden(19)",
+      "revenge(25)",
+      "brick-break(31)",
+      "guillotine(37)",
+      "submission(43)",
+      "swords-dance(49)"
+    ]
+  },
+  {
+    "id": 128,
+    "moves": [
+      "swagger",
+      "rest",
+      "thrash",
+      "take-down"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "rage(4)",
+      "horn-attack(8)",
+      "scary-face(13)",
+      "pursuit(19)",
+      "swagger(26)",
+      "rest(34)",
+      "thrash(43)",
+      "take-down(53)"
+    ]
+  },
+  {
+    "id": 129,
+    "moves": [
+      "splash",
+      "tackle",
+      "flail"
+    ],
+    "allLevelMoves": [
+      "splash(1)",
+      "tackle(15)",
+      "flail(30)"
+    ]
+  },
+  {
+    "id": 130,
+    "moves": [
+      "hydro-pump",
+      "rain-dance",
+      "dragon-dance",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "thrash(1)",
+      "bite(20)",
+      "dragon-rage(25)",
+      "leer(30)",
+      "twister(35)",
+      "hydro-pump(40)",
+      "rain-dance(45)",
+      "dragon-dance(50)",
+      "hyper-beam(55)"
+    ]
+  },
+  {
+    "id": 131,
+    "moves": [
+      "rain-dance",
+      "safeguard",
+      "hydro-pump",
+      "sheer-cold"
+    ],
+    "allLevelMoves": [
+      "growl(1)",
+      "sing(1)",
+      "water-gun(1)",
+      "mist(7)",
+      "body-slam(13)",
+      "confuse-ray(19)",
+      "perish-song(25)",
+      "ice-beam(31)",
+      "rain-dance(37)",
+      "safeguard(43)",
+      "hydro-pump(49)",
+      "sheer-cold(55)"
+    ]
+  },
+  {
+    "id": 132,
+    "moves": [
+      "transform"
+    ],
+    "allLevelMoves": [
+      "transform(1)"
+    ]
+  },
+  {
+    "id": 133,
+    "moves": [
+      "quick-attack",
+      "bite",
+      "baton-pass",
+      "take-down"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "helping-hand(1)",
+      "sand-attack(8)",
+      "growl(16)",
+      "quick-attack(23)",
+      "bite(30)",
+      "baton-pass(36)",
+      "take-down(42)"
+    ]
+  },
+  {
+    "id": 134,
+    "moves": [
+      "aurora-beam",
+      "haze",
+      "acid-armor",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "helping-hand(1)",
+      "sand-attack(8)",
+      "water-gun(16)",
+      "quick-attack(23)",
+      "bite(30)",
+      "aurora-beam(36)",
+      "haze(42)",
+      "acid-armor(47)",
+      "hydro-pump(52)"
+    ]
+  },
+  {
+    "id": 135,
+    "moves": [
+      "pin-missile",
+      "thunder-wave",
+      "agility",
+      "thunder"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "helping-hand(1)",
+      "sand-attack(8)",
+      "thunder-shock(16)",
+      "quick-attack(23)",
+      "double-kick(30)",
+      "pin-missile(36)",
+      "thunder-wave(42)",
+      "agility(47)",
+      "thunder(52)"
+    ]
+  },
+  {
+    "id": 136,
+    "moves": [
+      "fire-spin",
+      "smog",
+      "leer",
+      "flamethrower"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "tail-whip(1)",
+      "helping-hand(1)",
+      "sand-attack(8)",
+      "ember(16)",
+      "quick-attack(23)",
+      "bite(30)",
+      "fire-spin(36)",
+      "smog(42)",
+      "leer(47)",
+      "flamethrower(52)"
+    ]
+  },
+  {
+    "id": 137,
+    "moves": [
+      "lock-on",
+      "tri-attack",
+      "recycle",
+      "zap-cannon"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "conversion(1)",
+      "conversion-2(1)",
+      "agility(9)",
+      "psybeam(12)",
+      "recover(20)",
+      "sharpen(24)",
+      "lock-on(32)",
+      "tri-attack(36)",
+      "recycle(44)",
+      "zap-cannon(48)"
+    ]
+  },
+  {
+    "id": 138,
+    "moves": [
+      "protect",
+      "tickle",
+      "ancient-power",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "withdraw(1)",
+      "constrict(1)",
+      "bite(13)",
+      "water-gun(19)",
+      "mud-shot(25)",
+      "leer(31)",
+      "protect(37)",
+      "tickle(43)",
+      "ancient-power(49)",
+      "hydro-pump(55)"
+    ]
+  },
+  {
+    "id": 139,
+    "moves": [
+      "spike-cannon",
+      "tickle",
+      "ancient-power",
+      "hydro-pump"
+    ],
+    "allLevelMoves": [
+      "bite(1)",
+      "water-gun(1)",
+      "withdraw(1)",
+      "constrict(1)",
+      "bite(13)",
+      "water-gun(19)",
+      "mud-shot(25)",
+      "leer(31)",
+      "protect(37)",
+      "spike-cannon(40)",
+      "tickle(46)",
+      "ancient-power(55)",
+      "hydro-pump(65)"
+    ]
+  },
+  {
+    "id": 140,
+    "moves": [
+      "endure",
+      "metal-sound",
+      "mega-drain",
+      "ancient-power"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "harden(1)",
+      "absorb(13)",
+      "leer(19)",
+      "mud-shot(25)",
+      "sand-attack(31)",
+      "endure(37)",
+      "metal-sound(43)",
+      "mega-drain(49)",
+      "ancient-power(55)"
+    ]
+  },
+  {
+    "id": 141,
+    "moves": [
+      "slash",
+      "metal-sound",
+      "mega-drain",
+      "ancient-power"
+    ],
+    "allLevelMoves": [
+      "scratch(1)",
+      "leer(1)",
+      "absorb(1)",
+      "harden(1)",
+      "fury-cutter(1)",
+      "absorb(13)",
+      "leer(19)",
+      "mud-shot(25)",
+      "sand-attack(31)",
+      "endure(37)",
+      "slash(40)",
+      "metal-sound(46)",
+      "mega-drain(55)",
+      "ancient-power(65)"
+    ]
+  },
+  {
+    "id": 142,
+    "moves": [
+      "ancient-power",
+      "scary-face",
+      "take-down",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "wing-attack(1)",
+      "agility(8)",
+      "bite(15)",
+      "supersonic(22)",
+      "ancient-power(29)",
+      "scary-face(36)",
+      "take-down(43)",
+      "hyper-beam(50)"
+    ]
+  },
+  {
+    "id": 143,
+    "moves": [
+      "block",
+      "covet",
+      "rollout",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "tackle(1)",
+      "amnesia(5)",
+      "defense-curl(9)",
+      "belly-drum(13)",
+      "headbutt(17)",
+      "yawn(21)",
+      "rest(25)",
+      "snore(29)",
+      "body-slam(33)",
+      "sleep-talk(37)",
+      "block(41)",
+      "covet(45)",
+      "rollout(49)",
+      "hyper-beam(53)"
+    ]
+  },
+  {
+    "id": 144,
+    "moves": [
+      "ice-beam",
+      "reflect",
+      "blizzard",
+      "sheer-cold"
+    ],
+    "allLevelMoves": [
+      "gust(1)",
+      "powder-snow(1)",
+      "mist(13)",
+      "agility(25)",
+      "mind-reader(37)",
+      "ice-beam(49)",
+      "reflect(61)",
+      "blizzard(73)",
+      "sheer-cold(85)"
+    ]
+  },
+  {
+    "id": 145,
+    "moves": [
+      "drill-peck",
+      "charge",
+      "light-screen",
+      "thunder"
+    ],
+    "allLevelMoves": [
+      "peck(1)",
+      "thunder-shock(1)",
+      "thunder-wave(13)",
+      "agility(25)",
+      "detect(37)",
+      "drill-peck(49)",
+      "charge(61)",
+      "light-screen(73)",
+      "thunder(85)"
+    ]
+  },
+  {
+    "id": 146,
+    "moves": [
+      "flamethrower",
+      "safeguard",
+      "heat-wave",
+      "sky-attack"
+    ],
+    "allLevelMoves": [
+      "wing-attack(1)",
+      "ember(1)",
+      "fire-spin(13)",
+      "agility(25)",
+      "endure(37)",
+      "flamethrower(49)",
+      "safeguard(61)",
+      "heat-wave(73)",
+      "sky-attack(85)"
+    ]
+  },
+  {
+    "id": 147,
+    "moves": [
+      "agility",
+      "safeguard",
+      "outrage",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "wrap(1)",
+      "leer(1)",
+      "thunder-wave(8)",
+      "twister(15)",
+      "dragon-rage(22)",
+      "slam(29)",
+      "agility(36)",
+      "safeguard(43)",
+      "outrage(50)",
+      "hyper-beam(57)"
+    ]
+  },
+  {
+    "id": 148,
+    "moves": [
+      "agility",
+      "safeguard",
+      "outrage",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "wrap(1)",
+      "leer(1)",
+      "thunder-wave(1)",
+      "twister(1)",
+      "thunder-wave(8)",
+      "twister(15)",
+      "dragon-rage(22)",
+      "slam(29)",
+      "agility(38)",
+      "safeguard(47)",
+      "outrage(56)",
+      "hyper-beam(65)"
+    ]
+  },
+  {
+    "id": 149,
+    "moves": [
+      "safeguard",
+      "wing-attack",
+      "outrage",
+      "hyper-beam"
+    ],
+    "allLevelMoves": [
+      "wrap(1)",
+      "leer(1)",
+      "thunder-wave(1)",
+      "twister(1)",
+      "thunder-wave(8)",
+      "twister(15)",
+      "dragon-rage(22)",
+      "slam(29)",
+      "agility(38)",
+      "safeguard(47)",
+      "wing-attack(55)",
+      "outrage(61)",
+      "hyper-beam(75)"
+    ]
+  },
+  {
+    "id": 150,
+    "moves": [
+      "psychic",
+      "psych-up",
+      "future-sight",
+      "amnesia"
+    ],
+    "allLevelMoves": [
+      "disable(1)",
+      "confusion(1)",
+      "barrier(11)",
+      "mist(22)",
+      "swift(33)",
+      "recover(44)",
+      "safeguard(55)",
+      "psychic(66)",
+      "psych-up(77)",
+      "future-sight(88)",
+      "amnesia(99)"
+    ]
+  },
+  {
+    "id": 151,
+    "moves": [
+      "mega-punch",
+      "metronome",
+      "psychic",
+      "ancient-power"
+    ],
+    "allLevelMoves": [
+      "pound(1)",
+      "transform(10)",
+      "mega-punch(20)",
+      "metronome(30)",
+      "psychic(40)",
+      "ancient-power(50)"
+    ]
+  }
+]

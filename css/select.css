@@ -350,8 +350,8 @@
 
 .pokemon-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
   overflow-y: auto;
   padding: 10px;
   flex: 1;
@@ -359,8 +359,8 @@
 
 .pokemon-card {
   background: rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 10px;
+  border-radius: 8px;
+  padding: 6px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
@@ -371,7 +371,7 @@
 .pokemon-card:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: #e94560;
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .pokemon-card.selected {
@@ -404,25 +404,28 @@
 }
 
 .sprite-container {
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  margin: 0 auto 6px;
+  margin: 0 auto 4px;
   image-rendering: pixelated;
 }
 
 .card-name {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: bold;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-dex {
-  font-size: 10px;
+  font-size: 9px;
   color: #888;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .card-types {
