@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>宝可梦对战模拟器</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/select.css">
+  <link rel="stylesheet" href="css/battle.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- === 选机界面 === -->
+  <div id="select-screen" class="screen active">
+    <div class="select-header">
+      <h1>宝可梦对战模拟器</h1>
+      <div class="select-toolbar">
+        <span class="current-player player-1" id="current-player">正在选择: 玩家1</span>
+        <div class="player-switch">
+          <button class="player-switch-btn active" id="switch-to-p1" data-player="1">玩家1</button>
+          <button class="player-switch-btn" id="switch-to-p2" data-player="2">玩家2</button>
+        </div>
+      </div>
+    </div>
+    <div class="select-main">
+      <!-- 左侧 玩家1队伍 -->
+      <div class="team-sidebar">
+        <div class="trainer-card" id="trainer-p1">
+          <div class="trainer-sprite" style="background-image: url('assets/trainers/trainer-male.png?v=2')"></div>
+          <div class="trainer-info">
+            <div class="trainer-label">玩家1</div>
+            <div class="trainer-name">宠物小精灵训练师 - 超</div>
+          </div>
+        </div>
+        <div class="team-panel player-1">
+          <h3>队伍 (<span id="p1-count">0</span>/5)</h3>
+          <div class="team-slots" id="p1-slots"></div>
+        </div>
+      </div>
+      <!-- 中间 宝可梦列表 -->
+      <div class="pokemon-list">
+        <div class="search-bar">
+          <input type="text" id="pokemon-search" placeholder="搜索宝可梦名称或编号…" autocomplete="off">
+          <button class="clear-search-btn" id="clear-search-btn">×</button>
+        </div>
+        <div class="pokemon-grid" id="pokemon-grid"></div>
+      </div>
+      <!-- 右侧 详情 -->
+      <div class="pokemon-detail" id="pokemon-detail">
+        <p style="color:#888;text-align:center;padding:20px">点击宝可梦查看详情</p>
+      </div>
+      <!-- 右侧2 玩家2队伍 -->
+      <div class="team-sidebar">
+        <div class="trainer-card" id="trainer-p2">
+          <div class="trainer-sprite" style="background-image: url('assets/trainers/trainer-female.png?v=2')"></div>
+          <div class="trainer-info">
+            <div class="trainer-label">玩家2</div>
+            <div class="trainer-name">宠物小精灵训练师 - 图南</div>
+          </div>
+        </div>
+        <div class="team-panel player-2">
+          <h3>队伍 (<span id="p2-count">0</span>/5)</h3>
+          <div class="team-slots" id="p2-slots"></div>
+        </div>
+      </div>
+    </div>
+    <div class="start-battle-bar">
+      <button id="start-battle-btn" disabled>开始对战！</button>
+    </div>
+  </div>
+
+  <!-- === 场间选派界面 === -->
+  <div id="between-screen" class="screen"></div>
+
+  <!-- === 战斗界面 === -->
+  <div id="battle-scene" class="screen">
+    <div class="battle-field" id="battle-field">
+      <!-- P2信息(右上) -->
+      <div class="battle-top">
+        <div></div>
+        <div class="p2-info">
+          <div class="pokemon-info-header">
+            <span class="pokemon-name" id="p2-name"></span>
+            <span class="pokemon-level" id="p2-level"></span>
+            <span class="status-badges" id="p2-status"></span>
+          </div>
+          <div class="hp-container">
+            <span class="hp-label">HP</span>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-inner" id="p2-hp-bar"></div>
+            </div>
+            <span class="hp-text" id="p2-hp-text"></span>
+          </div>
+        </div>
+      </div>
+      <!-- P2精灵 -->
+      <div class="p2-sprite" id="p2-sprite"></div>
+      <!-- P1精灵 -->
+      <div class="p1-sprite" id="p1-sprite"></div>
+      <!-- P1信息(左下) -->
+      <div class="battle-bottom">
+        <div class="p1-info">
+          <div class="pokemon-info-header">
+            <span class="pokemon-name" id="p1-name"></span>
+            <span class="pokemon-level" id="p1-level"></span>
+            <span class="status-badges" id="p1-status"></span>
+          </div>
+          <div class="hp-container">
+            <span class="hp-label">HP</span>
+            <div class="hp-bar-outer">
+              <div class="hp-bar-inner" id="p1-hp-bar"></div>
+            </div>
+            <span class="hp-text" id="p1-hp-text"></span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+    <!-- 结果遮罩 -->
+    <div id="result-overlay">
+      <div id="result-text"></div>
+    </div>
+    <!-- 对话框 + 控制栏 (合并为一行, 不遮挡战场) -->
+    <div class="battle-bottom-bar">
+      <div class="dialogue-box" id="dialogue"></div>
+      <div class="battle-controls">
+        <div class="turn-display" id="turn-counter">回合 0</div>
+        <div class="speed-controls">
+          <button class="speed-btn active" data-speed="1">1x</button>
+          <button class="speed-btn" data-speed="2">2x</button>
+          <button class="speed-btn" data-speed="4">4x</button>
+          <button class="skip-btn" id="skip-btn">跳过</button>
+        </div>
+      </div>
+    </div>
+    <!-- 战斗日志 (画面最下方) -->
+    <div class="battle-log" id="battle-log-content"></div>
+  </div>
+
+</div>
+
+<!-- === JS模块加载 === -->
+<script src="js/data/typechart.js"></script>
+<script src="js/data/moves.js"></script>
+<script src="js/data/pokemon.js"></script>
+<script src="js/core/damage.js"></script>
+<script src="js/core/ai.js"></script>
+<script src="js/core/battle.js"></script>
+<script src="js/ui/animator.js"></script>
+<script src="js/ui/move-effects.js"></script>
+<script src="js/ui/battle-ui.js"></script>
+<script src="js/ui/select-ui.js"></script>
+<script src="js/core/controller.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

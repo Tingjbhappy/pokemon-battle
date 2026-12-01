@@ -1,0 +1,1401 @@
+/* === 战斗界面样式 === */
+#battle-scene {
+  display: none;
+  flex-direction: column;
+  position: relative;
+  background: linear-gradient(180deg, #87ceeb 0%, #98d8d8 40%, #c8e6c9 100%);
+  height: 100vh;
+}
+
+/* 天气背景叠加 */
+.battle-field.weather-rain::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(30, 60, 120, 0.3);
+  pointer-events: none;
+  animation: rainFade 0.5s ease-in;
+}
+
+.battle-field.weather-sun::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(255, 200, 0, 0.2), transparent 60%);
+  pointer-events: none;
+  animation: sunFade 0.5s ease-in;
+}
+
+@keyframes rainFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sunFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 战场区域 */
+.battle-field {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  overflow: hidden;
+}
+
+/* 顶部信息(P2) */
+.battle-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.p2-info {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  padding: 10px 15px;
+  min-width: 200px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.pokemon-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.pokemon-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.pokemon-level {
+  font-size: 14px;
+  color: #666;
+}
+
+.status-badges {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.status-badge {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.status-burn { background: #f08030; }
+.status-poison { background: #a040a0; }
+.status-paralyze { background: #f8d030; color: #333; }
+.status-freeze { background: #98d8d8; color: #333; }
+.status-sleep { background: #705898; }
+.status-confuse { background: #f85888; }
+
+/* HP条 */
+.hp-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hp-label {
+  font-size: 11px;
+  color: #666;
+  font-weight: bold;
+}
+
+.hp-bar-outer {
+  flex: 1;
+  height: 10px;
+  background: #333;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #000;
+}
+
+.hp-bar-inner {
+  height: 100%;
+  width: 100%;
+  border-radius: 5px;
+  transition: width 0.5s ease-out, background 0.3s;
+}
+
+.hp-text {
+  font-size: 11px;
+  color: #333;
+  min-width: 60px;
+  text-align: right;
+}
+
+/* 精灵图 */
+.p2-sprite {
+  position: absolute;
+  top: 50px;
+  right: 40px;
+  width: 150px;
+  height: 150px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  transform: translateX(50px);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.p1-sprite {
+  position: absolute;
+  bottom: 80px;
+  left: 30px;
+  width: 180px;
+  height: 180px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  transform: translateX(-50px);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+/* 对话框 + 控制栏合并容器 */
+.battle-bottom-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 4px 10px;
+}
+
+/* 中间对话框 — 放在控制栏左侧, 不遮挡战场 */
+.dialogue-box {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #555;
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: #333;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  pointer-events: none;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialogue-box.show {
+  opacity: 1;
+}
+
+/* 底部信息(P1) */
+.battle-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.p1-info {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  padding: 10px 15px;
+  min-width: 200px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* 控制栏 */
+.battle-controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-display {
+  font-size: 14px;
+  color: #4fc3f7;
+  font-weight: bold;
+}
+
+.speed-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.speed-btn {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.speed-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.speed-btn.active {
+  background: #e94560;
+  border-color: #e94560;
+}
+
+.skip-btn {
+  padding: 4px 12px;
+  background: rgba(255, 152, 0, 0.3);
+  border: 1px solid #ff9800;
+  border-radius: 4px;
+  color: #ff9800;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.skip-btn:hover {
+  background: rgba(255, 152, 0, 0.5);
+}
+
+/* 战斗日志 */
+.battle-log {
+  height: 80px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.7);
+  overflow-y: auto;
+  padding: 6px 15px;
+  font-size: 11px;
+  font-family: 'Consolas', monospace;
+  color: #aaa;
+}
+
+.log-entry {
+  padding: 1px 0;
+}
+
+.log-entry:nth-child(even) {
+  color: #fff;
+}
+
+/* === 动画效果 === */
+
+/* 攻击前冲 */
+@keyframes attackLungeP1 {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(60px) scale(1.05); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes attackLungeP2 {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-60px) scale(1.05); }
+  100% { transform: translateX(0); }
+}
+
+.p1-sprite.attack-lunge {
+  animation: attackLungeP1 0.4s ease-out;
+}
+
+.p2-sprite.attack-lunge {
+  animation: attackLungeP2 0.4s ease-out;
+}
+
+/* 受击抖动 */
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  10% { transform: translateX(-10px); }
+  20% { transform: translateX(10px); }
+  30% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  50% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+  90% { transform: translateX(-2px); }
+}
+
+.p1-sprite.hit-shake {
+  animation: hitShake 0.4s;
+}
+
+.p2-sprite.hit-shake {
+  animation: hitShake 0.4s;
+}
+
+/* 受击闪烁 */
+@keyframes hitFlash {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+  50% { filter: drop-shadow(0 0 20px rgba(255, 255, 100, 0.8)) brightness(1.5); }
+}
+
+@keyframes hitFlashSuper {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+  50% { filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.9)) brightness(2) saturate(2); }
+}
+
+.p1-sprite.hit-flash, .p2-sprite.hit-flash {
+  animation: hitFlash 0.4s;
+}
+
+.p1-sprite.hit-flash-super, .p2-sprite.hit-flash-super {
+  animation: hitFlashSuper 0.4s;
+}
+
+/* 倒下动画 */
+@keyframes faintAnim {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) rotate(90deg); opacity: 0; }
+}
+
+.p1-sprite.faint-animation, .p2-sprite.faint-animation {
+  animation: faintAnim 0.8s ease-in forwards;
+}
+
+/* 技能特效 */
+.move-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 火系 */
+.effect-fire {
+  background: radial-gradient(circle, #ff6b00 20%, #ff0000 50%, transparent 80%);
+  animation: fireBurst 0.7s ease-out;
+}
+
+@keyframes fireBurst {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2.5); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+}
+
+/* 水系 */
+.effect-water {
+  background: radial-gradient(circle, #4fc3f7 20%, #1565c0 50%, transparent 80%);
+  animation: waterSplash 0.7s ease-out;
+}
+
+@keyframes waterSplash {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2) rotate(180deg); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3) rotate(360deg); opacity: 0; }
+}
+
+/* 电系 */
+.effect-electric {
+  background: radial-gradient(circle, #fff 10%, #f8d030 30%, #ffa000 60%, transparent 80%);
+  animation: electricFlash 0.7s ease-out;
+}
+
+@keyframes electricFlash {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(3); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 0.7; }
+  75% { transform: translate(-50%, -50%) scale(4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(5); opacity: 0; }
+}
+
+/* 草系 */
+.effect-grass {
+  background: radial-gradient(circle, #66bb6a 20%, #2e7d32 50%, transparent 80%);
+  animation: grassRustle 0.7s ease-out;
+}
+
+@keyframes grassRustle {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2) rotate(10deg); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3) rotate(0deg); opacity: 0; }
+}
+
+/* 冰系 */
+.effect-ice {
+  background: radial-gradient(circle, #e0f7fa 20%, #4dd0e1 50%, #006064 80%, transparent);
+  animation: iceFreeze 0.7s ease-out;
+}
+
+@keyframes iceFreeze {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2.5) rotate(45deg); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(3) rotate(90deg); opacity: 0; }
+}
+
+/* 毒系 */
+.effect-poison {
+  background: radial-gradient(circle, #ce93d8 20%, #880e4f 50%, transparent 80%);
+  animation: poisonBubble 0.7s ease-out;
+}
+
+@keyframes poisonBubble {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.8; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 0.6; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* 超能力 */
+.effect-psychic {
+  background: radial-gradient(circle, #f8bbd0 20%, #e91e63 50%, #880e4f 80%, transparent);
+  animation: psychicWave 0.7s ease-out;
+}
+
+@keyframes psychicWave {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2) rotate(180deg); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(3.5) rotate(360deg); opacity: 0; }
+}
+
+/* 地面 */
+.effect-ground {
+  background: radial-gradient(circle, #d4a574 20%, #8d6e63 50%, #3e2723 80%, transparent);
+  animation: groundTremor 0.7s ease-out;
+}
+
+@keyframes groundTremor {
+  0%, 100% { transform: translate(-50%, -50%); }
+  10% { transform: translate(-55%, -50%); }
+  20% { transform: translate(-45%, -50%); }
+  30% { transform: translate(-55%, -50%); }
+  40% { transform: translate(-45%, -50%); }
+  50% { transform: translate(-52%, -50%); }
+}
+
+/* 飞行 */
+.effect-flying {
+  background: radial-gradient(circle, #e1f5fe 20%, #81d4fa 50%, transparent 80%);
+  animation: flyingGust 0.7s ease-out;
+}
+
+@keyframes flyingGust {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(-45deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(4) rotate(45deg); opacity: 0; }
+}
+
+/* 格斗 */
+.effect-fighting {
+  background: radial-gradient(circle, #ffccbc 20%, #ff5722 50%, transparent 80%);
+  animation: fightingPunch 0.7s ease-out;
+}
+
+@keyframes fightingPunch {
+  0% { transform: translate(-80%, -50%) scale(0.5); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(2.5); opacity: 1; }
+  100% { transform: translate(-20%, -50%) scale(3); opacity: 0; }
+}
+
+/* 幽灵 */
+.effect-ghost {
+  background: radial-gradient(circle, #e1bee7 20%, #7e57c2 50%, #311b92 80%, transparent);
+  animation: ghostFade 0.7s ease-out;
+}
+
+@keyframes ghostFade {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.5; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* 恶 */
+.effect-dark {
+  background: radial-gradient(circle, #424242 20%, #1a1a1a 50%, transparent 80%);
+  animation: darkPulse 0.7s ease-out;
+}
+
+@keyframes darkPulse {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+}
+
+/* 钢 */
+.effect-steel {
+  background: radial-gradient(circle, #cfd8dc 20%, #90a4ae 50%, #37474f 80%, transparent);
+  animation: steelClang 0.7s ease-out;
+}
+
+@keyframes steelClang {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2) rotate(45deg); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(3) rotate(90deg); opacity: 0; }
+}
+
+/* 虫 */
+.effect-bug {
+  background: radial-gradient(circle, #dce775 20%, #827717 50%, transparent 80%);
+  animation: bugCrawl 0.7s ease-out;
+}
+
+@keyframes bugCrawl {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  50% { transform: translate(-60%, -45%) scale(1.5); opacity: 0.8; }
+  100% { transform: translate(-40%, -55%) scale(2.5); opacity: 0; }
+}
+
+/* 岩石 */
+.effect-rock {
+  background: radial-gradient(circle, #bcaaa4 20%, #6d4c41 50%, transparent 80%);
+  animation: rockSmash 0.7s ease-out;
+}
+
+@keyframes rockSmash {
+  0% { transform: translate(-50%, -80%) scale(0.5); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 1; }
+  100% { transform: translate(-50%, -20%) scale(2.5); opacity: 0; }
+}
+
+/* 龙 */
+.effect-dragon {
+  background: radial-gradient(circle, #b39ddb 20%, #7c4dff 50%, #311b92 80%, transparent);
+  animation: dragonBreath 0.7s ease-out;
+}
+
+@keyframes dragonBreath {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(2.5) rotate(180deg); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(4) rotate(360deg); opacity: 0; }
+}
+
+/* 无属性 */
+.effect-normal {
+  background: radial-gradient(circle, #fff 20%, #aaa 50%, transparent 80%);
+  animation: normalHit 0.7s ease-out;
+}
+
+@keyframes normalHit {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.8; }
+  50% { transform: translate(-50%, -50%) scale(2); opacity: 0.6; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* 回复特效 */
+.heal-effect {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle, rgba(76, 175, 80, 0.6) 20%, transparent 70%);
+  animation: healGlow 0.8s ease-out;
+  pointer-events: none;
+}
+
+@keyframes healGlow {
+  0% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* 结果遮罩 */
+#result-overlay {
+  display: none;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+#result-overlay.show {
+  opacity: 1;
+}
+
+#result-text {
+  font-size: 36px;
+  font-weight: bold;
+  color: #4caf50;
+  text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+  animation: resultPop 0.5s ease-out;
+}
+
+@keyframes resultPop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ========================================
+   技能专属特效样式
+   ======================================== */
+
+/* === 蓄力效果 === */
+.charge-effect {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.charge-withdraw {
+  background: radial-gradient(circle, rgba(33, 150, 243, 0.4) 30%, transparent 70%);
+  animation: chargeGlow 0.5s ease-out;
+}
+
+.charge-sun-gather {
+  background: radial-gradient(circle, rgba(255, 235, 59, 0.6) 20%, rgba(255, 193, 7, 0.3) 50%, transparent 80%);
+  animation: chargeGlow 0.5s ease-out;
+}
+
+@keyframes chargeGlow {
+  0% { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: scale(1.2); }
+}
+
+/* === 爪击特效 === */
+.fx-slash {
+  position: absolute;
+  top: 30%;
+  left: 20%;
+  width: 60%;
+  height: 40%;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  clip-path: polygon(0 40%, 50% 0, 100% 40%, 80% 100%, 20% 100%);
+  pointer-events: none;
+  animation: slashFlash 0.3s ease-out;
+  filter: drop-shadow(0 0 8px rgba(255,255,255,0.8));
+}
+
+@keyframes slashFlash {
+  0% { opacity: 0; transform: scale(0.5) rotate(-20deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+  100% { opacity: 0; transform: scale(1.5) rotate(20deg); }
+}
+
+/* === 冲击波 === */
+.fx-impact {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size, 60px);
+  height: var(--size, 60px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: impactBurst 0.4s ease-out;
+}
+
+@keyframes impactBurst {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+}
+
+/* === 白色闪光 === */
+.flash-white {
+  animation: whiteFlash 0.3s;
+}
+
+@keyframes whiteFlash {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+  50% { filter: brightness(3) saturate(0); }
+}
+
+/* === 光束/射线 === */
+.fx-beam {
+  position: absolute;
+  height: 3px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.fx-beam.beam-p1-to-p2 {
+  bottom: 180px;
+  left: 100px;
+  animation: beamShootP1 0.7s ease-out;
+}
+
+.fx-beam.beam-p2-to-p1 {
+  top: 80px;
+  right: 100px;
+  animation: beamShootP2 0.7s ease-out;
+}
+
+@keyframes beamShootP1 {
+  0% { width: 0; opacity: 0; }
+  20% { width: 0; opacity: 1; }
+  60% { width: 60%; opacity: 1; }
+  100% { width: 60%; opacity: 0; }
+}
+
+@keyframes beamShootP2 {
+  0% { width: 0; opacity: 0; }
+  20% { width: 0; opacity: 1; }
+  60% { width: 60%; opacity: 1; }
+  100% { width: 60%; opacity: 0; }
+}
+
+/* 流体光束(火焰/水柱) */
+.fx-beam-stream {
+  height: var(--beam-width, 20px);
+  border-radius: 50%;
+  filter: blur(2px);
+  animation: beamStream 0.8s ease-out;
+}
+
+@keyframes beamStream {
+  0% { width: 0; opacity: 0; }
+  15% { width: 10%; opacity: 1; }
+  70% { width: 55%; opacity: 1; }
+  100% { width: 55%; opacity: 0; }
+}
+
+/* 三色光束 */
+.fx-beam-sub {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  transform-origin: left center;
+}
+
+/* 电球弹射 */
+.fx-electric-ball {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 10%, #f8d030 40%, #ffa000 70%, transparent 90%);
+  filter: blur(1px);
+}
+
+.fx-trail::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 80px;
+  height: 20px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(248, 208, 48, 0.5));
+  filter: blur(3px);
+}
+
+/* 冰冻光束附加 */
+.fx-freeze-beam {
+  filter: blur(1px) brightness(1.3);
+}
+
+/* === 爆炸/绽放 === */
+.fx-flash {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  z-index: 50;
+  animation: flashBurst 0.3s ease-out;
+}
+
+.fx-flash-ice {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(178, 235, 242, 0.7);
+  pointer-events: none;
+  z-index: 50;
+  animation: flashBurst 0.4s ease-out;
+}
+
+@keyframes flashBurst {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 大字爆 */
+.fx-burst-fire-blast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, #ffeb3b 10%, #ff6b00 30%, #d50000 50%, transparent 75%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: fireBurstStar 0.7s ease-out;
+}
+
+@keyframes fireBurstStar {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+  30% { transform: translate(-50%, -50%) scale(1.2) rotate(15deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2) rotate(30deg); opacity: 0; }
+}
+
+/* 绝对零度 */
+.fx-burst-freeze-all {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, #fff 10%, #b2ebf2 30%, #006064 60%, transparent 80%);
+  border-radius: 50%;
+  animation: freezeAll 0.8s ease-out;
+}
+
+@keyframes freezeAll {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  40% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+}
+
+/* === 粒子系统 === */
+.fx-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size, 10px);
+  height: var(--size, 10px);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particleScatter 0.6s ease-out forwards;
+}
+
+.fx-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.fx-leaf {
+  width: 12px;
+  height: 16px;
+  border-radius: 0 100% 0 100%;
+  animation: leafFly 0.6s ease-out forwards;
+}
+
+@keyframes leafFly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(360deg); opacity: 0; }
+}
+
+.fx-snowflake {
+  width: 8px;
+  height: 8px;
+  background: transparent !important;
+  border: 2px solid #e0f7fa;
+  transform: rotate(45deg);
+  animation: snowFall 1s ease-out forwards;
+}
+
+@keyframes snowFall {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0); opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5)) rotate(180deg) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(0.5); opacity: 0; }
+}
+
+.fx-ice-shard {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 15px solid #b2ebf2;
+  background: transparent !important;
+  animation: shardFly 0.8s ease-out forwards;
+}
+
+@keyframes shardFly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(180deg); opacity: 0; }
+}
+
+.fx-bubble {
+  border: 2px solid rgba(255,255,255,0.5);
+  animation: bubbleFloat 0.6s ease-out forwards;
+}
+
+@keyframes bubbleFloat {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * 0.3), -20px) scale(1.2); opacity: 0.8; }
+  100% { transform: translate(var(--dx), -40px) scale(0.8); opacity: 0; }
+}
+
+.fx-spike {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 12px solid #8d6e63;
+  background: transparent !important;
+  bottom: 0;
+  animation: spikeDrop 0.5s ease-in forwards;
+}
+
+@keyframes spikeDrop {
+  0% { transform: translate(0, -60px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(var(--dx), 0); opacity: 1; }
+}
+
+@keyframes particleScatter {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; }
+}
+
+/* === 符号型特效 === */
+.fx-symbol {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 48px;
+  font-weight: bold;
+  pointer-events: none;
+  text-shadow: 0 0 10px currentColor;
+  animation: symbolFlash 0.6s ease-out;
+}
+
+.fx-fang {
+  font-size: 40px;
+}
+
+.fx-jaws {
+  font-size: 50px;
+}
+
+.fx-clamp {
+  font-size: 44px;
+}
+
+.fx-wing {
+  font-size: 42px;
+}
+
+@keyframes symbolFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  40% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+/* === 光环/护盾 === */
+.fx-shield {
+  position: absolute;
+  top: -10px; left: -10px; right: -10px; bottom: -10px;
+  border-radius: 50%;
+  border: 3px solid;
+  pointer-events: none;
+  animation: shieldAppear 0.6s ease-out;
+}
+
+@keyframes shieldAppear {
+  0% { opacity: 0; transform: scale(0.5); }
+  40% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.3; transform: scale(1); }
+}
+
+.fx-aura {
+  position: absolute;
+  top: -20px; left: -20px; right: -20px; bottom: -20px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: auraPulse 0.8s ease-out;
+}
+
+@keyframes auraPulse {
+  0% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* 残影 */
+.fx-afterimage {
+  position: absolute;
+  top: 0; left: 0;
+  filter: blur(2px) brightness(1.5);
+  animation: afterimageFade 0.3s ease-out forwards;
+}
+
+@keyframes afterimageFade {
+  0% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+
+/* 幽灵火焰 */
+.fx-ghost-flame {
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 30px;
+  background: radial-gradient(ellipse at bottom, rgba(126, 87, 194, 0.8) 20%, rgba(171, 71, 188, 0.4) 50%, transparent 80%);
+  border-radius: 50% 50% 20% 20%;
+  pointer-events: none;
+  animation: ghostFlame 0.9s ease-out;
+}
+
+@keyframes ghostFlame {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+}
+
+/* 闪光粒子 */
+.fx-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fff59d;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ffeb3b;
+  pointer-events: none;
+  animation: sparkleTwinkle 0.7s ease-out;
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1.5); }
+}
+
+/* === 声波 === */
+.fx-soundwave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: soundwaveExpand 0.4s ease-out;
+}
+
+@keyframes soundwaveExpand {
+  0% { width: 30px; height: 30px; opacity: 1; }
+  100% { width: 120px; height: 120px; opacity: 0; }
+}
+
+/* === 状态标记符号 === */
+.fx-status-target {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #f44336;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: targetLock 0.8s ease-out;
+}
+
+.fx-status-target::before,
+.fx-status-target::after {
+  content: '';
+  position: absolute;
+  background: #f44336;
+}
+
+.fx-status-target::before {
+  top: 50%;
+  left: -8px;
+  right: -8px;
+  height: 2px;
+  top: calc(50% - 1px);
+}
+
+.fx-status-target::after {
+  left: 50%;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  left: calc(50% - 1px);
+}
+
+@keyframes targetLock {
+  0% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+  40% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  60% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+}
+
+.fx-status-cross {
+  font-size: 48px;
+  font-weight: bold;
+  color: #f44336;
+  text-shadow: 0 0 15px #f44336;
+  animation: crossFlash 0.7s ease-out;
+}
+
+.fx-status-mirror {
+  width: 60px;
+  height: 80px;
+  background: linear-gradient(135deg, rgba(225,245,254,0.3), rgba(129,212,250,0.5));
+  border: 2px solid #81d4fa;
+  border-radius: 8px;
+  animation: mirrorShine 0.7s ease-out;
+}
+
+@keyframes mirrorShine {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotateY(0deg); }
+  50% { opacity: 1; transform: translate(-50%, -50%) rotateY(180deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotateY(360deg); }
+}
+
+@keyframes crossFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}
+
+/* === 天气: 降雨 === */
+.fx-rain-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.fx-raindrop {
+  position: absolute;
+  top: -20px;
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(to bottom, transparent, rgba(79, 195, 247, 0.6));
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(600px); }
+}
+
+/* ========================================
+   原版技能特效精灵图渲染
+   ======================================== */
+
+/* 通用精灵图容器 */
+.fx-sprite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  z-index: 10;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+}
+
+/* 物理打击: 叠加在目标上 */
+.sprite-target-overlay .fx-sprite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+/* 射线光束 */
+.fx-sprite-beam {
+  position: absolute;
+  pointer-events: none;
+  z-index: 8;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform-origin: left center;
+}
+
+.fx-sprite-beam-p1 {
+  bottom: 160px;
+  left: 60px;
+  transform: rotate(-15deg) scale(1.2);
+  animation: beamStreamP1 0.9s ease-out forwards;
+}
+
+.fx-sprite-beam-p2 {
+  top: 60px;
+  right: 60px;
+  transform: rotate(165deg) scale(1.2);
+  animation: beamStreamP2 0.9s ease-out forwards;
+}
+
+@keyframes beamStreamP1 {
+  0% { opacity: 0; transform: rotate(-15deg) scale(0); }
+  20% { opacity: 1; transform: rotate(-15deg) scale(1); }
+  100% { opacity: 1; transform: rotate(-15deg) scale(1.2); }
+}
+
+@keyframes beamStreamP2 {
+  0% { opacity: 0; transform: rotate(165deg) scale(0); }
+  20% { opacity: 1; transform: rotate(165deg) scale(1); }
+  100% { opacity: 1; transform: rotate(165deg) scale(1.2); }
+}
+
+/* 弹射物 */
+.fx-sprite-projectile {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform-origin: center center;
+}
+
+.fx-sprite-projectile-p1 {
+  bottom: 180px;
+  left: 80px;
+  animation: projectileP1 0.8s ease-out forwards;
+}
+
+.fx-sprite-projectile-p2 {
+  top: 80px;
+  right: 80px;
+  animation: projectileP2 0.8s ease-out forwards;
+}
+
+@keyframes projectileP1 {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  20% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(260px, -140px) scale(1); }
+}
+
+@keyframes projectileP2 {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  20% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(-260px, 140px) scale(1); }
+}
+
+/* 护盾 */
+.fx-sprite-shield {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) !important;
+  animation: shieldPulse 0.8s ease-out;
+}
+
+@keyframes shieldPulse {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* 天气层 */
+.fx-sprite-weather-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.fx-sprite-weather-layer .fx-sprite {
+  opacity: 0.7;
+}
+
+
+/* === 目标受击附加效果 === */
+.fx-target-slash-green {
+  position: absolute;
+  top: 30%;
+  left: 15%;
+  width: 70%;
+  height: 30%;
+  border: 3px solid #66bb6a;
+  border-radius: 50%;
+  clip-path: polygon(0 40%, 50% 0, 100% 40%, 80% 100%, 20% 100%);
+  pointer-events: none;
+  animation: slashFlash 0.5s ease-out;
+}
+
+.fx-target-impact-normal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff 30%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: impactBurst 0.5s ease-out;
+}
+
+.fx-target-impact-strong {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff 20%, #ffeb3b 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: impactBurst 0.5s ease-out;
+}
+
+.fx-target-crunch-dark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #3e2723 20%, transparent 60%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: impactBurst 0.5s ease-out;
+}
+
+.fx-target-poison-bubble {
+  position: absolute;
+  top: 40%;
+  left: 30%;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ce93d8;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(206, 147, 216, 0.3) 20%, transparent 70%);
+  pointer-events: none;
+  animation: bubbleFloat 0.6s ease-out;
+}
+
+.fx-target-clamp-water {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #0277bd;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: clampClose 0.5s ease-out;
+}
+
+@keyframes clampClose {
+  0% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* === 睡眠Z符号 === */
+.fx-target-sleep-z {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #9c27b0;
+  text-shadow: 0 0 8px rgba(156, 39, 176, 0.5);
+  pointer-events: none;
+  animation: sleepZ 1s ease-out;
+}
+
+@keyframes sleepZ {
+  0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.5); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px) translateX(15px) scale(1.2); }
+}
+
