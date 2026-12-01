@@ -23,6 +23,38 @@
   align-items: center;
   justify-content: center;
   gap: 15px;
+  flex-wrap: wrap;
+}
+
+.audio-controls {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.audio-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-btn:hover {
+  background: rgba(76, 175, 80, 0.3);
+}
+
+.audio-btn.muted {
+  background: rgba(255,255,255,0.05);
+  color: #666;
+  opacity: 0.5;
 }
 
 .current-player {

@@ -43,6 +43,9 @@ const BattleController = {
     
     const winner = endEvent.winner;
     
+    // 停止战斗BGM
+    if (window.AudioManager) AudioManager.stopBGM();
+    
     // 延迟后回到场间
     setTimeout(() => {
       window.SelectUI.onBattleEnd(winner);

@@ -27,6 +27,34 @@ const SelectUI = {
     this.trainerP1El = document.getElementById('trainer-p1');
     this.trainerP2El = document.getElementById('trainer-p2');
     
+    // 初始化音频系统
+    if (window.AudioManager) {
+      AudioManager.init();
+      // 音频按钮事件
+      const bgmBtn = document.getElementById('btn-bgm');
+      const sfxBtn = document.getElementById('btn-sfx');
+      const cryBtn = document.getElementById('btn-cry');
+      if (bgmBtn) bgmBtn.addEventListener('click', () => {
+        const on = AudioManager.toggleBGM();
+        bgmBtn.classList.toggle('muted', !on);
+        if (on) AudioManager.startSelectBGM();
+      });
+      if (sfxBtn) sfxBtn.addEventListener('click', () => {
+        const on = AudioManager.toggleSFX();
+        sfxBtn.classList.toggle('muted', !on);
+      });
+      if (cryBtn) cryBtn.addEventListener('click', () => {
+        const on = AudioManager.toggleCry();
+        cryBtn.classList.toggle('muted', !on);
+      });
+      // 用户首次点击时启动选机BGM
+      document.addEventListener('click', function startAudio() {
+        AudioManager.resume();
+        if (AudioManager.bgmEnabled) AudioManager.startSelectBGM();
+        document.removeEventListener('click', startAudio);
+      });
+    }
+    
     this.renderGrid();
     this.updateSlots();
     
@@ -612,6 +640,12 @@ const SelectUI = {
     this.renderGrid();
     this.updateSlots();
     this.checkReady();
+
+    // 恢复选机BGM
+    if (window.AudioManager && AudioManager.bgmEnabled) {
+      AudioManager.stopBGM();
+      AudioManager.startSelectBGM();
+    }
 
     // 清空详情面板
     this.detailEl.innerHTML = '<p style="color:#888;text-align:center;padding:20px">点击宝可梦查看详情</p>';

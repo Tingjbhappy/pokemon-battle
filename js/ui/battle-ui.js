@@ -29,6 +29,11 @@ const BattleUI = {
     this.p2Status.innerHTML = '';
     this.p1Status.innerHTML = '';
     this.turnCounter.textContent = '回合 0';
+    // 启动战斗BGM
+    if (window.AudioManager) {
+      AudioManager.init();
+      AudioManager.startBGM();
+    }
   },
   
   onSendOut(event) {
@@ -40,6 +45,8 @@ const BattleUI = {
     const hpText = isP1 ? this.p1HPText : this.p2HPText;
     
     const p = event.pokemon;
+    // 播放出场叫声
+    if (window.AudioManager) AudioManager.playCry(p.id);
     // 设置精灵图
     sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${p.spriteId}.png')`;
     sprite.style.opacity = '0';
@@ -68,6 +75,8 @@ const BattleUI = {
   },
   
   playMoveAnimation(moveName, side, target, moveType) {
+    // 播放技能音效
+    if (window.AudioManager) AudioManager.playSfx(moveType);
     // 优先使用原版精灵图特效系统
     if (window.EffectPlayer && window.MoveToEffect) {
       const moveId = this.findMoveIdByName(moveName);
@@ -116,6 +125,8 @@ const BattleUI = {
     bar.style.width = (ratio * 100) + '%';
     text.textContent = `${Math.max(0, current)}/${max}`;
     this.updateHPColor(bar, ratio);
+    // 命中音效
+    if (window.AudioManager) AudioManager.playHit();
   },
   
   updateHPColor(bar, ratio) {
