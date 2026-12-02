@@ -81,8 +81,8 @@ const BattleUI = {
     sprite.style.backgroundSize = '';
     sprite.style.transform = '';
     
-    // 多方向精灵表：P1 在左下朝右用方向3，P2 在右上朝左用方向4
-    const direction = isP1 ? 3 : 4;
+    // 多方向精灵表：P1 在左下朝右用方向3，P2 在右上朝下用方向0
+    const direction = isP1 ? 3 : 0;
 
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
     const SPRITE_SCALE = 5; // 战斗精灵缩放比例（略微缩小）
@@ -141,7 +141,7 @@ const BattleUI = {
     
     if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
       // 停止 idle 动画，播放 attack 动画（保持各自的朝向方向）
-      const direction = side === 'P1' ? 3 : 4;
+      const direction = side === 'P1' ? 3 : 0;
       SpriteAnimator.stopElementAnimation(attackerEl);
       SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
         // attack 动画结束后恢复 idle
@@ -185,7 +185,7 @@ const BattleUI = {
     
     // 优先使用精灵表 hurt 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      const direction = side === 'P1' ? 3 : 4;
+      const direction = side === 'P1' ? 3 : 0;
       SpriteAnimator.stopElementAnimation(target);
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
         // hurt 动画结束后恢复 idle
@@ -241,7 +241,7 @@ const BattleUI = {
     
     // 优先使用精灵表 faint 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      const direction = side === 'P1' ? 3 : 4;
+      const direction = side === 'P1' ? 3 : 0;
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
