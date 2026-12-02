@@ -81,11 +81,15 @@ const BattleUI = {
     sprite.style.backgroundSize = '';
     sprite.style.transform = '';
     
+    // 多方向精灵表：P1 在左下朝右上用 dir5，P2 在右上朝左下用 dir2
+    // 这样双方都是侧身/斜向面对对方，无需镜像或旋转
+    const direction = isP1 ? 5 : 2;
+
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
     const SPRITE_SCALE = 5; // 战斗精灵缩放比例（略微缩小）
     if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
       // 使用精灵表：先设置 idle 首帧，等滑入动画完成后启动循环
-      SpriteAnimator.setStaticSprite(sprite, p.spriteId, isP1, SPRITE_SCALE);
+      SpriteAnimator.setStaticSprite(sprite, p.spriteId, direction, SPRITE_SCALE);
     } else {
       // 回退到原有精灵图
       sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${p.spriteId}.png')`;
@@ -93,7 +97,7 @@ const BattleUI = {
       sprite.style.backgroundSize = 'contain';
       sprite.style.backgroundRepeat = 'no-repeat';
     }
-    
+
     sprite.style.opacity = '0';
     sprite.style.display = 'block';
     nameEl.textContent = p.name;
@@ -101,30 +105,23 @@ const BattleUI = {
     hpBar.style.width = (p.currentHP / p.maxHP * 100) + '%';
     hpText.textContent = `${p.currentHP}/${p.maxHP}`;
     this.updateHPColor(hpBar, p.currentHP / p.maxHP);
-    
-    // 滑入动画 + 朝向设置
-    // 左右面对面：P1 在左下朝右上，P2 在右上朝左下
-    // 用 rotateZ 将 PMD 正面图转向对方（角度更大，面对面效果更明显）
-    const faceAngle = isP1 ? '35deg' : '-35deg';
-    const slideInTransform = isP1
-      ? `translateX(0) scaleX(1) rotateZ(${faceAngle})`
-      : `translateX(0) scaleX(-1) rotateZ(${faceAngle})`;
-    const slideOutTransform = isP1
-      ? `translateX(-80px) scaleX(1) rotateZ(${faceAngle})`
-      : `translateX(80px) scaleX(-1) rotateZ(${faceAngle})`;
-    
+
+    // 滑入动画（多方向图已自带朝向，无需 rotateZ 或 scaleX 镜像）
+    const slideInTransform = `translateX(0)`;
+    const slideOutTransform = isP1 ? `translateX(-80px)` : `translateX(80px)`;
+
     // 初始位置（滑入前）
     sprite.style.transform = slideOutTransform;
-    
+
     setTimeout(() => {
       sprite.style.transition = 'opacity 0.5s, transform 0.5s';
       sprite.style.opacity = '1';
       sprite.style.transform = slideInTransform;
-      
+
       // 滑入完成后启动 idle 待机动画
       if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
         setTimeout(() => {
-          SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', SPRITE_SCALE, 1);
+          SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', SPRITE_SCALE, 1, direction);
         }, 500);
       }
     }, 100);
@@ -144,12 +141,13 @@ const BattleUI = {
     const attackerPokemon = side === 'P1' ? window.gameState.activeP1 : window.gameState.activeP2;
     
     if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
-      // 停止 idle 动画，播放 attack 动画
+      // 停止 idle 动画，播放 attack 动画（保持各自的朝向方向）
+      const direction = side === 'P1' ? 5 : 2;
       SpriteAnimator.stopElementAnimation(attackerEl);
       SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
         // attack 动画结束后恢复 idle
-        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1);
-      });
+        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1, direction);
+      }, direction);
     } else {
       // 回退：CSS 前冲动画
       attackerEl.classList.add('attack-lunge');
@@ -188,11 +186,12 @@ const BattleUI = {
     
     // 优先使用精灵表 hurt 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
+      const direction = side === 'P1' ? 5 : 2;
       SpriteAnimator.stopElementAnimation(target);
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
         // hurt 动画结束后恢复 idle
-        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1);
-      });
+        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1, direction);
+      }, direction);
     }
     
     // 同时保留原有的闪烁效果（叠加在精灵表动画上）
@@ -243,11 +242,12 @@ const BattleUI = {
     
     // 优先使用精灵表 faint 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
+      const direction = side === 'P1' ? 5 : 2;
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
         target.style.opacity = '1';
-      });
+      }, direction);
     } else {
       // 回退：CSS 倒下动画
       target.classList.add('faint-animation');

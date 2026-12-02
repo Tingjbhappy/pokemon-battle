@@ -165,8 +165,8 @@
   height: 180px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  /* 镜像 + 旋转使 P2 面向左下，与 P1 面对面 */
-  transform: translateX(80px) scaleX(-1) rotateZ(-35deg);
+  /* P2 使用精灵表方向2（朝左下），自然面向 P1 */
+  transform: translateX(80px);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -178,8 +178,8 @@
   height: 200px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  /* 旋转使 P1 面向右上，与 P2 面对面 */
-  transform: translateX(-80px) scaleX(1) rotateZ(35deg);
+  /* P1 使用精灵表方向5（朝右上），自然面向 P2 */
+  transform: translateX(-80px);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -308,17 +308,17 @@
 /* === 动画效果 === */
 
 /* 攻击前冲 */
-/* 注意：transform 中必须保留 scaleX 和 rotateZ 以维持面对面朝向 */
+/* 多方向精灵表已自带朝向，keyframes 只需平移 */
 @keyframes attackLungeP1 {
-  0% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
-  50% { transform: translateX(60px) scaleX(1) rotateZ(35deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
+  0% { transform: translateX(0); }
+  50% { transform: translateX(60px) scale(1.05); }
+  100% { transform: translateX(0); }
 }
 
 @keyframes attackLungeP2 {
-  0% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
-  50% { transform: translateX(-60px) scaleX(-1) rotateZ(-35deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-60px) scale(1.05); }
+  100% { transform: translateX(0); }
 }
 
 .p1-sprite.attack-lunge {
@@ -330,39 +330,26 @@
 }
 
 /* 受击抖动 */
-/* P1 和 P2 分别定义以保留各自的 scaleX 和 rotateZ */
-@keyframes hitShakeP1 {
-  0%, 100% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
-  10% { transform: translateX(-10px) scaleX(1) rotateZ(35deg); }
-  20% { transform: translateX(10px) scaleX(1) rotateZ(35deg); }
-  30% { transform: translateX(-8px) scaleX(1) rotateZ(35deg); }
-  40% { transform: translateX(8px) scaleX(1) rotateZ(35deg); }
-  50% { transform: translateX(-6px) scaleX(1) rotateZ(35deg); }
-  60% { transform: translateX(6px) scaleX(1) rotateZ(35deg); }
-  70% { transform: translateX(-4px) scaleX(1) rotateZ(35deg); }
-  80% { transform: translateX(4px) scaleX(1) rotateZ(35deg); }
-  90% { transform: translateX(-2px) scaleX(1) rotateZ(35deg); }
-}
-
-@keyframes hitShakeP2 {
-  0%, 100% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
-  10% { transform: translateX(-10px) scaleX(-1) rotateZ(-35deg); }
-  20% { transform: translateX(10px) scaleX(-1) rotateZ(-35deg); }
-  30% { transform: translateX(-8px) scaleX(-1) rotateZ(-35deg); }
-  40% { transform: translateX(8px) scaleX(-1) rotateZ(-35deg); }
-  50% { transform: translateX(-6px) scaleX(-1) rotateZ(-35deg); }
-  60% { transform: translateX(6px) scaleX(-1) rotateZ(-35deg); }
-  70% { transform: translateX(-4px) scaleX(-1) rotateZ(-35deg); }
-  80% { transform: translateX(4px) scaleX(-1) rotateZ(-35deg); }
-  90% { transform: translateX(-2px) scaleX(-1) rotateZ(-35deg); }
+/* 多方向精灵表已自带朝向，keyframes 只需平移 */
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  10% { transform: translateX(-10px); }
+  20% { transform: translateX(10px); }
+  30% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  50% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+  90% { transform: translateX(-2px); }
 }
 
 .p1-sprite.hit-shake {
-  animation: hitShakeP1 0.4s;
+  animation: hitShake 0.4s;
 }
 
 .p2-sprite.hit-shake {
-  animation: hitShakeP2 0.4s;
+  animation: hitShake 0.4s;
 }
 
 /* 受击闪烁 */
@@ -385,22 +372,14 @@
 }
 
 /* 倒下动画 */
-@keyframes faintAnimP1 {
-  0% { transform: translateY(0) scaleX(1) rotateZ(35deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(1) rotateZ(35deg) rotate(90deg); opacity: 0; }
+/* 多方向精灵表已自带朝向，keyframes 只需平移+旋转 */
+@keyframes faintAnim {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) rotate(90deg); opacity: 0; }
 }
 
-@keyframes faintAnimP2 {
-  0% { transform: translateY(0) scaleX(-1) rotateZ(-35deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(-1) rotateZ(-35deg) rotate(90deg); opacity: 0; }
-}
-
-.p1-sprite.faint-animation {
-  animation: faintAnimP1 0.8s ease-in forwards;
-}
-
-.p2-sprite.faint-animation {
-  animation: faintAnimP2 0.8s ease-in forwards;
+.p1-sprite.faint-animation, .p2-sprite.faint-animation {
+  animation: faintAnim 0.8s ease-in forwards;
 }
 
 /* 技能特效 */

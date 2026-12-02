@@ -48,8 +48,9 @@ const SpriteAnimator = {
   },
 
   // 获取精灵表图片 URL
+  // pmd-shiny 目录包含 8 方向精灵表，pmd 目录只有正面（dir0）
   getSpriteSheetUrl(spriteId) {
-    return `assets/pmd/${spriteId}.png`;
+    return `assets/pmd-shiny/${spriteId}.png`;
   },
 
   // 渲染一帧到指定元素
@@ -58,7 +59,8 @@ const SpriteAnimator = {
   // animName: 'idle' | 'walk' | 'attack' | 'hurt' | 'faint' | 'charge'
   // frameIndex: 帧索引（从0开始）
   // scale: 缩放倍数
-  renderFrame(el, spriteId, animName, frameIndex, scale) {
+  // direction: 方向行索引 0~7（默认 0 正面朝下）
+  renderFrame(el, spriteId, animName, frameIndex, scale, direction) {
     if (!this.spriteData) return false;
 
     const numId = String(parseInt(spriteId, 10));
@@ -67,14 +69,13 @@ const SpriteAnimator = {
 
     const anim = sheet.anims[animName];
     if (frameIndex >= anim.n) frameIndex = 0;
+    const dir = (direction === undefined) ? 0 : (direction % anim.rows);
 
     // 计算帧在精灵表中的位置
-    // 帧按 rows 列排列，从 y 偏移开始
-    // PMD 精灵表每行 rows=8 帧，超过 rows 的帧换行
-    const col = frameIndex % anim.rows;
-    const row = Math.floor(frameIndex / anim.rows);
-    const x = col * anim.fw;
-    const y = anim.y + row * anim.fh;
+    // PMD 精灵表按方向分行：anim.y + dir * fh 是该方向行起始 y
+    // 每行内帧水平排列：x = frameIndex * fw
+    const x = frameIndex * anim.fw;
+    const y = anim.y + dir * anim.fh;
 
     // 设置背景图和位置（彻底清除残留样式，防止双影像）
     const imgUrl = this.getSpriteSheetUrl(spriteId);
@@ -87,15 +88,13 @@ const SpriteAnimator = {
     el.style.height = `${anim.fh * scale}px`;
     el.style.imageRendering = 'pixelated';
     el.style.backgroundRepeat = 'no-repeat';
-    // 保留 3D 变换上下文（每次 renderFrame 都重申，防止被其他代码覆盖）
-    el.style.transformStyle = 'preserve-3d';
 
     return true;
   },
 
   // 开始循环动画（如 idle 待机）
   // 返回动画 ID，可用 stopAnimation() 停止
-  startLoop(el, spriteId, animName, scale, speedMultiplier) {
+  startLoop(el, spriteId, animName, scale, speedMultiplier, direction) {
     if (!this.spriteData) return null;
     const numId = String(parseInt(spriteId, 10));
     const sheet = this.spriteData[numId];
@@ -103,6 +102,7 @@ const SpriteAnimator = {
 
     const anim = sheet.anims[animName];
     const speed = speedMultiplier || 1;
+    const dir = (direction === undefined) ? 0 : (direction % anim.rows);
     let frame = 0;
 
     // 为元素分配唯一 ID
@@ -118,7 +118,7 @@ const SpriteAnimator = {
       // 检查是否被停止或替换
       if (!this.activeAnims[animId]) return;
 
-      this.renderFrame(el, spriteId, animName, frame, scale);
+      this.renderFrame(el, spriteId, animName, frame, scale, dir);
 
       // 帧持续时间（d 数组中每帧的帧数，1帧≈16.67ms）
       const duration = (anim.d[frame] || 4) * 16.67 / speed;
@@ -133,7 +133,7 @@ const SpriteAnimator = {
   },
 
   // 播放一次性动画（如 attack 攻击），完成后回调
-  playOnce(el, spriteId, animName, scale, speedMultiplier, onComplete) {
+  playOnce(el, spriteId, animName, scale, speedMultiplier, onComplete, direction) {
     if (!this.spriteData) {
       if (onComplete) onComplete();
       return;
@@ -147,6 +147,7 @@ const SpriteAnimator = {
 
     const anim = sheet.anims[animName];
     const speed = speedMultiplier || 1;
+    const dir = (direction === undefined) ? 0 : (direction % anim.rows);
     let frame = 0;
 
     if (!el._spriteAnimId) {
@@ -165,7 +166,7 @@ const SpriteAnimator = {
         return;
       }
 
-      this.renderFrame(el, spriteId, animName, frame, scale);
+      this.renderFrame(el, spriteId, animName, frame, scale, dir);
       const duration = (anim.d[frame] || 4) * 16.67 / speed;
       frame++;
       this.activeAnims[animId] = { timer: setTimeout(tick, duration), el };
@@ -202,13 +203,14 @@ const SpriteAnimator = {
 
   // 为战斗精灵设置静态首帧（idle 第一帧）作为默认显示
   // 如果精灵表不可用则回退到原有精灵图
-  setStaticSprite(el, spriteId, isBack, scale) {
+  setStaticSprite(el, spriteId, direction, scale) {
     // 先尝试使用精灵表的 idle 第一帧
     if (this.spriteData && this.hasSpriteData(spriteId)) {
-      const success = this.renderFrame(el, spriteId, 'idle', 0, scale || 3);
+      const success = this.renderFrame(el, spriteId, 'idle', 0, scale || 3, direction);
       if (success) return true;
     }
-    // 回退到原有精灵图
+    // 回退到原有精灵图（direction 为背面方向时则使用 back 目录）
+    const isBack = [5, 6, 7].indexOf(direction || 0) !== -1;
     const folder = isBack ? 'back' : 'front';
     el.style.backgroundImage = `url('assets/sprites/${folder}/${spriteId}.png')`;
     el.style.backgroundPosition = 'center';
