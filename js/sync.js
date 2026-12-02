@@ -47,15 +47,16 @@ function generateTeamCode() {
 }
 
 // 上传队伍到云端
-async function shareTeam(player1Team, player2Team) {
+// player: 标记是哪个玩家上传的(1或2), 对方位置传空数组
+async function shareTeam(player1Ids, player2Ids, player) {
   const client = await initSupabase();
   if (!client) return { success: false, error: '数据库未连接' };
 
   const code = generateTeamCode();
   const payload = {
     id: code,
-    player1: JSON.stringify(player1Team),
-    player2: JSON.stringify(player2Team),
+    player1: JSON.stringify(player1Ids || []),
+    player2: JSON.stringify(player2Ids || []),
   };
 
   try {

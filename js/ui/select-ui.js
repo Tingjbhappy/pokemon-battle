@@ -424,7 +424,7 @@ const SelectUI = {
     return `pokemon_preset_p${player}_s${slot}`;
   },
 
-  savePreset(player, slot) {
+  async savePreset(player, slot) {
     const team = player === 1 ? this.selectedP1 : this.selectedP2;
     if (team.length === 0) {
       this.showToast('当前队伍为空，无法保存');
@@ -438,6 +438,24 @@ const SelectUI = {
       this.updatePresetButtons();
     } catch(e) {
       this.showToast('保存失败：浏览器不支持本地存储');
+      return;
+    }
+    // 询问是否上传到云端
+    if (window.TeamSync) {
+      const upload = confirm(`是否将玩家${player}的队伍上传到云端？\n上传后可在其他设备上导入。`);
+      if (upload) {
+        this.showToast('正在上传队伍...');
+        // 只上传当前玩家的队伍，对方位置存null
+        const p1Data = player === 1 ? ids : (this.selectedP2.length > 0 ? this.selectedP2.map(p => p.id) : []);
+        const p2Data = player === 2 ? ids : (this.selectedP1.length > 0 ? this.selectedP1.map(p => p.id) : []);
+        const result = await TeamSync.share(p1Data, p2Data, player);
+        if (result.success) {
+          this.showToast(`上传成功！队伍码: ${result.code}（已复制）`, 4000);
+          try { await navigator.clipboard.writeText(result.code); } catch(_){}
+        } else {
+          this.showToast('上传失败: ' + result.error);
+        }
+      }
     }
   },
 
@@ -510,21 +528,9 @@ const SelectUI = {
     this.startBtn.disabled = !(p1Ready && p2Ready);
   },
 
-  // 分享队伍到云端
+  // 分享队伍到云端（保留按钮但改为提示走保存预设）
   async shareTeam() {
-    if (this.selectedP1.length === 0 && this.selectedP2.length === 0) {
-      this.showToast('请先选择至少一只宝可梦');
-      return;
-    }
-    this.showToast('正在上传队伍...');
-    const result = await TeamSync.share(this.selectedP1, this.selectedP2);
-    if (result.success) {
-      this.showToast('队伍码: ' + result.code + ' (已复制)', 5000);
-      // 复制到剪贴板
-      try { await navigator.clipboard.writeText(result.code); } catch(_){}
-    } else {
-      this.showToast('分享失败: ' + result.error);
-    }
+    this.showToast('请在队伍栏点"存1/存2/存3"保存\n保存后会提示上传云端');
   },
 
   // 从云端导入队伍
@@ -534,15 +540,32 @@ const SelectUI = {
     this.showToast('正在导入队伍...');
     const result = await TeamSync.import(code);
     if (result.success) {
-      // 清空当前选择
-      this.selectedP1 = result.player1.map(p => ({ ...p }));
-      this.selectedP2 = result.player2.map(p => ({ ...p }));
+      // 用ID列表重建队伍
+      const p1Ids = result.player1 || [];
+      const p2Ids = result.player2 || [];
+      
+      // 重建玩家1队伍
+      this.selectedP1.length = 0;
+      for (const id of p1Ids) {
+        const pokemon = window.PokemonData.createPokemon(id);
+        if (pokemon) this.selectedP1.push(pokemon);
+      }
+      
+      // 重建玩家2队伍
+      this.selectedP2.length = 0;
+      for (const id of p2Ids) {
+        const pokemon = window.PokemonData.createPokemon(id);
+        if (pokemon) this.selectedP2.push(pokemon);
+      }
+      
       this.currentPlayer = 1;
       this.updateCurrentPlayerUI();
       this.updateSlots();
       this.renderGrid();
       this.checkReady();
-      this.showToast('队伍导入成功!');
+      
+      const total = this.selectedP1.length + this.selectedP2.length;
+      this.showToast(`导入成功！玩家1: ${this.selectedP1.length}只, 玩家2: ${this.selectedP2.length}只`, 3000);
     } else {
       this.showToast('导入失败: ' + result.error);
     }
