@@ -1,5 +1,5 @@
 // === 队伍云端同步模块 (Supabase) ===
-// 通过 Supabase 实现跨设备队伍共享
+// 存/取预设时直接同步到云端，无需队伍码
 
 const SUPABASE_URL = 'https://kdyqrussqwcexcdxfcxd.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeXFydXNzcXdjZXhjZHhmY3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTc2MzMsImV4cCI6MjExMTc3MzYzM30.pr003vyzdoncPC36x1kfrPLxxLA3vWsUrbcx3OhgxCQ';
@@ -21,10 +21,6 @@ function loadSupabaseSDK() {
 // 初始化
 async function initSupabase() {
   if (supabaseClient) return supabaseClient;
-  if (SUPABASE_URL.includes('YOUR_PROJECT')) {
-    console.warn('Supabase未配置，队伍同步功能不可用');
-    return null;
-  }
   try {
     const sdk = await loadSupabaseSDK();
     supabaseClient = sdk.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -36,62 +32,65 @@ async function initSupabase() {
   }
 }
 
-// 生成6位队伍码
-function generateTeamCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+// 生成云端key: preset_p1_s0
+function getCloudKey(player, slot) {
+  return `preset_p${player}_s${slot}`;
 }
 
-// 上传队伍到云端
-// player: 标记是哪个玩家上传的(1或2), 对方位置传空数组
-async function shareTeam(player1Ids, player2Ids, player) {
+// 上传队伍到云端（存预设时调用）
+// player: 1或2, slot: 0/1/2, ids: 宝可梦ID列表
+async function uploadPreset(player, slot, ids) {
   const client = await initSupabase();
   if (!client) return { success: false, error: '数据库未连接' };
 
-  const code = generateTeamCode();
+  const key = getCloudKey(player, slot);
   const payload = {
-    id: code,
-    player1: JSON.stringify(player1Ids || []),
-    player2: JSON.stringify(player2Ids || []),
+    id: key,
+    player1: JSON.stringify(ids),
+    player2: JSON.stringify([]),
   };
 
   try {
-    const { error } = await client.from('teams').insert(payload);
+    // 先尝试upsert（插入或更新）
+    const { error } = await client.from('teams')
+      .upsert(payload, { onConflict: 'id' });
     if (error) throw error;
-    return { success: true, code: code };
+    return { success: true };
   } catch(e) {
     console.error('上传队伍失败:', e.message);
     return { success: false, error: e.message };
   }
 }
 
-// 从云端导入队伍
-async function importTeam(code) {
+// 从云端拉取队伍（取预设时调用）
+async function downloadPreset(player, slot) {
   const client = await initSupabase();
   if (!client) return { success: false, error: '数据库未连接' };
 
-  code = code.toUpperCase().trim();
+  const key = getCloudKey(player, slot);
 
   try {
     const { data, error } = await client.from('teams')
-      .select('player1, player2')
-      .eq('id', code)
+      .select('player1')
+      .eq('id', key)
       .single();
 
-    if (error) throw error;
-    if (!data) return { success: false, error: '队伍码不存在' };
+    if (error) {
+      // 没找到记录
+      if (error.code === 'PGRST116') {
+        return { success: false, error: '云端无此预设' };
+      }
+      throw error;
+    }
+    if (!data) return { success: false, error: '云端无此预设' };
 
-    return {
-      success: true,
-      player1: JSON.parse(data.player1),
-      player2: JSON.parse(data.player2),
-    };
+    const ids = JSON.parse(data.player1);
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return { success: false, error: '云端预设为空' };
+    }
+    return { success: true, ids: ids };
   } catch(e) {
-    console.error('导入队伍失败:', e.message);
+    console.error('拉取队伍失败:', e.message);
     return { success: false, error: e.message };
   }
 }
@@ -99,6 +98,6 @@ async function importTeam(code) {
 // 导出全局
 window.TeamSync = {
   init: initSupabase,
-  share: shareTeam,
-  import: importTeam,
+  upload: uploadPreset,
+  download: downloadPreset,
 };
