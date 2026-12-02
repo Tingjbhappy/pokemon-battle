@@ -74,10 +74,14 @@ const BattleUI = {
     // 停止该精灵上可能残留的动画
     if (window.SpriteAnimator) SpriteAnimator.stopElementAnimation(sprite);
     
+    // 清除所有残留样式，防止双影像
+    sprite.style.cssText = sprite.style.cssText.replace(/background[^;]*;?\s*/g, '').replace(/transform[^;]*;?\s*/g, '');
+    
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
+    const SPRITE_SCALE = 5; // 放大精灵比例
     if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
       // 使用精灵表：先设置 idle 首帧，等滑入动画完成后启动循环
-      SpriteAnimator.setStaticSprite(sprite, p.spriteId, isP1, 3);
+      SpriteAnimator.setStaticSprite(sprite, p.spriteId, isP1, SPRITE_SCALE);
     } else {
       // 回退到原有精灵图
       sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${p.spriteId}.png')`;
@@ -94,20 +98,29 @@ const BattleUI = {
     hpText.textContent = `${p.currentHP}/${p.maxHP}`;
     this.updateHPColor(hpBar, p.currentHP / p.maxHP);
     
-    // 滑入动画
+    // 滑入动画 + 朝向设置
+    // P1 在左侧朝右，P2 在右侧朝左（通过 scaleX(-1) 镜像实现左右相对）
+    // 加上 rotateX 实现 45 度俯视视角（P2 远处略后倾，P1 近处略前倾）
+    const tiltAngle = isP1 ? '8deg' : '-6deg';
+    const slideInTransform = isP1 
+      ? `translateX(0) scaleX(1) rotateX(${tiltAngle})` 
+      : `translateX(0) scaleX(-1) rotateX(${tiltAngle})`;
+    const slideOutTransform = isP1 
+      ? `translateX(-80px) scaleX(1) rotateX(${tiltAngle})` 
+      : `translateX(80px) scaleX(-1) rotateX(${tiltAngle})`;
+    
+    // 初始位置（滑入前）
+    sprite.style.transform = slideOutTransform;
+    
     setTimeout(() => {
       sprite.style.transition = 'opacity 0.5s, transform 0.5s';
       sprite.style.opacity = '1';
-      if (isP1) {
-        sprite.style.transform = 'translateX(0)';
-      } else {
-        sprite.style.transform = 'translateX(0)';
-      }
+      sprite.style.transform = slideInTransform;
       
       // 滑入完成后启动 idle 待机动画
       if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
         setTimeout(() => {
-          SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', 3, 1);
+          SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', SPRITE_SCALE, 1);
         }, 500);
       }
     }, 100);
@@ -129,9 +142,9 @@ const BattleUI = {
     if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
       // 停止 idle 动画，播放 attack 动画
       SpriteAnimator.stopElementAnimation(attackerEl);
-      SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 3, 1, () => {
+      SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
         // attack 动画结束后恢复 idle
-        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 3, 1);
+        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1);
       });
     } else {
       // 回退：CSS 前冲动画
@@ -172,9 +185,9 @@ const BattleUI = {
     // 优先使用精灵表 hurt 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
       SpriteAnimator.stopElementAnimation(target);
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 3, 1.5, () => {
+      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
         // hurt 动画结束后恢复 idle
-        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 3, 1);
+        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1);
       });
     }
     
@@ -226,7 +239,7 @@ const BattleUI = {
     
     // 优先使用精灵表 faint 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 3, 1, () => {
+      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
         target.style.opacity = '1';
@@ -270,21 +283,23 @@ const BattleUI = {
       const winnerPokemon = winner === 'P1' ? p1Pokemon : p2Pokemon;
       const loserPokemon = winner === 'P1' ? p2Pokemon : p1Pokemon;
       
-      // 胜者表情立绘
+      // 胜者正面特写：使用精灵表 idle 动画 + 表情立绘
       if (winnerPokemon) {
         const mood = winnerMoods[Math.floor(Math.random() * winnerMoods.length)];
         const moodPath = `assets/portraits-mood/${mood}/${winnerPokemon.spriteId}.png`;
         const normalPath = `assets/portraits/${winnerPokemon.spriteId}.png`;
         const spritePath = `assets/sprites/front/${winnerPokemon.spriteId}.png`;
+        const pmdPath = `assets/pmd/${winnerPokemon.spriteId}.png`;
         winnerHtml = `
           <div class="result-pokemon result-winner">
+            <div class="result-winner-sprite" id="result-winner-sprite" data-sprite-id="${winnerPokemon.spriteId}"></div>
             <div class="result-portrait" style="background-image: url('${moodPath}'), url('${normalPath}'), url('${spritePath}')"></div>
             <div class="result-pokemon-name">${winnerPokemon.name}</div>
             <div class="result-mood-tag result-mood-happy">${moodLabels[mood]}</div>
           </div>`;
       }
       
-      // 败者表情立绘
+      // 败者缩小为灰暗小图
       if (loserPokemon) {
         const mood = loserMoods[Math.floor(Math.random() * loserMoods.length)];
         const moodPath = `assets/portraits-mood/${mood}/${loserPokemon.spriteId}.png`;
@@ -328,6 +343,17 @@ const BattleUI = {
     
     overlay.style.display = 'flex';
     overlay.classList.add('show');
+    
+    // 启动胜者精灵表 idle 动画（正面特写）
+    if (winnerPokemon && window.SpriteAnimator && SpriteAnimator.hasSpriteData(winnerPokemon.spriteId)) {
+      const winnerSpriteEl = document.getElementById('result-winner-sprite');
+      if (winnerSpriteEl) {
+        // 延迟启动，等待 DOM 渲染完成
+        setTimeout(() => {
+          SpriteAnimator.startLoop(winnerSpriteEl, winnerPokemon.spriteId, 'idle', 6, 1);
+        }, 600);
+      }
+    }
   },
   
   updateTurnCounter(turn) {

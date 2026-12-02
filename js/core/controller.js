@@ -46,7 +46,13 @@ const BattleController = {
     // 停止战斗BGM
     if (window.AudioManager) AudioManager.stopBGM();
     
-    // 显示结算画面（含表情立绘 + 手动继续按钮）
+    // 停止战斗精灵的 idle 动画（胜者特写动画在 showResult 中单独启动）
+    if (window.SpriteAnimator) {
+      if (window.BattleUI.p1Sprite) SpriteAnimator.stopElementAnimation(window.BattleUI.p1Sprite);
+      if (window.BattleUI.p2Sprite) SpriteAnimator.stopElementAnimation(window.BattleUI.p2Sprite);
+    }
+    
+    // 显示结算画面（含胜者正面特写 + 手动继续按钮）
     window.BattleUI.showResult(winner);
     
     // 30秒后自动继续（手动点击按钮时清除计时器）

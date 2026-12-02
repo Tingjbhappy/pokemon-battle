@@ -56,6 +56,9 @@
   justify-content: space-between;
   padding: 20px;
   overflow: hidden;
+  /* 45 度透视视角 */
+  perspective: 800px;
+  perspective-origin: center 60%;
 }
 
 /* 顶部信息(P2) */
@@ -153,31 +156,31 @@
 }
 
 /* 精灵图 */
+/* 战斗场景使用 45 度等角视角，精灵左右相对 */
 .p2-sprite {
   position: absolute;
-  top: 50px;
-  right: 40px;
-  width: 150px;
-  height: 150px;
-  background-size: contain;
+  top: 30px;
+  right: 30px;
+  width: 200px;
+  height: 200px;
   background-repeat: no-repeat;
-  background-position: center;
   image-rendering: pixelated;
-  transform: translateX(50px);
+  /* 镜像翻转使 P2 朝左，与 P1 左右相对；微弱 rotateX 模拟俯视 */
+  transform: translateX(80px) scaleX(-1) rotateX(-6deg);
+  transform-style: preserve-3d;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
 .p1-sprite {
   position: absolute;
-  bottom: 80px;
+  bottom: 60px;
   left: 30px;
-  width: 180px;
-  height: 180px;
-  background-size: contain;
+  width: 240px;
+  height: 240px;
   background-repeat: no-repeat;
-  background-position: center;
   image-rendering: pixelated;
-  transform: translateX(-50px);
+  transform: translateX(-80px) scaleX(1) rotateX(8deg);
+  transform-style: preserve-3d;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -306,16 +309,17 @@
 /* === 动画效果 === */
 
 /* 攻击前冲 */
+/* 注意：transform 中必须保留 scaleX 和 rotateX 以维持朝向和视角 */
 @keyframes attackLungeP1 {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(60px) scale(1.05); }
-  100% { transform: translateX(0); }
+  0% { transform: translateX(0) scaleX(1) rotateX(8deg); }
+  50% { transform: translateX(60px) scaleX(1) rotateX(8deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(1) rotateX(8deg); }
 }
 
 @keyframes attackLungeP2 {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(-60px) scale(1.05); }
-  100% { transform: translateX(0); }
+  0% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
+  50% { transform: translateX(-60px) scaleX(-1) rotateX(-6deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
 }
 
 .p1-sprite.attack-lunge {
@@ -327,25 +331,39 @@
 }
 
 /* 受击抖动 */
-@keyframes hitShake {
-  0%, 100% { transform: translateX(0); }
-  10% { transform: translateX(-10px); }
-  20% { transform: translateX(10px); }
-  30% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  50% { transform: translateX(-6px); }
-  60% { transform: translateX(6px); }
-  70% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-  90% { transform: translateX(-2px); }
+/* P1 和 P2 分别定义以保留各自的 scaleX 和 rotateX */
+@keyframes hitShakeP1 {
+  0%, 100% { transform: translateX(0) scaleX(1) rotateX(8deg); }
+  10% { transform: translateX(-10px) scaleX(1) rotateX(8deg); }
+  20% { transform: translateX(10px) scaleX(1) rotateX(8deg); }
+  30% { transform: translateX(-8px) scaleX(1) rotateX(8deg); }
+  40% { transform: translateX(8px) scaleX(1) rotateX(8deg); }
+  50% { transform: translateX(-6px) scaleX(1) rotateX(8deg); }
+  60% { transform: translateX(6px) scaleX(1) rotateX(8deg); }
+  70% { transform: translateX(-4px) scaleX(1) rotateX(8deg); }
+  80% { transform: translateX(4px) scaleX(1) rotateX(8deg); }
+  90% { transform: translateX(-2px) scaleX(1) rotateX(8deg); }
+}
+
+@keyframes hitShakeP2 {
+  0%, 100% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
+  10% { transform: translateX(-10px) scaleX(-1) rotateX(-6deg); }
+  20% { transform: translateX(10px) scaleX(-1) rotateX(-6deg); }
+  30% { transform: translateX(-8px) scaleX(-1) rotateX(-6deg); }
+  40% { transform: translateX(8px) scaleX(-1) rotateX(-6deg); }
+  50% { transform: translateX(-6px) scaleX(-1) rotateX(-6deg); }
+  60% { transform: translateX(6px) scaleX(-1) rotateX(-6deg); }
+  70% { transform: translateX(-4px) scaleX(-1) rotateX(-6deg); }
+  80% { transform: translateX(4px) scaleX(-1) rotateX(-6deg); }
+  90% { transform: translateX(-2px) scaleX(-1) rotateX(-6deg); }
 }
 
 .p1-sprite.hit-shake {
-  animation: hitShake 0.4s;
+  animation: hitShakeP1 0.4s;
 }
 
 .p2-sprite.hit-shake {
-  animation: hitShake 0.4s;
+  animation: hitShakeP2 0.4s;
 }
 
 /* 受击闪烁 */
@@ -368,13 +386,22 @@
 }
 
 /* 倒下动画 */
-@keyframes faintAnim {
-  0% { transform: translateY(0) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) rotate(90deg); opacity: 0; }
+@keyframes faintAnimP1 {
+  0% { transform: translateY(0) scaleX(1) rotateX(8deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(1) rotateX(8deg) rotate(90deg); opacity: 0; }
 }
 
-.p1-sprite.faint-animation, .p2-sprite.faint-animation {
-  animation: faintAnim 0.8s ease-in forwards;
+@keyframes faintAnimP2 {
+  0% { transform: translateY(0) scaleX(-1) rotateX(-6deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(-1) rotateX(-6deg) rotate(90deg); opacity: 0; }
+}
+
+.p1-sprite.faint-animation {
+  animation: faintAnimP1 0.8s ease-in forwards;
+}
+
+.p2-sprite.faint-animation {
+  animation: faintAnimP2 0.8s ease-in forwards;
 }
 
 /* 技能特效 */
@@ -667,9 +694,26 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* 胜者正面特写精灵表动画 */
+.result-winner-sprite {
+  width: 192px;
+  height: 240px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  margin-bottom: 5px;
+  filter: drop-shadow(0 4px 12px rgba(76, 175, 80, 0.4));
+  animation: winnerEntrance 0.8s ease-out;
+}
+
+@keyframes winnerEntrance {
+  0% { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+  60% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
 .result-portrait {
-  width: 120px;
-  height: 120px;
+  width: 100px;
+  height: 100px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;

@@ -18,25 +18,33 @@ const SpriteAnimator = {
       if (!resp.ok) return;
       this.spriteData = await resp.json();
       console.log('[SpriteAnimator] sprites.json loaded:', Object.keys(this.spriteData).length, 'entries');
+      // 预加载精灵表 PNG 到浏览器缓存
+      this._preloadImages();
     } catch(e) {
       console.log('[SpriteAnimator] sprites.json not available, using static sprites');
     }
   },
 
-  // 检查某只宝可梦是否有精灵表动画数据（且精灵表 PNG 文件已下载）
+  // 预加载前151只宝可梦的精灵表 PNG 到浏览器缓存
+  _preloadImages() {
+    for (let i = 1; i <= 151; i++) {
+      const numId = String(i);
+      if (!this.spriteData[numId]) continue;
+      const spriteId = String(i).padStart(3, '0');
+      const url = this.getSpriteSheetUrl(spriteId);
+      const img = new Image();
+      img.src = url;
+    }
+  },
+
+  // 检查某只宝可梦是否有精灵表动画数据
+  // PNG 文件已确认存在（assets/pmd/001.png ~ 151.png），直接返回 true
   _checkedPngs: {},
   hasSpriteData(spriteId) {
     if (!this.spriteData) return false;
     const numId = String(parseInt(spriteId, 10));
     if (!this.spriteData[numId]) return false;
-    // 同步检查 PNG 文件是否存在（只检查一次，结果缓存）
-    if (!(numId in this._checkedPngs)) {
-      // 使用 Image 对象异步检测，但先标记为 false 直到确认
-      // 由于精灵表 PNG 目录中没有文件，这里直接返回 false
-      // 当 PNG 文件后续下载完成后，可手动清除缓存重新检测
-      this._checkedPngs[numId] = false;
-    }
-    return this._checkedPngs[numId];
+    return true;
   },
 
   // 获取精灵表图片 URL
@@ -62,18 +70,17 @@ const SpriteAnimator = {
 
     // 计算帧在精灵表中的位置
     // 帧按 rows 列排列，从 y 偏移开始
+    // PMD 精灵表每行 rows=8 帧，超过 rows 的帧换行
     const col = frameIndex % anim.rows;
     const row = Math.floor(frameIndex / anim.rows);
     const x = col * anim.fw;
     const y = anim.y + row * anim.fh;
 
-    // 设置背景图和位置
+    // 设置背景图和位置（彻底清除残留样式，防止双影像）
     const imgUrl = this.getSpriteSheetUrl(spriteId);
     el.style.backgroundImage = `url('${imgUrl}')`;
-    el.style.backgroundPosition = `-${x}px -${y}px`;
+    el.style.backgroundPosition = `-${x * scale}px -${y * scale}px`;
     el.style.backgroundSize = `${sheet.w * scale}px ${sheet.h * scale}px`;
-    el.style.width = `${anim.fw * scale}px`;
-    el.style.height = `${anim.fh * scale}px`;
     el.style.imageRendering = 'pixelated';
     el.style.backgroundRepeat = 'no-repeat';
 
@@ -202,7 +209,7 @@ const SpriteAnimator = {
     el.style.backgroundSize = 'contain';
     el.style.backgroundRepeat = 'no-repeat';
     return false;
-  }
+  },
 };
 
 window.SpriteAnimator = SpriteAnimator;

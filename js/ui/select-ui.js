@@ -61,6 +61,14 @@ const SelectUI = {
     // 开始战斗
     this.startBtn.addEventListener('click', () => this.startBattle());
     
+    // 分享队伍
+    const shareBtn = document.getElementById('share-team-btn');
+    if (shareBtn) shareBtn.addEventListener('click', () => this.shareTeam());
+    
+    // 导入队伍
+    const importBtn = document.getElementById('import-team-btn');
+    if (importBtn) importBtn.addEventListener('click', () => this.importTeam());
+    
     // 搜索框
     this.searchInput.addEventListener('input', (e) => {
       this.searchQuery = e.target.value.trim();
@@ -500,6 +508,63 @@ const SelectUI = {
     const p1Ready = this.selectedP1.length >= 1;
     const p2Ready = this.selectedP2.length >= 1;
     this.startBtn.disabled = !(p1Ready && p2Ready);
+  },
+
+  // 分享队伍到云端
+  async shareTeam() {
+    if (this.selectedP1.length === 0 && this.selectedP2.length === 0) {
+      this.showToast('请先选择至少一只宝可梦');
+      return;
+    }
+    this.showToast('正在上传队伍...');
+    const result = await TeamSync.share(this.selectedP1, this.selectedP2);
+    if (result.success) {
+      this.showToast('队伍码: ' + result.code + ' (已复制)', 5000);
+      // 复制到剪贴板
+      try { await navigator.clipboard.writeText(result.code); } catch(_){}
+    } else {
+      this.showToast('分享失败: ' + result.error);
+    }
+  },
+
+  // 从云端导入队伍
+  async importTeam() {
+    const code = prompt('请输入6位队伍码:');
+    if (!code) return;
+    this.showToast('正在导入队伍...');
+    const result = await TeamSync.import(code);
+    if (result.success) {
+      // 清空当前选择
+      this.selectedP1 = result.player1.map(p => ({ ...p }));
+      this.selectedP2 = result.player2.map(p => ({ ...p }));
+      this.currentPlayer = 1;
+      this.updateCurrentPlayerUI();
+      this.updateSlots();
+      this.renderGrid();
+      this.checkReady();
+      this.showToast('队伍导入成功!');
+    } else {
+      this.showToast('导入失败: ' + result.error);
+    }
+  },
+
+  showToast(msg, duration) {
+    duration = duration || 2500;
+    let toast = document.getElementById('sync-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sync-toast';
+      toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.8);background:rgba(0,0,0,0.85);color:#fff;padding:15px 30px;border-radius:10px;font-size:14px;z-index:99999;opacity:0;transition:all 0.3s;pointer-events:none;text-align:center;max-width:90vw;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translate(-50%,-50%) scale(1)';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translate(-50%,-50%) scale(0.8)';
+    }, duration);
   },
   
   startBattle() {
