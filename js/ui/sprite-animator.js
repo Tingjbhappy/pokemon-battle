@@ -87,6 +87,8 @@ const SpriteAnimator = {
     el.style.height = `${anim.fh * scale}px`;
     el.style.imageRendering = 'pixelated';
     el.style.backgroundRepeat = 'no-repeat';
+    // 保留 3D 变换上下文（每次 renderFrame 都重申，防止被其他代码覆盖）
+    el.style.transformStyle = 'preserve-3d';
 
     return true;
   },

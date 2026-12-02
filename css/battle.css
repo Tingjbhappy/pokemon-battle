@@ -156,18 +156,17 @@
 }
 
 /* 精灵图 */
-/* 战斗场景使用 45 度等角视角，精灵左右相对 */
+/* 左右面对面：P1 在左下朝右上，P2 在右上朝左下 */
 .p2-sprite {
   position: absolute;
   top: 30px;
   right: 30px;
-  width: 200px;
-  height: 200px;
+  width: 180px;
+  height: 180px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  /* 镜像翻转使 P2 朝左，与 P1 左右相对；微弱 rotateX 模拟俯视 */
-  transform: translateX(80px) scaleX(-1) rotateX(-6deg);
-  transform-style: preserve-3d;
+  /* 镜像 + 旋转使 P2 面向左下，与 P1 面对面 */
+  transform: translateX(80px) scaleX(-1) rotateZ(25deg);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -175,12 +174,12 @@
   position: absolute;
   bottom: 60px;
   left: 30px;
-  width: 240px;
-  height: 240px;
+  width: 200px;
+  height: 200px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  transform: translateX(-80px) scaleX(1) rotateX(8deg);
-  transform-style: preserve-3d;
+  /* 旋转使 P1 面向右上，与 P2 面对面 */
+  transform: translateX(-80px) scaleX(1) rotateZ(-25deg);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -309,17 +308,17 @@
 /* === 动画效果 === */
 
 /* 攻击前冲 */
-/* 注意：transform 中必须保留 scaleX 和 rotateX 以维持朝向和视角 */
+/* 注意：transform 中必须保留 scaleX 和 rotateZ 以维持面对面朝向 */
 @keyframes attackLungeP1 {
-  0% { transform: translateX(0) scaleX(1) rotateX(8deg); }
-  50% { transform: translateX(60px) scaleX(1) rotateX(8deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(1) rotateX(8deg); }
+  0% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
+  50% { transform: translateX(60px) scaleX(1) rotateZ(-25deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
 }
 
 @keyframes attackLungeP2 {
-  0% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
-  50% { transform: translateX(-60px) scaleX(-1) rotateX(-6deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
+  0% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
+  50% { transform: translateX(-60px) scaleX(-1) rotateZ(25deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
 }
 
 .p1-sprite.attack-lunge {
@@ -331,31 +330,31 @@
 }
 
 /* 受击抖动 */
-/* P1 和 P2 分别定义以保留各自的 scaleX 和 rotateX */
+/* P1 和 P2 分别定义以保留各自的 scaleX 和 rotateZ */
 @keyframes hitShakeP1 {
-  0%, 100% { transform: translateX(0) scaleX(1) rotateX(8deg); }
-  10% { transform: translateX(-10px) scaleX(1) rotateX(8deg); }
-  20% { transform: translateX(10px) scaleX(1) rotateX(8deg); }
-  30% { transform: translateX(-8px) scaleX(1) rotateX(8deg); }
-  40% { transform: translateX(8px) scaleX(1) rotateX(8deg); }
-  50% { transform: translateX(-6px) scaleX(1) rotateX(8deg); }
-  60% { transform: translateX(6px) scaleX(1) rotateX(8deg); }
-  70% { transform: translateX(-4px) scaleX(1) rotateX(8deg); }
-  80% { transform: translateX(4px) scaleX(1) rotateX(8deg); }
-  90% { transform: translateX(-2px) scaleX(1) rotateX(8deg); }
+  0%, 100% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
+  10% { transform: translateX(-10px) scaleX(1) rotateZ(-25deg); }
+  20% { transform: translateX(10px) scaleX(1) rotateZ(-25deg); }
+  30% { transform: translateX(-8px) scaleX(1) rotateZ(-25deg); }
+  40% { transform: translateX(8px) scaleX(1) rotateZ(-25deg); }
+  50% { transform: translateX(-6px) scaleX(1) rotateZ(-25deg); }
+  60% { transform: translateX(6px) scaleX(1) rotateZ(-25deg); }
+  70% { transform: translateX(-4px) scaleX(1) rotateZ(-25deg); }
+  80% { transform: translateX(4px) scaleX(1) rotateZ(-25deg); }
+  90% { transform: translateX(-2px) scaleX(1) rotateZ(-25deg); }
 }
 
 @keyframes hitShakeP2 {
-  0%, 100% { transform: translateX(0) scaleX(-1) rotateX(-6deg); }
-  10% { transform: translateX(-10px) scaleX(-1) rotateX(-6deg); }
-  20% { transform: translateX(10px) scaleX(-1) rotateX(-6deg); }
-  30% { transform: translateX(-8px) scaleX(-1) rotateX(-6deg); }
-  40% { transform: translateX(8px) scaleX(-1) rotateX(-6deg); }
-  50% { transform: translateX(-6px) scaleX(-1) rotateX(-6deg); }
-  60% { transform: translateX(6px) scaleX(-1) rotateX(-6deg); }
-  70% { transform: translateX(-4px) scaleX(-1) rotateX(-6deg); }
-  80% { transform: translateX(4px) scaleX(-1) rotateX(-6deg); }
-  90% { transform: translateX(-2px) scaleX(-1) rotateX(-6deg); }
+  0%, 100% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
+  10% { transform: translateX(-10px) scaleX(-1) rotateZ(25deg); }
+  20% { transform: translateX(10px) scaleX(-1) rotateZ(25deg); }
+  30% { transform: translateX(-8px) scaleX(-1) rotateZ(25deg); }
+  40% { transform: translateX(8px) scaleX(-1) rotateZ(25deg); }
+  50% { transform: translateX(-6px) scaleX(-1) rotateZ(25deg); }
+  60% { transform: translateX(6px) scaleX(-1) rotateZ(25deg); }
+  70% { transform: translateX(-4px) scaleX(-1) rotateZ(25deg); }
+  80% { transform: translateX(4px) scaleX(-1) rotateZ(25deg); }
+  90% { transform: translateX(-2px) scaleX(-1) rotateZ(25deg); }
 }
 
 .p1-sprite.hit-shake {
@@ -387,13 +386,13 @@
 
 /* 倒下动画 */
 @keyframes faintAnimP1 {
-  0% { transform: translateY(0) scaleX(1) rotateX(8deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(1) rotateX(8deg) rotate(90deg); opacity: 0; }
+  0% { transform: translateY(0) scaleX(1) rotateZ(-25deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(1) rotateZ(-25deg) rotate(90deg); opacity: 0; }
 }
 
 @keyframes faintAnimP2 {
-  0% { transform: translateY(0) scaleX(-1) rotateX(-6deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(-1) rotateX(-6deg) rotate(90deg); opacity: 0; }
+  0% { transform: translateY(0) scaleX(-1) rotateZ(25deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(-1) rotateZ(25deg) rotate(90deg); opacity: 0; }
 }
 
 .p1-sprite.faint-animation {
