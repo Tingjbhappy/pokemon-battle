@@ -81,9 +81,8 @@ const BattleUI = {
     sprite.style.backgroundSize = '';
     sprite.style.transform = '';
     
-    // 多方向精灵表：P1 在左下朝右上用 dir5，P2 在右上朝左下用 dir2
-    // 这样双方都是侧身/斜向面对对方，无需镜像或旋转
-    const direction = isP1 ? 5 : 2;
+    // 多方向精灵表：P1 和 P2 都使用方向3（朝右）
+    const direction = 3;
 
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
     const SPRITE_SCALE = 5; // 战斗精灵缩放比例（略微缩小）
@@ -141,8 +140,8 @@ const BattleUI = {
     const attackerPokemon = side === 'P1' ? window.gameState.activeP1 : window.gameState.activeP2;
     
     if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
-      // 停止 idle 动画，播放 attack 动画（保持各自的朝向方向）
-      const direction = side === 'P1' ? 5 : 2;
+      // 停止 idle 动画，播放 attack 动画（保持朝右方向）
+      const direction = 3;
       SpriteAnimator.stopElementAnimation(attackerEl);
       SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
         // attack 动画结束后恢复 idle
@@ -186,7 +185,7 @@ const BattleUI = {
     
     // 优先使用精灵表 hurt 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      const direction = side === 'P1' ? 5 : 2;
+      const direction = 3;
       SpriteAnimator.stopElementAnimation(target);
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
         // hurt 动画结束后恢复 idle
@@ -242,7 +241,7 @@ const BattleUI = {
     
     // 优先使用精灵表 faint 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      const direction = side === 'P1' ? 5 : 2;
+      const direction = 3;
       SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
@@ -268,10 +267,20 @@ const BattleUI = {
     const p1Pokemon = window.gameState.activeP1;
     const p2Pokemon = window.gameState.activeP2;
     
-    // 表情立绘：胜者用正向表情，败者用负向表情
+    // 表情立绘：胜者随机展示正向情绪，败者随机展示负面情绪
     const winnerMoods = ['happy', 'joyous', 'inspired', 'determined'];
     const loserMoods = ['sad', 'sigh', 'angry', 'surprised'];
     const moodLabels = { happy: '开心', joyous: '欢乐', inspired: '灵感', determined: '坚定', sad: '悲伤', sigh: '叹气', angry: '愤怒', surprised: '惊讶', normal: '普通' };
+
+    // 预检测情绪图片是否存在（避免静默 fallback 到无表情）
+    const checkMoodImg = (spriteId, mood) => {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = `assets/portraits-mood/${mood}/${spriteId}.png`;
+      });
+    };
     
     // 构建结算画面
     let winnerHtml = '';
@@ -288,32 +297,31 @@ const BattleUI = {
       const loserPokemon = winner === 'P1' ? p2Pokemon : p1Pokemon;
       
       // 胜者正面特写：使用精灵表 idle 动画 + 表情立绘
+      // 先显示 normal 表情，异步检测后切换到随机正向情绪表情
+      let winnerMood = 'normal';
       if (winnerPokemon) {
-        const mood = winnerMoods[Math.floor(Math.random() * winnerMoods.length)];
-        const moodPath = `assets/portraits-mood/${mood}/${winnerPokemon.spriteId}.png`;
         const normalPath = `assets/portraits/${winnerPokemon.spriteId}.png`;
         const spritePath = `assets/sprites/front/${winnerPokemon.spriteId}.png`;
-        const pmdPath = `assets/pmd/${winnerPokemon.spriteId}.png`;
         winnerHtml = `
           <div class="result-pokemon result-winner">
             <div class="result-winner-sprite" id="result-winner-sprite" data-sprite-id="${winnerPokemon.spriteId}"></div>
-            <div class="result-portrait" style="background-image: url('${moodPath}'), url('${normalPath}'), url('${spritePath}')"></div>
+            <div class="result-portrait" id="winner-portrait" style="background-image: url('${normalPath}'), url('${spritePath}')"></div>
             <div class="result-pokemon-name">${winnerPokemon.name}</div>
-            <div class="result-mood-tag result-mood-happy">${moodLabels[mood]}</div>
+            <div class="result-mood-tag result-mood-happy" id="winner-mood-tag">${moodLabels[winnerMood]}</div>
           </div>`;
       }
       
       // 败者缩小为灰暗小图
+      // 先显示 normal 表情，异步检测后切换到随机负面情绪表情
+      let loserMood = 'normal';
       if (loserPokemon) {
-        const mood = loserMoods[Math.floor(Math.random() * loserMoods.length)];
-        const moodPath = `assets/portraits-mood/${mood}/${loserPokemon.spriteId}.png`;
         const normalPath = `assets/portraits/${loserPokemon.spriteId}.png`;
         const spritePath = `assets/sprites/front/${loserPokemon.spriteId}.png`;
         loserHtml = `
           <div class="result-pokemon result-loser">
-            <div class="result-portrait" style="background-image: url('${moodPath}'), url('${normalPath}'), url('${spritePath}')"></div>
+            <div class="result-portrait" id="loser-portrait" style="background-image: url('${normalPath}'), url('${spritePath}')"></div>
             <div class="result-pokemon-name">${loserPokemon.name}</div>
-            <div class="result-mood-tag result-mood-sad">${moodLabels[mood]}</div>
+            <div class="result-mood-tag result-mood-sad" id="loser-mood-tag">${moodLabels[loserMood]}</div>
           </div>`;
       }
     }
@@ -357,6 +365,51 @@ const BattleUI = {
           SpriteAnimator.startLoop(winnerSpriteEl, winnerPokemon.spriteId, 'idle', 6, 1);
         }, 600);
       }
+    }
+
+    // 异步切换表情：胜者从正向情绪中随机，败者从负面情绪中随机
+    // 先尝试加载情绪图片，确认存在后才切换（避免 fallback 到无表情）
+    if (winnerPokemon) {
+      const candidateMoods = [...winnerMoods].sort(() => Math.random() - 0.5);
+      (async () => {
+        for (const mood of candidateMoods) {
+          const exists = await checkMoodImg(winnerPokemon.spriteId, mood);
+          if (exists) {
+            const moodPath = `assets/portraits-mood/${mood}/${winnerPokemon.spriteId}.png`;
+            const portraitEl = document.getElementById('winner-portrait');
+            const tagEl = document.getElementById('winner-mood-tag');
+            if (portraitEl) {
+              // 延迟切换，让 normal 表情先显示一会儿
+              setTimeout(() => {
+                portraitEl.style.backgroundImage = `url('${moodPath}')`;
+                if (tagEl) tagEl.textContent = moodLabels[mood];
+              }, 800);
+            }
+            break;
+          }
+        }
+      })();
+    }
+
+    if (loserPokemon) {
+      const candidateMoods = [...loserMoods].sort(() => Math.random() - 0.5);
+      (async () => {
+        for (const mood of candidateMoods) {
+          const exists = await checkMoodImg(loserPokemon.spriteId, mood);
+          if (exists) {
+            const moodPath = `assets/portraits-mood/${mood}/${loserPokemon.spriteId}.png`;
+            const portraitEl = document.getElementById('loser-portrait');
+            const tagEl = document.getElementById('loser-mood-tag');
+            if (portraitEl) {
+              setTimeout(() => {
+                portraitEl.style.backgroundImage = `url('${moodPath}')`;
+                if (tagEl) tagEl.textContent = moodLabels[mood];
+              }, 800);
+            }
+            break;
+          }
+        }
+      })();
     }
   },
   
