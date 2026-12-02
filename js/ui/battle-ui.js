@@ -78,7 +78,7 @@ const BattleUI = {
     sprite.style.cssText = sprite.style.cssText.replace(/background[^;]*;?\s*/g, '').replace(/transform[^;]*;?\s*/g, '');
     
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
-    const SPRITE_SCALE = 5; // 放大精灵比例
+    const SPRITE_SCALE = 7; // 放大精灵比例
     if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
       // 使用精灵表：先设置 idle 首帧，等滑入动画完成后启动循环
       SpriteAnimator.setStaticSprite(sprite, p.spriteId, isP1, SPRITE_SCALE);
@@ -142,9 +142,9 @@ const BattleUI = {
     if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
       // 停止 idle 动画，播放 attack 动画
       SpriteAnimator.stopElementAnimation(attackerEl);
-      SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
+      SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 7, 1, () => {
         // attack 动画结束后恢复 idle
-        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1);
+        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 7, 1);
       });
     } else {
       // 回退：CSS 前冲动画
@@ -185,9 +185,9 @@ const BattleUI = {
     // 优先使用精灵表 hurt 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
       SpriteAnimator.stopElementAnimation(target);
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
+      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 7, 1.5, () => {
         // hurt 动画结束后恢复 idle
-        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1);
+        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 7, 1);
       });
     }
     
@@ -239,7 +239,7 @@ const BattleUI = {
     
     // 优先使用精灵表 faint 动画
     if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
+      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 7, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
         target.style.opacity = '1';

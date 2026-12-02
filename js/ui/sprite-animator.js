@@ -79,8 +79,12 @@ const SpriteAnimator = {
     // 设置背景图和位置（彻底清除残留样式，防止双影像）
     const imgUrl = this.getSpriteSheetUrl(spriteId);
     el.style.backgroundImage = `url('${imgUrl}')`;
+    // backgroundPosition 需要乘以 scale，因为 backgroundSize 已缩放
     el.style.backgroundPosition = `-${x * scale}px -${y * scale}px`;
     el.style.backgroundSize = `${sheet.w * scale}px ${sheet.h * scale}px`;
+    // 设置容器尺寸精确等于单帧缩放后尺寸，防止容器过宽显示到相邻帧（双影像）
+    el.style.width = `${anim.fw * scale}px`;
+    el.style.height = `${anim.fh * scale}px`;
     el.style.imageRendering = 'pixelated';
     el.style.backgroundRepeat = 'no-repeat';
 
