@@ -61,14 +61,6 @@ const SelectUI = {
     // 开始战斗
     this.startBtn.addEventListener('click', () => this.startBattle());
     
-    // 分享队伍
-    const shareBtn = document.getElementById('share-team-btn');
-    if (shareBtn) shareBtn.addEventListener('click', () => this.shareTeam());
-    
-    // 导入队伍
-    const importBtn = document.getElementById('import-team-btn');
-    if (importBtn) importBtn.addEventListener('click', () => this.importTeam());
-    
     // 搜索框
     this.searchInput.addEventListener('input', (e) => {
       this.searchQuery = e.target.value.trim();
@@ -430,36 +422,40 @@ const SelectUI = {
       this.showToast('当前队伍为空，无法保存');
       return;
     }
-    // 只存储 id 列表（spriteId/name 可从数据重建）
     const ids = team.map(p => p.id);
+    // 本地保存
     try {
       localStorage.setItem(this.getPresetKey(player, slot), JSON.stringify(ids));
-      this.showToast(`玩家${player} 预设${slot + 1} 已保存（${ids.length}只）`);
       this.updatePresetButtons();
-    } catch(e) {
-      this.showToast('保存失败：浏览器不支持本地存储');
-      return;
-    }
-    // 询问是否上传到云端
+    } catch(e) {}
+    // 上传到云端
     if (window.TeamSync) {
-      const upload = confirm(`是否将玩家${player}的队伍上传到云端？\n上传后可在其他设备上导入。`);
-      if (upload) {
-        this.showToast('正在上传队伍...');
-        // 只上传当前玩家的队伍，对方位置存null
-        const p1Data = player === 1 ? ids : (this.selectedP2.length > 0 ? this.selectedP2.map(p => p.id) : []);
-        const p2Data = player === 2 ? ids : (this.selectedP1.length > 0 ? this.selectedP1.map(p => p.id) : []);
-        const result = await TeamSync.share(p1Data, p2Data, player);
-        if (result.success) {
-          this.showToast(`上传成功！队伍码: ${result.code}（已复制）`, 4000);
-          try { await navigator.clipboard.writeText(result.code); } catch(_){}
-        } else {
-          this.showToast('上传失败: ' + result.error);
-        }
+      this.showToast(`正在上传玩家${player}预设${slot + 1}...`);
+      const result = await TeamSync.upload(player, slot, ids);
+      if (result.success) {
+        this.showToast(`玩家${player} 预设${slot + 1} 已保存并上传云端（${ids.length}只）`);
+      } else {
+        this.showToast(`本地已保存，云端上传失败: ${result.error}`);
       }
+    } else {
+      this.showToast(`玩家${player} 预设${slot + 1} 已保存（${ids.length}只）`);
     }
   },
 
-  loadPreset(player, slot) {
+  async loadPreset(player, slot) {
+    // 优先从云端拉取
+    if (window.TeamSync) {
+      this.showToast(`正在从云端拉取玩家${player}预设${slot + 1}...`);
+      const cloudResult = await TeamSync.download(player, slot);
+      if (cloudResult.success) {
+        await this.applyPreset(player, slot, cloudResult.ids, true);
+        return;
+      }
+      // 云端没有，尝试本地
+      this.showToast('云端无此预设，尝试本地...');
+    }
+    
+    // 本地读取
     let ids;
     try {
       const raw = localStorage.getItem(this.getPresetKey(player, slot));
@@ -472,7 +468,11 @@ const SelectUI = {
       this.showToast('读取预设失败');
       return;
     }
-    
+    await this.applyPreset(player, slot, ids, false);
+  },
+
+  // 应用预设（ids -> 重建队伍）
+  async applyPreset(player, slot, ids, fromCloud) {
     if (!Array.isArray(ids) || ids.length === 0) {
       this.showToast('预设数据无效');
       return;
@@ -501,7 +501,8 @@ const SelectUI = {
     
     this.updateSlots();
     this.renderGrid();
-    this.showToast(`已加载玩家${player} 预设${slot + 1}（${team.length}只）`);
+    const source = fromCloud ? '云端' : '本地';
+    this.showToast(`已加载${source}预设${slot + 1}（${team.length}只）`);
     
     // 刷新详情面板
     if (this.selectedDetailId) {
@@ -526,49 +527,6 @@ const SelectUI = {
     const p1Ready = this.selectedP1.length >= 1;
     const p2Ready = this.selectedP2.length >= 1;
     this.startBtn.disabled = !(p1Ready && p2Ready);
-  },
-
-  // 分享队伍到云端（保留按钮但改为提示走保存预设）
-  async shareTeam() {
-    this.showToast('请在队伍栏点"存1/存2/存3"保存\n保存后会提示上传云端');
-  },
-
-  // 从云端导入队伍
-  async importTeam() {
-    const code = prompt('请输入6位队伍码:');
-    if (!code) return;
-    this.showToast('正在导入队伍...');
-    const result = await TeamSync.import(code);
-    if (result.success) {
-      // 用ID列表重建队伍
-      const p1Ids = result.player1 || [];
-      const p2Ids = result.player2 || [];
-      
-      // 重建玩家1队伍
-      this.selectedP1.length = 0;
-      for (const id of p1Ids) {
-        const pokemon = window.PokemonData.createPokemon(id);
-        if (pokemon) this.selectedP1.push(pokemon);
-      }
-      
-      // 重建玩家2队伍
-      this.selectedP2.length = 0;
-      for (const id of p2Ids) {
-        const pokemon = window.PokemonData.createPokemon(id);
-        if (pokemon) this.selectedP2.push(pokemon);
-      }
-      
-      this.currentPlayer = 1;
-      this.updateCurrentPlayerUI();
-      this.updateSlots();
-      this.renderGrid();
-      this.checkReady();
-      
-      const total = this.selectedP1.length + this.selectedP2.length;
-      this.showToast(`导入成功！玩家1: ${this.selectedP1.length}只, 玩家2: ${this.selectedP2.length}只`, 3000);
-    } else {
-      this.showToast('导入失败: ' + result.error);
-    }
   },
 
   showToast(msg, duration) {
