@@ -80,6 +80,22 @@ const SelectUI = {
     // 玩家切换按钮
     this.switchP1Btn.addEventListener('click', () => this.switchToPlayer(1));
     this.switchP2Btn.addEventListener('click', () => this.switchToPlayer(2));
+    
+    // 常用队伍预设按钮
+    document.querySelectorAll('.preset-save-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.savePreset(parseInt(btn.dataset.player), parseInt(btn.dataset.slot));
+      });
+    });
+    document.querySelectorAll('.preset-load-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.loadPreset(parseInt(btn.dataset.player), parseInt(btn.dataset.slot));
+      });
+    });
+    
+    // 初始化只显示玩家1的队伍栏
+    this.switchToPlayer(1);
+    this.updatePresetButtons();
   },
   
   // === 搜索过滤 ===
@@ -317,6 +333,12 @@ const SelectUI = {
     if (this.trainerP1El) this.trainerP1El.classList.toggle('active', num === 1);
     if (this.trainerP2El) this.trainerP2El.classList.toggle('active', num === 2);
     
+    // 只显示当前玩家的队伍栏，隐藏另一方以节省空间
+    const sidebarP1 = document.querySelector('.team-sidebar:first-child');
+    const sidebarP2 = document.querySelector('.team-sidebar:last-child');
+    if (sidebarP1) sidebarP1.classList.toggle('sidebar-hidden', num !== 1);
+    if (sidebarP2) sidebarP2.classList.toggle('sidebar-hidden', num !== 2);
+    
     this.renderGrid();
     
     // 刷新详情面板
@@ -389,6 +411,91 @@ const SelectUI = {
     this._toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
   },
   
+  // === 常用队伍预设（localStorage 持久化） ===
+  getPresetKey(player, slot) {
+    return `pokemon_preset_p${player}_s${slot}`;
+  },
+
+  savePreset(player, slot) {
+    const team = player === 1 ? this.selectedP1 : this.selectedP2;
+    if (team.length === 0) {
+      this.showToast('当前队伍为空，无法保存');
+      return;
+    }
+    // 只存储 id 列表（spriteId/name 可从数据重建）
+    const ids = team.map(p => p.id);
+    try {
+      localStorage.setItem(this.getPresetKey(player, slot), JSON.stringify(ids));
+      this.showToast(`玩家${player} 预设${slot + 1} 已保存（${ids.length}只）`);
+      this.updatePresetButtons();
+    } catch(e) {
+      this.showToast('保存失败：浏览器不支持本地存储');
+    }
+  },
+
+  loadPreset(player, slot) {
+    let ids;
+    try {
+      const raw = localStorage.getItem(this.getPresetKey(player, slot));
+      if (!raw) {
+        this.showToast(`玩家${player} 预设${slot + 1} 为空`);
+        return;
+      }
+      ids = JSON.parse(raw);
+    } catch(e) {
+      this.showToast('读取预设失败');
+      return;
+    }
+    
+    if (!Array.isArray(ids) || ids.length === 0) {
+      this.showToast('预设数据无效');
+      return;
+    }
+    
+    // 切换到对应玩家
+    if (this.currentSelectingPlayer !== player) {
+      this.switchToPlayer(player);
+    }
+    
+    // 检查与对方队伍的冲突
+    const otherTeam = player === 1 ? this.selectedP2 : this.selectedP1;
+    const conflicts = ids.filter(id => otherTeam.some(p => p.id === id));
+    if (conflicts.length > 0) {
+      this.showToast(`与对方队伍冲突（${conflicts.length}只重复），请先调整`);
+      return;
+    }
+    
+    // 清空当前队伍并重建
+    const team = player === 1 ? this.selectedP1 : this.selectedP2;
+    team.length = 0;
+    for (const id of ids) {
+      const pokemon = window.PokemonData.createPokemon(id);
+      if (pokemon) team.push(pokemon);
+    }
+    
+    this.updateSlots();
+    this.renderGrid();
+    this.showToast(`已加载玩家${player} 预设${slot + 1}（${team.length}只）`);
+    
+    // 刷新详情面板
+    if (this.selectedDetailId) {
+      const data = window.PokemonData.POKEMON_DATA.find(p => p.id === this.selectedDetailId);
+      if (data) this.showDetail(data);
+    }
+  },
+
+  updatePresetButtons() {
+    for (let player = 1; player <= 2; player++) {
+      for (let slot = 0; slot < 3; slot++) {
+        const hasData = !!localStorage.getItem(this.getPresetKey(player, slot));
+        const loadBtn = document.querySelector(`.preset-load-btn[data-player="${player}"][data-slot="${slot}"]`);
+        if (loadBtn) {
+          loadBtn.classList.toggle('has-data', hasData);
+        }
+      }
+    }
+  },
+
   checkReady() {
     const p1Ready = this.selectedP1.length >= 1;
     const p2Ready = this.selectedP2.length >= 1;
@@ -635,6 +742,12 @@ const SelectUI = {
     }
     if (this.trainerP1El) this.trainerP1El.classList.add('active');
     if (this.trainerP2El) this.trainerP2El.classList.remove('active');
+
+    // 恢复只显示玩家1的队伍栏
+    const sidebarP1 = document.querySelector('.team-sidebar:first-child');
+    const sidebarP2 = document.querySelector('.team-sidebar:last-child');
+    if (sidebarP1) sidebarP1.classList.remove('sidebar-hidden');
+    if (sidebarP2) sidebarP2.classList.add('sidebar-hidden');
 
     // 重新渲染
     this.renderGrid();

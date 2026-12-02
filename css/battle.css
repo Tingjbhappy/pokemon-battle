@@ -3,8 +3,26 @@
   display: none;
   flex-direction: column;
   position: relative;
-  background: linear-gradient(180deg, #87ceeb 0%, #98d8d8 40%, #c8e6c9 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   height: 100vh;
+}
+
+/* 地形背景变体 */
+#battle-scene[data-terrain="forest"] {
+  background-image: url('../assets/bg/forest_pano_far.png');
+}
+#battle-scene[data-terrain="cave"] {
+  background-image: url('../assets/bg/cave_pano_far.png');
+}
+#battle-scene[data-terrain="desert"] {
+  background-image: url('../assets/bg/desert_pano_far.png');
+}
+
+/* 备用渐变背景(图片加载失败时的回退) */
+#battle-scene.fallback-bg {
+  background: linear-gradient(180deg, #87ceeb 0%, #98d8d8 40%, #c8e6c9 100%);
 }
 
 /* 天气背景叠加 */
@@ -267,12 +285,12 @@
 
 /* 战斗日志 */
 .battle-log {
-  height: 80px;
+  height: 140px;
   flex-shrink: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.75);
   overflow-y: auto;
-  padding: 6px 15px;
-  font-size: 11px;
+  padding: 8px 15px;
+  font-size: 12px;
   font-family: 'Consolas', monospace;
   color: #aaa;
 }
@@ -604,6 +622,7 @@
   z-index: 100;
   opacity: 0;
   transition: opacity 0.5s;
+  flex-direction: column;
 }
 
 #result-overlay.show {
@@ -616,6 +635,122 @@
   color: #4caf50;
   text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
   animation: resultPop 0.5s ease-out;
+}
+
+/* 结算画面表情立绘展示区 */
+.result-portrait-section {
+  display: flex;
+  gap: 40px;
+  margin-top: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.result-pokemon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: resultPokemonSlide 0.6s ease-out;
+}
+
+.result-winner {
+  animation-delay: 0.2s;
+}
+
+.result-loser {
+  animation-delay: 0.4s;
+}
+
+@keyframes resultPokemonSlide {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-portrait {
+  width: 120px;
+  height: 120px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  border-radius: 12px;
+  border: 3px solid;
+}
+
+.result-winner .result-portrait {
+  border-color: #4caf50;
+  box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+  animation: winnerBounce 1s ease-in-out infinite alternate;
+}
+
+.result-loser .result-portrait {
+  border-color: #f44336;
+  filter: grayscale(0.3);
+  opacity: 0.8;
+}
+
+@keyframes winnerBounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.result-pokemon-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.result-winner .result-pokemon-name {
+  color: #4caf50;
+}
+
+.result-loser .result-pokemon-name {
+  color: #f44336;
+}
+
+.result-mood-tag {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.result-mood-happy {
+  background: rgba(76, 175, 80, 0.3);
+  color: #66bb6a;
+  border: 1px solid #4caf50;
+}
+
+.result-mood-sad {
+  background: rgba(244, 67, 54, 0.2);
+  color: #e57373;
+  border: 1px solid #f44336;
+}
+
+/* 结算画面继续按钮 */
+.result-continue-btn {
+  margin-top: 25px;
+  padding: 10px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #42a5f5, #1a73e8);
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(66, 165, 245, 0.4);
+  transition: all 0.3s;
+  animation: resultPop 0.5s ease-out 0.6s backwards;
+}
+
+.result-continue-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(66, 165, 245, 0.6);
+}
+
+.result-continue-btn:active {
+  transform: scale(0.95);
 }
 
 @keyframes resultPop {

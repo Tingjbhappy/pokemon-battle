@@ -38,7 +38,7 @@ const POKEMON_DATA = [
     spriteId: '003'
   },
   {
-    id: 4, name: '小��龙', enName: 'charmander', types: ['Fire'],
+    id: 4, name: '小火龙', enName: 'charmander', types: ['Fire'],
     ability: 'blaze', abilityName: '猛火',
     baseStats: { hp: 39, atk: 52, def: 43, spa: 60, spd: 50, spe: 65 },
     moves: ['Flamethrower', 'Slash', 'DragonRage', 'FireSpin'],

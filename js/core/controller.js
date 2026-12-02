@@ -46,10 +46,13 @@ const BattleController = {
     // 停止战斗BGM
     if (window.AudioManager) AudioManager.stopBGM();
     
-    // 延迟后回到场间
-    setTimeout(() => {
+    // 显示结算画面（含表情立绘 + 手动继续按钮）
+    window.BattleUI.showResult(winner);
+    
+    // 30秒后自动继续（手动点击按钮时清除计时器）
+    this._resultTimer = setTimeout(() => {
       window.SelectUI.onBattleEnd(winner);
-    }, 2000);
+    }, 30000);
   },
   
   appendLog(text) {

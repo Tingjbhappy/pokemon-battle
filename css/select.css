@@ -124,6 +124,16 @@
   display: flex;
   flex-direction: column;
   gap: 15px;
+  transition: width 0.3s, opacity 0.3s;
+}
+
+/* 非当前玩家的队伍栏隐藏，释放空间给中间列表 */
+.team-sidebar.sidebar-hidden {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  gap: 0;
+  pointer-events: none;
 }
 
 .team-panel {
@@ -142,6 +152,60 @@
 
 .team-panel.player-1 h3 { color: #42a5f5; }
 .team-panel.player-2 h3 { color: #ec407a; }
+
+/* 常用队伍预设按钮栏 */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.preset-save-btn,
+.preset-load-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: bold;
+}
+
+.preset-save-btn {
+  background: rgba(66, 165, 245, 0.15);
+  color: #42a5f5;
+}
+
+.preset-save-btn:hover {
+  background: rgba(66, 165, 245, 0.4);
+  color: #fff;
+}
+
+.preset-load-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #aaa;
+}
+
+.preset-load-btn:hover {
+  background: rgba(76, 175, 80, 0.3);
+  color: #fff;
+}
+
+/* 有数据的加载按钮高亮 */
+.preset-load-btn.has-data {
+  background: rgba(76, 175, 80, 0.2);
+  color: #66bb6a;
+  border-color: rgba(76, 175, 80, 0.4);
+}
+
+.preset-load-btn.has-data:hover {
+  background: rgba(76, 175, 80, 0.4);
+  color: #fff;
+}
 
 /* 训练师卡片 */
 .trainer-card {
