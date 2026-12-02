@@ -104,8 +104,8 @@ const BattleUI = {
     
     // 滑入动画 + 朝向设置
     // 左右面对面：P1 在左下朝右上，P2 在右上朝左下
-    // 用 rotateZ 将 PMD 正面图微微转向对方
-    const faceAngle = isP1 ? '-25deg' : '25deg';
+    // 用 rotateZ 将 PMD 正面图转向对方（角度更大，面对面效果更明显）
+    const faceAngle = isP1 ? '35deg' : '-35deg';
     const slideInTransform = isP1
       ? `translateX(0) scaleX(1) rotateZ(${faceAngle})`
       : `translateX(0) scaleX(-1) rotateZ(${faceAngle})`;

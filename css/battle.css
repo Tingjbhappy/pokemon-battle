@@ -166,7 +166,7 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
   /* 镜像 + 旋转使 P2 面向左下，与 P1 面对面 */
-  transform: translateX(80px) scaleX(-1) rotateZ(25deg);
+  transform: translateX(80px) scaleX(-1) rotateZ(-35deg);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -179,7 +179,7 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
   /* 旋转使 P1 面向右上，与 P2 面对面 */
-  transform: translateX(-80px) scaleX(1) rotateZ(-25deg);
+  transform: translateX(-80px) scaleX(1) rotateZ(35deg);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
 }
 
@@ -310,15 +310,15 @@
 /* 攻击前冲 */
 /* 注意：transform 中必须保留 scaleX 和 rotateZ 以维持面对面朝向 */
 @keyframes attackLungeP1 {
-  0% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
-  50% { transform: translateX(60px) scaleX(1) rotateZ(-25deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
+  0% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
+  50% { transform: translateX(60px) scaleX(1) rotateZ(35deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
 }
 
 @keyframes attackLungeP2 {
-  0% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
-  50% { transform: translateX(-60px) scaleX(-1) rotateZ(25deg) scale(1.05); }
-  100% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
+  0% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
+  50% { transform: translateX(-60px) scaleX(-1) rotateZ(-35deg) scale(1.05); }
+  100% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
 }
 
 .p1-sprite.attack-lunge {
@@ -332,29 +332,29 @@
 /* 受击抖动 */
 /* P1 和 P2 分别定义以保留各自的 scaleX 和 rotateZ */
 @keyframes hitShakeP1 {
-  0%, 100% { transform: translateX(0) scaleX(1) rotateZ(-25deg); }
-  10% { transform: translateX(-10px) scaleX(1) rotateZ(-25deg); }
-  20% { transform: translateX(10px) scaleX(1) rotateZ(-25deg); }
-  30% { transform: translateX(-8px) scaleX(1) rotateZ(-25deg); }
-  40% { transform: translateX(8px) scaleX(1) rotateZ(-25deg); }
-  50% { transform: translateX(-6px) scaleX(1) rotateZ(-25deg); }
-  60% { transform: translateX(6px) scaleX(1) rotateZ(-25deg); }
-  70% { transform: translateX(-4px) scaleX(1) rotateZ(-25deg); }
-  80% { transform: translateX(4px) scaleX(1) rotateZ(-25deg); }
-  90% { transform: translateX(-2px) scaleX(1) rotateZ(-25deg); }
+  0%, 100% { transform: translateX(0) scaleX(1) rotateZ(35deg); }
+  10% { transform: translateX(-10px) scaleX(1) rotateZ(35deg); }
+  20% { transform: translateX(10px) scaleX(1) rotateZ(35deg); }
+  30% { transform: translateX(-8px) scaleX(1) rotateZ(35deg); }
+  40% { transform: translateX(8px) scaleX(1) rotateZ(35deg); }
+  50% { transform: translateX(-6px) scaleX(1) rotateZ(35deg); }
+  60% { transform: translateX(6px) scaleX(1) rotateZ(35deg); }
+  70% { transform: translateX(-4px) scaleX(1) rotateZ(35deg); }
+  80% { transform: translateX(4px) scaleX(1) rotateZ(35deg); }
+  90% { transform: translateX(-2px) scaleX(1) rotateZ(35deg); }
 }
 
 @keyframes hitShakeP2 {
-  0%, 100% { transform: translateX(0) scaleX(-1) rotateZ(25deg); }
-  10% { transform: translateX(-10px) scaleX(-1) rotateZ(25deg); }
-  20% { transform: translateX(10px) scaleX(-1) rotateZ(25deg); }
-  30% { transform: translateX(-8px) scaleX(-1) rotateZ(25deg); }
-  40% { transform: translateX(8px) scaleX(-1) rotateZ(25deg); }
-  50% { transform: translateX(-6px) scaleX(-1) rotateZ(25deg); }
-  60% { transform: translateX(6px) scaleX(-1) rotateZ(25deg); }
-  70% { transform: translateX(-4px) scaleX(-1) rotateZ(25deg); }
-  80% { transform: translateX(4px) scaleX(-1) rotateZ(25deg); }
-  90% { transform: translateX(-2px) scaleX(-1) rotateZ(25deg); }
+  0%, 100% { transform: translateX(0) scaleX(-1) rotateZ(-35deg); }
+  10% { transform: translateX(-10px) scaleX(-1) rotateZ(-35deg); }
+  20% { transform: translateX(10px) scaleX(-1) rotateZ(-35deg); }
+  30% { transform: translateX(-8px) scaleX(-1) rotateZ(-35deg); }
+  40% { transform: translateX(8px) scaleX(-1) rotateZ(-35deg); }
+  50% { transform: translateX(-6px) scaleX(-1) rotateZ(-35deg); }
+  60% { transform: translateX(6px) scaleX(-1) rotateZ(-35deg); }
+  70% { transform: translateX(-4px) scaleX(-1) rotateZ(-35deg); }
+  80% { transform: translateX(4px) scaleX(-1) rotateZ(-35deg); }
+  90% { transform: translateX(-2px) scaleX(-1) rotateZ(-35deg); }
 }
 
 .p1-sprite.hit-shake {
@@ -386,13 +386,13 @@
 
 /* 倒下动画 */
 @keyframes faintAnimP1 {
-  0% { transform: translateY(0) scaleX(1) rotateZ(-25deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(1) rotateZ(-25deg) rotate(90deg); opacity: 0; }
+  0% { transform: translateY(0) scaleX(1) rotateZ(35deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(1) rotateZ(35deg) rotate(90deg); opacity: 0; }
 }
 
 @keyframes faintAnimP2 {
-  0% { transform: translateY(0) scaleX(-1) rotateZ(25deg) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) scaleX(-1) rotateZ(25deg) rotate(90deg); opacity: 0; }
+  0% { transform: translateY(0) scaleX(-1) rotateZ(-35deg) rotate(0); opacity: 1; }
+  100% { transform: translateY(80px) scaleX(-1) rotateZ(-35deg) rotate(90deg); opacity: 0; }
 }
 
 .p1-sprite.faint-animation {
