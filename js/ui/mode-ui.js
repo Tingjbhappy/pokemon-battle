@@ -1,4 +1,3 @@
-// === 模式选择界面 ===
 
 const ModeUI = {
   currentMode: null,
