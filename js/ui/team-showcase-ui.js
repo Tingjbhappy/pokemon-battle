@@ -1,0 +1,244 @@
+// === 队伍展示页面 ===
+// 玩家队伍 vs 对手队伍展示，确认后进入战斗
+
+const TeamShowcaseUI = {
+  init() {
+    // 创建展示页面容器
+    let screen = document.getElementById('team-showcase-screen');
+    if (!screen) {
+      screen = document.createElement('div');
+      screen.id = 'team-showcase-screen';
+      screen.className = 'screen team-showcase';
+      document.getElementById('app').insertBefore(screen, document.getElementById('battle-scene'));
+    }
+    this.screen = screen;
+  },
+
+  // 显示队伍展示页面
+  show() {
+    const mode = window.ModeUI ? ModeUI.getMode() : null;
+    const playerNum = window.ModeUI ? ModeUI.getChallengePlayer() : 1;
+    const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+
+    if (team.length === 0) {
+      // 没有队伍，回选机界面
+      window.ModeUI.enterSelectScreen(mode);
+      return;
+    }
+
+    // 隐藏其他页面
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    this.screen.classList.add('active');
+
+    let opponentHtml = '';
+    let opponentTitle = '';
+    
+    if (mode === 'pvp') {
+      // PvP: 对手是另一个玩家
+      const oppPlayerNum = playerNum === 1 ? 2 : 1;
+      const oppTeam = oppPlayerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+      if (oppTeam.length === 0) {
+        // 对手没有队伍，提示
+        opponentTitle = `玩家${oppPlayerNum}还未选择队伍`;
+        opponentHtml = '<p class="showcase-empty">对手还未选择队伍</p>';
+      } else {
+        opponentTitle = `玩家${oppPlayerNum} · ${oppPlayerNum === 1 ? '超' : '图南'}`;
+        opponentHtml = this.renderTeamGrid(oppTeam);
+      }
+    } else {
+      // 挑战模式: 对手是3个NPC
+      const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+      if (npcs && npcs.length > 0) {
+        opponentTitle = '挑战对手';
+        opponentHtml = this.renderNPCOpponents(npcs);
+      }
+    }
+
+    const playerName = playerNum === 1 ? '玩家1 · 超' : '玩家2 · 图南';
+    const playerSprite = playerNum === 1
+      ? "url('assets/trainers/trainer-male.png?v=2')"
+      : "url('assets/trainers/trainer-female.png?v=2')";
+
+    const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elite: '挑战四天王' };
+    const modeLabel = modeLabels[mode] || '';
+
+    this.screen.innerHTML = `
+      <div class="showcase-container">
+        <div class="showcase-header">
+          <button class="back-btn" id="showcase-back-btn">← 返回</button>
+          <h1 class="showcase-title">${modeLabel}</h1>
+        </div>
+
+        <div class="showcase-main">
+          <!-- 玩家方 -->
+          <div class="showcase-side showcase-player">
+            <div class="showcase-trainer">
+              <div class="showcase-trainer-sprite" style="background-image: ${playerSprite}"></div>
+              <div class="showcase-trainer-info">
+                <h2>${playerName}</h2>
+                <p>${team.length}只精灵</p>
+              </div>
+            </div>
+            <div class="showcase-team-grid">
+              ${this.renderTeamGrid(team)}
+            </div>
+          </div>
+
+          <!-- VS -->
+          <div class="showcase-vs">VS</div>
+
+          <!-- 对手方 -->
+          <div class="showcase-side showcase-opponent">
+            <div class="showcase-trainer">
+              <h2>${opponentTitle}</h2>
+            </div>
+            <div class="showcase-team-grid showcase-opponent-grid">
+              ${opponentHtml}
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-actions">
+          <button class="showcase-edit-btn" id="showcase-edit-btn">修改队伍</button>
+          <button class="showcase-battle-btn" id="showcase-battle-btn">进入战斗 ▶</button>
+        </div>
+      </div>
+    `;
+
+    // 绑定按钮
+    document.getElementById('showcase-back-btn').addEventListener('click', () => {
+      this.screen.classList.remove('active');
+      window.ModeUI.showPlayerSelect(mode);
+    });
+
+    document.getElementById('showcase-edit-btn').addEventListener('click', () => {
+      this.screen.classList.remove('active');
+      window.ModeUI.enterSelectScreen(mode);
+    });
+
+    const battleBtn = document.getElementById('showcase-battle-btn');
+    if (battleBtn) {
+      if (mode === 'pvp') {
+        // PvP需要双方都有队伍
+        const oppTeam = playerNum === 1 ? SelectUI.selectedP2 : SelectUI.selectedP1;
+        if (oppTeam.length === 0) {
+          battleBtn.disabled = true;
+          battleBtn.textContent = '等待对手选队';
+        } else {
+          battleBtn.addEventListener('click', () => this.startPvPBattle());
+        }
+      } else {
+        battleBtn.addEventListener('click', () => this.startChallengeBattle(team));
+      }
+    }
+
+    // 点击精灵查看详情
+    this.bindPokemonClicks();
+  },
+
+  // 渲染队伍网格
+  renderTeamGrid(team) {
+    if (!team || team.length === 0) {
+      return '<p class="showcase-empty">无精灵</p>';
+    }
+    return team.map((p, i) => {
+      const tier = window.GameData.getTier(p);
+      const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${SelectUI.typeName(t)}</span>`).join('');
+      return `
+        <div class="showcase-pokemon" data-pokemon-id="${p.id}" data-side="player" data-idx="${i}">
+          <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+          <div class="showcase-pokemon-info">
+            <div class="showcase-pokemon-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+            <div class="showcase-pokemon-types">${types}</div>
+            <div class="showcase-pokemon-level">Lv.${p.level || 70}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  // 渲染NPC对手（3个NPC）
+  renderNPCOpponents(npcs) {
+    const cm = window.ChallengeMode;
+    return npcs.map((npc, i) => {
+      const sprite = window.GameData.getNpcSprite(npc.trainer.sprite);
+      const diffLabel = cm ? cm.getDifficultyLabel(npc.difficulty) : '';
+      const teamHtml = (npc.team || []).map((p, pi) => {
+        const tier = window.GameData.getTier(p);
+        return `
+          <div class="showcase-pokemon npc-pokemon" data-pokemon-id="${p.id}" data-side="npc" data-npc-idx="${i}" data-pokemon-idx="${pi}">
+            <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+            <div class="showcase-pokemon-info">
+              <div class="showcase-pokemon-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+              <div class="showcase-pokemon-level">Lv.${p.level || 70}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="showcase-npc-block">
+          <div class="showcase-npc-header">
+            <div class="showcase-npc-portrait" style="background-image: url('${sprite}')"></div>
+            <div>
+              <div class="showcase-npc-name">${npc.trainer.name}</div>
+              <span class="difficulty-tag difficulty-${npc.difficulty}">${diffLabel}</span>
+            </div>
+          </div>
+          <div class="showcase-npc-team">${teamHtml}</div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  // 绑定精灵点击查看详情
+  bindPokemonClicks() {
+    this.screen.querySelectorAll('.showcase-pokemon').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = parseInt(el.dataset.pokemonId);
+        const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+        if (data && window.SelectUI) {
+          SelectUI.showDetail(data);
+        }
+      });
+    });
+  },
+
+  // 开始PvP战斗
+  startPvPBattle() {
+    const playerNum = window.ModeUI.getChallengePlayer();
+    const p1Team = SelectUI.selectedP1;
+    const p2Team = SelectUI.selectedP2;
+
+    if (p1Team.length < 1 || p2Team.length < 1) return;
+
+    window.gameState = {
+      p1Team: p1Team.map(p => ({ ...p })),
+      p2Team: p2Team.map(p => ({ ...p })),
+      p1Alive: p1Team.map(p => SelectUI.deepClonePokemon(p)),
+      p2Alive: p2Team.map(p => SelectUI.deepClonePokemon(p)),
+      activeP1: null,
+      activeP2: null,
+      p1Name: '宠物小精灵训练师 - 超',
+      p2Name: '宠物小精灵训练师 - 图南',
+      p1Gender: 'male',
+      p2Gender: 'female',
+      battleCount: 0,
+      weather: null,
+    };
+
+    this.screen.classList.remove('active');
+    const betweenScreen = document.getElementById('between-screen');
+    betweenScreen.style.display = 'flex';
+    SelectUI.showBetweenScreen();
+  },
+
+  // 开始挑战战斗
+  startChallengeBattle(team) {
+    this.screen.classList.remove('active');
+    const mode = window.ModeUI.getMode();
+    window.ChallengeUI.startChallengeFlow(mode, team);
+  },
+};
+
+window.TeamShowcaseUI = TeamShowcaseUI;

@@ -1,0 +1,641 @@
+/* === 挑战模式样式 === */
+
+/* === 玩家选择入口页面 === */
+.challenge-entry {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 40%, #16213e 100%);
+}
+
+.challenge-entry-content {
+  text-align: center;
+  max-width: 600px;
+  width: 90%;
+}
+
+.entry-title {
+  font-size: 32px;
+  color: #e94560;
+  text-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+  margin-bottom: 8px;
+  letter-spacing: 3px;
+}
+
+.entry-subtitle {
+  font-size: 16px;
+  color: #8892b0;
+  margin-bottom: 40px;
+  letter-spacing: 2px;
+}
+
+.player-select-cards {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+}
+
+.player-select-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 30px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+
+.player-select-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(233, 69, 96, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(233, 69, 96, 0.15);
+}
+
+.player-select-sprite {
+  width: 96px;
+  height: 96px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.player-select-card h2 {
+  font-size: 18px;
+  color: #e2e8f0;
+}
+
+.player-select-card p {
+  font-size: 13px;
+  color: #8892b0;
+}
+
+/* === 预设队伍选择对话框 === */
+.preset-choice-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.preset-choice-dialog.show {
+  opacity: 1;
+}
+
+.preset-choice-content {
+  background: #1a1a2e;
+  border: 2px solid rgba(233, 69, 96, 0.3);
+  border-radius: 16px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  transform: scale(0.9);
+  transition: transform 0.3s;
+}
+
+.preset-choice-dialog.show .preset-choice-content {
+  transform: scale(1);
+}
+
+.preset-choice-content h2 {
+  font-size: 20px;
+  color: #e94560;
+  margin-bottom: 24px;
+}
+
+.preset-choice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preset-choice-no,
+.preset-choice-yes {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 14px 20px;
+  color: #e2e8f0;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-choice-no:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.preset-choice-yes:hover {
+  background: rgba(233, 69, 96, 0.15);
+  border-color: rgba(233, 69, 96, 0.4);
+}
+
+.preset-choice-preview {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.preset-preview-sprite {
+  width: 32px;
+  height: 32px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* === NPC预览面板（选机界面侧边） === */
+.npc-preview-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.npc-preview-title {
+  font-size: 14px;
+  color: #e94560;
+  margin-bottom: 10px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.npc-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.npc-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+}
+
+.npc-preview-easy { border-left-color: #66bb6a; }
+.npc-preview-normal { border-left-color: #ff9800; }
+.npc-preview-hard { border-left-color: #ef5350; }
+
+.npc-preview-num {
+  font-size: 11px;
+  color: #8892b0;
+  white-space: nowrap;
+}
+
+.npc-preview-portrait {
+  width: 40px;
+  height: 40px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.npc-preview-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.npc-preview-name {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.npc-preview-hint {
+  font-size: 11px;
+  color: #555;
+}
+
+.npc-preview-empty {
+  color: #555;
+  text-align: center;
+  font-size: 12px;
+  padding: 10px;
+}
+
+/* NPC卡片展开/折叠 */
+.npc-preview-card {
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+.npc-preview-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.npc-preview-card.expanded {
+  background: rgba(255, 255, 255, 0.08);
+}
+.npc-preview-card.expanded .npc-preview-hint::after {
+  content: ' ▲';
+}
+
+/* NPC精灵展开列表 */
+.npc-team-expand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  margin-top: 2px;
+  margin-bottom: 6px;
+}
+
+.npc-team-pokemon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.npc-team-pokemon:hover {
+  background: rgba(233, 69, 96, 0.12);
+  border-color: rgba(233, 69, 96, 0.3);
+}
+
+.npc-team-sprite {
+  width: 32px;
+  height: 32px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.npc-team-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.npc-team-name {
+  color: #e2e8f0;
+}
+
+.npc-team-level {
+  color: #8892b0;
+  font-size: 11px;
+}
+
+/* === NPC精灵直接展示（不隐藏） === */
+.npc-team-visible .between-pokemon {
+  cursor: default;
+}
+
+.npc-pokemon-visible .bp-sprite {
+  /* 正常显示，不做遮罩 */
+}
+
+.npc-active {
+  color: #e94560;
+}
+
+/* 难度标签 */
+.difficulty-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  margin-left: 8px;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+.difficulty-easy { background: rgba(76, 175, 80, 0.25); color: #66bb6a; }
+.difficulty-normal { background: rgba(255, 152, 0, 0.25); color: #ff9800; }
+.difficulty-hard { background: rgba(244, 67, 54, 0.25); color: #ef5350; }
+
+/* 挑战进度 */
+.challenge-progress {
+  font-size: 14px;
+  color: #8892b0;
+  margin-top: 4px;
+}
+
+/* 挑战模式场间布局 */
+.challenge-vs-layout {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+/* NPC侧 */
+.challenge-npc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.npc-portrait-wrap {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.npc-portrait {
+  width: 128px;
+  height: 128px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 12px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  margin: 0 auto 8px;
+  image-rendering: auto;
+}
+
+.npc-portrait.defeated {
+  filter: grayscale(0.8) brightness(0.5);
+  opacity: 0.5;
+}
+
+.npc-difficulty {
+  font-size: 13px;
+  color: #8892b0;
+}
+
+/* NPC宝可梦（隐藏状态） */
+.npc-team-hidden .between-pokemon {
+  cursor: default;
+}
+
+.npc-silhouette {
+  background-image: none !important;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  font-size: 20px;
+}
+
+/* 档位标签 */
+.tier-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-weight: bold;
+  margin-left: 4px;
+}
+.tier-D { background: rgba(150, 150, 150, 0.3); color: #aaa; }
+.tier-C { background: rgba(100, 180, 255, 0.25); color: #64b5f6; }
+.tier-B { background: rgba(100, 200, 100, 0.25); color: #66bb6a; }
+.tier-A { background: rgba(255, 180, 50, 0.25); color: #ffb340; }
+.tier-S { background: rgba(233, 69, 96, 0.25); color: #e94560; }
+
+/* 过渡画面 */
+.challenge-transition {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.npc-defeated-banner {
+  text-align: center;
+}
+
+.npc-defeated-banner h2 {
+  font-size: 24px;
+  color: #e94560;
+  margin: 16px 0 8px;
+}
+
+.victory-count {
+  font-size: 16px;
+  color: #8892b0;
+  margin-bottom: 24px;
+}
+
+.player-survivors {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.player-survivors h3 {
+  font-size: 14px;
+  color: #8892b0;
+  margin-bottom: 12px;
+}
+
+.survivor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.survivor-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 80px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.survivor-item.fainted {
+  opacity: 0.4;
+}
+
+.survivor-item .bp-sprite {
+  width: 48px;
+  height: 48px;
+}
+
+/* 最终结果 */
+.challenge-final .challenge-npc-summary {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.challenge-npc-summary h3 {
+  font-size: 16px;
+  color: #8892b0;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.npc-summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 16px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.npc-summary-item.defeated {
+  background: rgba(76, 175, 80, 0.1);
+  color: #66bb6a;
+}
+
+.npc-summary-item.not-defeated {
+  background: rgba(244, 67, 54, 0.1);
+  color: #ef5350;
+}
+
+.challenge-final-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* 历史记录页面 */
+.history-records {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.history-header h2 {
+  font-size: 24px;
+  color: #e94560;
+}
+
+.history-top-pokemon {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.history-top-pokemon h3,
+.history-list h3 {
+  font-size: 16px;
+  color: #8892b0;
+  margin-bottom: 12px;
+}
+
+.top-pokemon-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.top-pokemon-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.top-pokemon-item .rank {
+  font-weight: bold;
+  color: #e94560;
+}
+
+.top-pokemon-item .bp-sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.top-pokemon-item .wins {
+  color: #66bb6a;
+  font-weight: bold;
+}
+
+.history-list {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.record-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.record-item {
+  display: grid;
+  grid-template-columns: 120px 100px 1fr 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.record-date { color: #8892b0; }
+.record-mode { color: #e2e8f0; }
+.record-detail { color: #8892b0; }
+.result-win { color: #66bb6a; font-weight: bold; }
+.result-lose { color: #ef5350; font-weight: bold; }
+
+.empty-hint {
+  color: #555;
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+
+.history-actions {
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* 响应式 */
+@media screen and (max-width: 768px) {
+  .challenge-vs-layout {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .npc-portrait {
+    width: 96px;
+    height: 96px;
+  }
+  .record-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

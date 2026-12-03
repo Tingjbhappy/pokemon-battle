@@ -1,0 +1,286 @@
+// === 数据层：战斗记录、精灵档位、NPC角色映射 ===
+
+const GameData = {
+  // ====== 1. 战斗记录（localStorage 持久化） ======
+  RECORD_KEY: 'pokemon_battle_records',
+  WIN_KEY: 'pokemon_win_counts',
+
+  // 获取所有战斗记录
+  getRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(this.RECORD_KEY) || '[]');
+    } catch { return []; }
+  },
+
+  // 记录一场战斗结果
+  // record = { date, mode, playerTeam:[ids], result, npcName?, npcSprite? }
+  addRecord(record) {
+    const records = this.getRecords();
+    record.id = Date.now();
+    record.date = new Date().toISOString();
+    records.unshift(record);
+    // 最多保留200条
+    if (records.length > 200) records.length = 200;
+    localStorage.setItem(this.RECORD_KEY, JSON.stringify(records));
+    return record;
+  },
+
+  // 清空记录
+  clearRecords() {
+    localStorage.removeItem(this.RECORD_KEY);
+  },
+
+  // ====== 2. 精灵胜率统计 ======
+  // 记录每只宝可梦的胜场（按id）
+  recordWin(pokemonIds) {
+    const wins = this.getWinCounts();
+    for (const id of pokemonIds) {
+      wins[id] = (wins[id] || 0) + 1;
+    }
+    localStorage.setItem(this.WIN_KEY, JSON.stringify(wins));
+  },
+
+  getWinCounts() {
+    try {
+      return JSON.parse(localStorage.getItem(this.WIN_KEY) || '{}');
+    } catch { return {}; }
+  },
+
+  // ====== 3. 精灵档位划分（按种族值总和） ======
+  // 总和 = hp + atk + def + spa + spd + spe
+  // D: <= 290, C: 291~400, B: 401~500, A: 501~570, S: 571+
+  TIER_THRESHOLDS: {
+    D: 290,
+    C: 400,
+    B: 500,
+    A: 570,
+    S: 9999
+  },
+
+  getBaseStatTotal(baseStats) {
+    return baseStats.hp + baseStats.atk + baseStats.def +
+           baseStats.spa + baseStats.spd + baseStats.spe;
+  },
+
+  getTier(pokemonData) {
+    const total = this.getBaseStatTotal(pokemonData.baseStats);
+    if (total <= this.TIER_THRESHOLDS.D) return 'D';
+    if (total <= this.TIER_THRESHOLDS.C) return 'C';
+    if (total <= this.TIER_THRESHOLDS.B) return 'B';
+    if (total <= this.TIER_THRESHOLDS.A) return 'A';
+    return 'S';
+  },
+
+  // 获取所有精灵按档位分组
+  getAllTiers() {
+    const result = { D: [], C: [], B: [], A: [], S: [] };
+    const all = window.PokemonData.POKEMON_DATA;
+    for (const p of all) {
+      const tier = this.getTier(p);
+      result[tier].push(p.id);
+    }
+    return result;
+  },
+
+  // ====== 4. NPC角色映射 ======
+  // 普通训练家：用于"挑战普通训练家"模式
+  NORMAL_TRAINERS: [
+    // 文件名(不带.png) → 训练家名 → 偏好属性
+    { sprite: 'bug_catcher',     name: '捕虫少年',     typePref: 'Bug' },
+    { sprite: 'youngster',       name: '短裤小子',     typePref: 'Normal' },
+    { sprite: 'lass',            name: '迷你裙',       typePref: null },
+    { sprite: 'camper',          name: '露营少年',     typePref: null },
+    { sprite: 'picnicker',       name: '野餐女孩',     typePref: null },
+    { sprite: 'swimmer_m',       name: '泳裤小伙子',   typePref: 'Water' },
+    { sprite: 'swimmer_f',       name: '泳圈女孩',     typePref: 'Water' },
+    { sprite: 'fisherman',       name: '垂钓者',       typePref: 'Water' },
+    { sprite: 'bird_keeper',     name: '养鸟人',       typePref: 'Flying' },
+    { sprite: 'hiker',           name: '登山男',       typePref: 'Rock' },
+    { sprite: 'tamer',           name: '驯兽师',       typePref: null },
+    { sprite: 'black_belt',      name: '空手道王',     typePref: 'Fighting' },
+    { sprite: 'psychic_m',       name: '超能力者',     typePref: 'Psychic' },
+    { sprite: 'psychic_f',       name: '超能力者',     typePref: 'Psychic' },
+    { sprite: 'channeler',       name: '祈祷师',       typePref: 'Ghost' },
+    { sprite: 'gentleman',       name: '绅士',         typePref: null },
+    { sprite: 'beauty',          name: '大姐姐',       typePref: null },
+    { sprite: 'maniac',          name: '怪兽狂',       typePref: null },
+    { sprite: 'gambler',         name: '赌徒',         typePref: null },
+    { sprite: 'super_nerd',      name: '理科男',       typePref: null },
+    { sprite: 'guitarist',       name: '电气摇滚团',   typePref: 'Electric' },
+    { sprite: 'electrician',     name: '电工大叔',     typePref: 'Electric' },
+    { sprite: 'sailor',          name: '水手',         typePref: 'Water' },
+    { sprite: 'biker',           name: '飙车族',       typePref: 'Poison' },
+    { sprite: 'juggler',         name: '杂耍艺人',     typePref: null },
+    { sprite: 'robber',          name: '打劫者',       typePref: null },
+    { sprite: 'scientist',       name: '研究员',       typePref: 'Psychic' },
+    { sprite: 'painter',         name: '画家',         typePref: null },
+    { sprite: 'crush_girl',      name: '格斗女孩',     typePref: 'Fighting' },
+    { sprite: 'crush_kin',       name: '格斗姐弟',     typePref: 'Fighting' },
+    { sprite: 'cool_couple',     name: '精英情侣',     typePref: null },
+    { sprite: 'cool_trainer_m',  name: '精英训练家',   typePref: null },
+    { sprite: 'cool_trainer_f',  name: '精英训练家',   typePref: null },
+    { sprite: 'swimmer_pair',    name: '海上姐弟',     typePref: 'Water' },
+    { sprite: 'lovers',          name: '热恋情侣',     typePref: null },
+    { sprite: 'bikini_lady',     name: '比基尼姐姐',   typePref: 'Water' },
+    { sprite: 'ruin_maniac',     name: '遗迹迷',       typePref: 'Rock' },
+    { sprite: 'aroma_lady',      name: '香氛姐姐',     typePref: 'Grass' },
+    { sprite: 'twins',           name: '双胞胎',       typePref: null },
+    { sprite: 'lady',            name: '千金小姐',     typePref: null },
+    { sprite: 'poke_man',        name: '宝可梦培育家', typePref: null },
+    { sprite: 'ranger_m',        name: '宝可梦巡护员', typePref: null },
+    { sprite: 'ranger_f',        name: '宝可梦巡护员', typePref: null },
+    // 火箭队
+    { sprite: 'rocket_m',        name: '火箭队手下',   typePref: 'Dark' },
+    { sprite: 'rocket_f',        name: '火箭队手下',   typePref: 'Dark' },
+  ],
+
+  // 道馆馆主
+  GYM_LEADERS: [
+    { sprite: 'brock',     name: '小刚',     typePref: 'Rock',       badge: 'boulder' },
+    { sprite: 'misty',     name: '小霞',     typePref: 'Water',      badge: 'cascade' },
+    { sprite: 'lt_surge',  name: '马志士',   typePref: 'Electric',   badge: 'thunder' },
+    { sprite: 'erika',     name: '莉佳',     typePref: 'Grass',      badge: 'rainbow' },
+    { sprite: 'koga',      name: '阿桔',     typePref: 'Poison',     badge: 'soul' },
+    { sprite: 'sabrina',   name: '娜姿',     typePref: 'Psychic',    badge: 'marsh' },
+    { sprite: 'blaine',    name: '夏伯',     typePref: 'Fire',       badge: 'volcano' },
+    { sprite: 'giovanni',  name: '坂木',     typePref: 'Ground',     badge: 'earth' },
+  ],
+
+  // 四天王
+  ELITE_FOUR: [
+    { sprite: 'lorelei',   name: '科拿',     typePref: 'Ice' },
+    { sprite: 'bruno',     name: '希巴',     typePref: 'Fighting' },
+    { sprite: 'agatha',    name: '菊子',     typePref: 'Ghost' },
+    { sprite: 'lance',     name: '阿渡',     typePref: 'Dragon' },
+  ],
+
+  // 获取NPC立绘路径
+  getNpcSprite(spriteName) {
+    return `assets/npc-portraits/${spriteName}.png`;
+  },
+
+  // ====== 5. 按属性筛选宝可梦 ======
+  // 返回符合属性的宝可梦id列表（排除S级可选）
+  getPokemonByType(type, excludeS = false) {
+    const all = window.PokemonData.POKEMON_DATA;
+    return all.filter(p => {
+      if (excludeS && this.getTier(p) === 'S') return false;
+      if (!type) return true;
+      // 匹配主属性或副属性
+      return p.types.some(t => t === type);
+    }).map(p => p.id);
+  },
+
+  // 从id列表中随机选取n个不重复的
+  pickRandom(arr, n) {
+    const pool = [...arr];
+    const result = [];
+    for (let i = 0; i < n && pool.length > 0; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      result.push(pool.splice(idx, 1)[0]);
+    }
+    return result;
+  },
+
+  // ====== 6. 生成NPC训练家队伍 ======
+  // difficulty: 'easy' | 'normal' | 'hard'
+  // playerPowerTotal: 玩家队伍种族值总和（用于匹配难度）
+  generateNPCTeam(trainerDef, difficulty, playerPowerTotal) {
+    const tiers = this.getAllTiers();
+
+    // 难度等级调整：S级在普通挑战中不出现
+    // easy:   队伍种族值偏低，等级-5
+    // normal: 队伍种族值中等，等级持平
+    // hard:   队伍种族值偏高，等级+5
+    let allowedTiers, levelAdjust;
+
+    switch (difficulty) {
+      case 'easy':
+        allowedTiers = ['D', 'C', 'B'];
+        levelAdjust = -5;
+        break;
+      case 'normal':
+        allowedTiers = ['D', 'C', 'B', 'A'];
+        levelAdjust = 0;
+        break;
+      case 'hard':
+        allowedTiers = ['D', 'C', 'B', 'A']; // 无S级
+        levelAdjust = 5;
+        break;
+    }
+
+    // 按属性偏好筛选
+    let candidateIds = [];
+    const typePref = trainerDef.typePref;
+
+    if (typePref) {
+      // 先找符合属性偏好的
+      candidateIds = window.PokemonData.POKEMON_DATA
+        .filter(p => {
+          const tier = this.getTier(p);
+          return allowedTiers.includes(tier) && p.types.some(t => t === typePref);
+        })
+        .map(p => p.id);
+
+      // 如果符合属性的太少，补充无属性限制的
+      if (candidateIds.length < 5) {
+        const extra = window.PokemonData.POKEMON_DATA
+          .filter(p => {
+            const tier = this.getTier(p);
+            return allowedTiers.includes(tier) && !candidateIds.includes(p.id);
+          })
+          .map(p => p.id);
+        candidateIds = candidateIds.concat(extra);
+      }
+    } else {
+      // 无属性偏好，全部可选
+      candidateIds = window.PokemonData.POKEMON_DATA
+        .filter(p => allowedTiers.includes(this.getTier(p)))
+        .map(p => p.id);
+    }
+
+    // 随机选5只
+    const selectedIds = this.pickRandom(candidateIds, 5);
+
+    // 创建宝可梦实例，应用等级调整
+    const team = selectedIds.map(id => {
+      const pokemon = window.PokemonData.createPokemon(id);
+      if (pokemon && levelAdjust !== 0) {
+        this.applyLevelAdjust(pokemon, pokemon.level + levelAdjust);
+      }
+      return pokemon;
+    }).filter(p => p !== null);
+
+    return team;
+  },
+
+  // 应用等级调整（重新计算属性）
+  applyLevelAdjust(pokemon, newLevel) {
+    const base = pokemon.baseStats;
+    const IV = 31;
+    pokemon.level = newLevel;
+    pokemon.stats = {
+      maxHP: Math.floor((2 * base.hp + IV) * newLevel / 100) + newLevel + 10,
+      atk:  Math.floor((2 * base.atk + IV) * newLevel / 100) + 5,
+      def:  Math.floor((2 * base.def + IV) * newLevel / 100) + 5,
+      spa:  Math.floor((2 * base.spa + IV) * newLevel / 100) + 5,
+      spd:  Math.floor((2 * base.spd + IV) * newLevel / 100) + 5,
+      spe:  Math.floor((2 * base.spe + IV) * newLevel / 100) + 5,
+    };
+    pokemon.currentHP = pokemon.stats.maxHP;
+  },
+
+  // 随机选3个不重复的训练家
+  pickRandomTrainers(count) {
+    return this.pickRandom([...this.NORMAL_TRAINERS], count);
+  },
+
+  // 计算玩家队伍种族值总和
+  getPlayerPowerTotal(team) {
+    return team.reduce((sum, p) => {
+      return sum + this.getBaseStatTotal(p.baseStats);
+    }, 0);
+  },
+};
+
+window.GameData = GameData;

@@ -33,16 +33,29 @@ const BattleUI = {
     // 随机选择战斗地形背景
     this.randomizeTerrain();
     
-    // 启动战斗BGM
+    // 启动战斗BGM - 根据地形选择不同风格
     if (window.AudioManager) {
       AudioManager.init();
-      AudioManager.startBGM();
+      const terrain = this.battleScene.getAttribute('data-terrain');
+      const bgmMap = {
+        'gym': 'gym',
+        'indoor': 'trainer',
+        'night': 'wild',
+        'volcano': 'gym',
+        'snow': 'wild',
+      };
+      const trackName = bgmMap[terrain] || 'wild';
+      if (AudioManager.playTrack) {
+        AudioManager.playTrack(trackName);
+      } else {
+        AudioManager.startBGM();
+      }
     }
   },
   
   // === 随机地形背景 ===
   randomizeTerrain() {
-    const terrains = ['forest', 'cave', 'desert'];
+    const terrains = ['grassland', 'forest', 'cave', 'desert', 'water', 'snow', 'volcano', 'night', 'indoor', 'gym'];
     // 检查哪些背景图实际存在（异步预加载检测）
     const terrain = terrains[Math.floor(Math.random() * terrains.length)];
     this.battleScene.setAttribute('data-terrain', terrain);
@@ -346,7 +359,7 @@ const BattleUI = {
         clearTimeout(window.BattleController._resultTimer);
         window.BattleController._resultTimer = null;
       }
-      window.SelectUI.onBattleEnd(winner);
+      window.BattleController.proceedAfterBattle(winner);
     };
     
     overlay.style.display = 'flex';

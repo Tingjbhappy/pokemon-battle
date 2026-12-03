@@ -19,6 +19,27 @@
 #battle-scene[data-terrain="desert"] {
   background-image: url('../assets/bg/desert_pano_far.png');
 }
+#battle-scene[data-terrain="grassland"] {
+  background-image: url('../assets/bg/grassland_pano_far.png');
+}
+#battle-scene[data-terrain="water"] {
+  background-image: url('../assets/bg/water_pano_far.png');
+}
+#battle-scene[data-terrain="snow"] {
+  background-image: url('../assets/bg/snow_pano_far.png');
+}
+#battle-scene[data-terrain="volcano"] {
+  background-image: url('../assets/bg/volcano_pano_far.png');
+}
+#battle-scene[data-terrain="night"] {
+  background-image: url('../assets/bg/night_pano_far.png');
+}
+#battle-scene[data-terrain="indoor"] {
+  background-image: url('../assets/bg/indoor_pano_far.png');
+}
+#battle-scene[data-terrain="gym"] {
+  background-image: url('../assets/bg/gym_pano_far.png');
+}
 
 /* 备用渐变背景(图片加载失败时的回退) */
 #battle-scene.fallback-bg {

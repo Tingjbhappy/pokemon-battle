@@ -43,8 +43,13 @@ const BattleController = {
     
     const winner = endEvent.winner;
     
-    // 停止战斗BGM
-    if (window.AudioManager) AudioManager.stopBGM();
+    // 停止战斗BGM，播放胜利BGM
+    if (window.AudioManager) {
+      AudioManager.stopBGM();
+      if (AudioManager.startVictoryBGM) {
+        setTimeout(() => AudioManager.startVictoryBGM(), 500);
+      }
+    }
     
     // 停止战斗精灵的 idle 动画（胜者特写动画在 showResult 中单独启动）
     if (window.SpriteAnimator) {
@@ -57,8 +62,24 @@ const BattleController = {
     
     // 30秒后自动继续（手动点击按钮时清除计时器）
     this._resultTimer = setTimeout(() => {
-      window.SelectUI.onBattleEnd(winner);
+      this.proceedAfterBattle(winner);
     }, 30000);
+  },
+
+  // 战斗结束后的流程分流
+  proceedAfterBattle(winner) {
+    clearTimeout(this._resultTimer);
+
+    const gs = window.gameState;
+    // 挑战模式
+    if (gs && gs.isChallengeMode && window.ChallengeUI) {
+      ChallengeUI.onChallengeBattleEnd(winner);
+      return;
+    }
+    // PvP模式
+    if (window.SelectUI) {
+      SelectUI.onBattleEnd(winner);
+    }
   },
   
   appendLog(text) {

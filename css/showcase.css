@@ -1,0 +1,262 @@
+/* === 队伍展示页面 === */
+.team-showcase {
+  flex-direction: column;
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+  overflow-y: auto;
+}
+
+.showcase-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  width: 100%;
+}
+
+.showcase-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.showcase-title {
+  font-size: 24px;
+  color: #e94560;
+  letter-spacing: 2px;
+}
+
+.showcase-main {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.showcase-side {
+  flex: 1;
+  min-width: 300px;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.showcase-player {
+  border: 2px solid rgba(100, 180, 255, 0.2);
+}
+
+.showcase-opponent {
+  border: 2px solid rgba(233, 69, 96, 0.2);
+}
+
+.showcase-trainer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.showcase-trainer-sprite {
+  width: 64px;
+  height: 64px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.showcase-trainer-info h2 {
+  font-size: 18px;
+  color: #e2e8f0;
+}
+
+.showcase-trainer-info p {
+  font-size: 13px;
+  color: #8892b0;
+}
+
+.showcase-team-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.showcase-pokemon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.showcase-pokemon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(233, 69, 96, 0.3);
+  transform: translateX(4px);
+}
+
+.showcase-pokemon-sprite {
+  width: 48px;
+  height: 48px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.showcase-pokemon-info {
+  flex: 1;
+}
+
+.showcase-pokemon-name {
+  font-size: 14px;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.showcase-pokemon-types {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.showcase-pokemon-level {
+  font-size: 11px;
+  color: #8892b0;
+  margin-top: 2px;
+}
+
+/* NPC对手区块 */
+.showcase-npc-block {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.showcase-npc-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.showcase-npc-portrait {
+  width: 48px;
+  height: 48px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 8px;
+}
+
+.showcase-npc-name {
+  font-size: 15px;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.showcase-npc-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.showcase-npc-team .showcase-pokemon {
+  padding: 6px 10px;
+  min-width: 140px;
+}
+
+.showcase-npc-team .showcase-pokemon-sprite {
+  width: 36px;
+  height: 36px;
+}
+
+/* VS 分隔 */
+.showcase-vs {
+  font-size: 32px;
+  font-weight: bold;
+  color: #e94560;
+  text-shadow: 0 0 15px rgba(233, 69, 96, 0.4);
+  align-self: center;
+  letter-spacing: 2px;
+}
+
+.showcase-empty {
+  color: #555;
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+
+/* 底部操作 */
+.showcase-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.showcase-edit-btn,
+.showcase-battle-btn {
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  letter-spacing: 1px;
+}
+
+.showcase-edit-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.showcase-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.showcase-battle-btn {
+  background: linear-gradient(135deg, #e94560, #c73650);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+}
+
+.showcase-battle-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+}
+
+.showcase-battle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 响应式 */
+@media screen and (max-width: 768px) {
+  .showcase-main {
+    flex-direction: column;
+  }
+  .showcase-side {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  .showcase-vs {
+    font-size: 24px;
+  }
+  .showcase-actions {
+    flex-direction: column;
+  }
+}

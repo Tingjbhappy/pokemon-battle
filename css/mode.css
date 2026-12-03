@@ -1,0 +1,178 @@
+/* === 模式选择界面 === */
+#mode-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 40%, #16213e 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+.mode-bg-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(233, 69, 96, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(15, 52, 96, 0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.mode-container {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 720px;
+  width: 90%;
+}
+
+.mode-title {
+  font-size: 36px;
+  color: #e94560;
+  text-shadow: 0 0 20px rgba(233, 69, 96, 0.4), 0 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+}
+
+.mode-subtitle {
+  font-size: 16px;
+  color: #8892b0;
+  margin-bottom: 40px;
+  letter-spacing: 2px;
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.mode-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 28px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  backdrop-filter: blur(4px);
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #e94560, transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.mode-card:hover:not(.mode-card-locked) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(233, 69, 96, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(233, 69, 96, 0.15);
+}
+
+.mode-card:hover:not(.mode-card-locked)::before {
+  opacity: 1;
+}
+
+.mode-card-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mode-card-locked:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mode-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 图标用 emoji 作为占位 */
+.mode-icon-pvp::after { content: '⚔️'; }
+.mode-icon-trainer::after { content: '🎯'; }
+.mode-icon-gym::after { content: '🏆'; }
+.mode-icon-elite::after { content: '👑'; }
+.mode-icon-dex::after { content: '📖'; }
+
+.mode-icon-pvp { background: rgba(233, 69, 96, 0.15); }
+.mode-icon-trainer { background: rgba(100, 180, 255, 0.15); }
+.mode-icon-gym { background: rgba(255, 200, 50, 0.15); }
+.mode-icon-elite { background: rgba(180, 100, 255, 0.15); }
+.mode-icon-dex { background: rgba(100, 200, 150, 0.15); }
+
+/* 图鉴卡片与其他卡片一致 */
+
+.mode-card-body h2 {
+  font-size: 18px;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mode-tag {
+  font-size: 11px;
+  background: rgba(233, 69, 96, 0.2);
+  color: #e94560;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+
+.mode-card-body p {
+  font-size: 13px;
+  color: #8892b0;
+  line-height: 1.5;
+}
+
+.mode-footer {
+  margin-top: 36px;
+  text-align: center;
+}
+
+.mode-back-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 28px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mode-back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 响应式 */
+@media screen and (max-width: 600px) {
+  .mode-title { font-size: 26px; letter-spacing: 2px; }
+  .mode-subtitle { font-size: 14px; }
+  .mode-cards { grid-template-columns: 1fr; gap: 14px; }
+  .mode-card { padding: 20px 16px; }
+}

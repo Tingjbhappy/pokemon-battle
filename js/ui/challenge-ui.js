@@ -1,0 +1,521 @@
+// === 挑战模式UI ===
+// 管理「挑战普通训练家」模式的界面显示
+
+const ChallengeUI = {
+  // 预生成的NPC列表（供选机界面展示）
+  previewNPCs: null,
+  previewMode: null,
+
+  init() {
+    this.betweenScreen = document.getElementById('between-screen');
+    this.battleScreen = document.getElementById('battle-scene');
+    this.selectScreen = document.getElementById('select-screen');
+  },
+
+  // 预生成NPC供选机界面展示（含完整队伍）
+  preGenerateNPCs(mode) {
+    this.previewMode = mode;
+    const trainers = window.GameData.pickRandomTrainers(3);
+    const difficulties = ['easy', 'normal', 'hard'];
+    // 使用默认中等战力预生成队伍（玩家选好后不再重新生成）
+    const defaultPower = 400;
+
+    this.previewNPCs = trainers.map((trainerDef, i) => {
+      const team = window.GameData.generateNPCTeam(trainerDef, difficulties[i], defaultPower);
+      return {
+        trainer: trainerDef,
+        difficulty: difficulties[i],
+        team: team,
+      };
+    });
+
+    // 刷新NPC预览面板
+    if (window.SelectUI) {
+      SelectUI.updateNPCPreviewPanel();
+    }
+  },
+
+  // 显示预设队伍选择对话框
+  showPresetChoiceDialog(playerNum) {
+    // 检查有哪些预设
+    const presets = [];
+    for (let slot = 0; slot < 3; slot++) {
+      const key = SelectUI.getPresetKey(playerNum, slot);
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        try {
+          const ids = JSON.parse(raw);
+          if (Array.isArray(ids) && ids.length > 0) {
+            presets.push({ slot, ids });
+          }
+        } catch {}
+      }
+    }
+
+    if (presets.length === 0) return;
+
+    // 创建对话框
+    let dialog = document.getElementById('preset-choice-dialog');
+    if (dialog) dialog.remove();
+
+    dialog = document.createElement('div');
+    dialog.id = 'preset-choice-dialog';
+    dialog.className = 'preset-choice-dialog';
+    dialog.innerHTML = `
+      <div class="preset-choice-content">
+        <h2>是否使用已存储的队伍？</h2>
+        <div class="preset-choice-options">
+          <button class="preset-choice-no" id="preset-choice-no-btn">否，手动选择</button>
+          ${presets.map(p => `
+            <button class="preset-choice-yes" data-slot="${p.slot}">
+              使用预设${p.slot + 1}（${p.ids.length}只）
+              <div class="preset-choice-preview">
+                ${p.ids.slice(0, 5).map(id => {
+                  const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+                  return data ? `<div class="preset-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
+                }).join('')}
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    // 动画显示
+    requestAnimationFrame(() => dialog.classList.add('show'));
+
+    // 否 — 关闭对话框，手动选择
+    document.getElementById('preset-choice-no-btn').addEventListener('click', () => {
+      this.closePresetDialog();
+    });
+
+    // 是 — 加载预设并直接开始挑战
+    presets.forEach(p => {
+      const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          // 加载预设队伍
+          await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+          this.closePresetDialog();
+          // 直接开始挑战
+          this.startChallengeWithCurrentTeam();
+        });
+      }
+    });
+  },
+
+  closePresetDialog() {
+    const dialog = document.getElementById('preset-choice-dialog');
+    if (dialog) {
+      dialog.classList.remove('show');
+      setTimeout(() => dialog.remove(), 300);
+    }
+  },
+
+  // 使用当前已选队伍直接开始挑战
+  startChallengeWithCurrentTeam() {
+    const playerNum = window.ModeUI.getChallengePlayer();
+    const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+    if (team.length < 1) return;
+    this.startChallengeFlow(window.ModeUI.getMode(), team);
+  },
+
+  // 进入挑战模式 — 显示NPC列表和选派界面
+  startChallengeFlow(mode, playerTeam) {
+    // 用预生成的训练家信息生成完整NPC
+    const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
+    window.ChallengeMode.startChallengeWithPreview(mode, playerTeam, this.previewNPCs, playerPower);
+    this.showChallengeBetweenScreen();
+  },
+
+  // 显示挑战模式场间选派界面
+  showChallengeBetweenScreen() {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    if (!state) return;
+
+    const npc = cm.getCurrentNPC();
+    if (!npc) {
+      this.showChallengeFinalResult();
+      return;
+    }
+
+    const difficultyLabel = cm.getDifficultyLabel(npc.difficulty);
+    const npcSprite = window.GameData.getNpcSprite(npc.trainer.sprite);
+
+    // NPC自动选派（如果还没选）
+    if (!npc.currentNPC || npc.currentNPC.currentHP <= 0) {
+      cm.pickNextNPCPokemon();
+    }
+
+    this.selectScreen.style.display = 'none';
+    this.selectScreen.classList.remove('active');
+    this.battleScreen.style.display = 'none';
+    this.betweenScreen.style.display = 'flex';
+    this.betweenScreen.innerHTML = `
+      <div class="between-content challenge-between">
+        <div class="between-header">
+          <button class="back-btn" id="challenge-abandon-btn">← 放弃挑战</button>
+          <h2>挑战 ${npc.trainer.name} <span class="difficulty-tag difficulty-${npc.difficulty}">${difficultyLabel}</span></h2>
+          <div class="challenge-progress">
+            第 ${state.currentNPCIndex + 1} / ${state.npcs.length} 位训练家
+          </div>
+        </div>
+
+        <div class="challenge-vs-layout">
+          <!-- 玩家方 -->
+          <div class="between-player between-p1">
+            <h3>${state.playerName} (${state.playerAlive.filter(p => p.currentHP > 0).length}/${state.playerAlive.length}只存活)</h3>
+            <div class="between-team" id="between-p1-team">
+              ${state.playerAlive.map((p, i) => this.renderBetweenPokemon(p, i, 'player')).join('')}
+            </div>
+            ${state.activePlayer ? `<div class="active-pokemon">已派出: <strong>${state.activePlayer.name}</strong> (HP ${state.activePlayer.currentHP}/${state.activePlayer.stats.maxHP})</div>` : '<div class="active-pokemon waiting">选择你的宝可梦…</div>'}
+          </div>
+
+          <!-- NPC方 — 直接展示精灵 -->
+          <div class="between-player between-p2 challenge-npc-side">
+            <div class="npc-portrait-wrap">
+              <div class="npc-portrait" style="background-image: url('${npcSprite}')"></div>
+              <h3>${npc.trainer.name}</h3>
+              <p class="npc-difficulty">${difficultyLabel}模式 · Lv.${npc.alive[0]?.level || 70}</p>
+            </div>
+            <div class="between-team npc-team-visible">
+              ${npc.alive.map((p, i) => this.renderBetweenPokemon(p, i, 'npc')).join('')}
+            </div>
+            ${npc.currentNPC ? `<div class="active-pokemon npc-active">已派出: <strong>${npc.currentNPC.name}</strong></div>` : '<div class="active-pokemon waiting">等待对手派出…</div>'}
+          </div>
+        </div>
+
+        <button id="start-challenge-battle-btn" class="start-round-btn" disabled>开始战斗</button>
+      </div>
+    `;
+
+    // 绑定事件
+    document.getElementById('start-challenge-battle-btn').addEventListener('click', () => this.beginChallengeBattle());
+    document.getElementById('challenge-abandon-btn').addEventListener('click', () => this.abandonChallenge());
+
+    // 如果NPC已自动选派，且玩家也已选，则启用按钮
+    const btn = document.getElementById('start-challenge-battle-btn');
+    if (btn) btn.disabled = !(state.activePlayer && npc.currentNPC);
+  },
+
+  renderBetweenPokemon(p, i, side) {
+    const fainted = p.currentHP <= 0;
+    const hpRatio = p.currentHP > 0 ? p.currentHP / p.stats.maxHP : 0;
+    const hpColor = hpRatio > 0.5 ? '#4caf50' : hpRatio > 0.2 ? '#ff9800' : '#f44336';
+    const statusMap = { burn: '灼伤', poison: '中毒', paralyze: '麻痹', freeze: '冰冻', sleep: '睡眠', confuse: '混乱' };
+    const tier = window.GameData.getTier(p);
+    const cm = window.ChallengeMode;
+    const isActive = (side === 'player' && cm.challengeState.activePlayer === p) ||
+                     (side === 'npc' && cm.getCurrentNPC().currentNPC === p);
+
+    return `
+      <div class="between-pokemon ${fainted ? 'fainted' : ''} ${isActive ? 'active-selected' : ''} ${side === 'npc' ? 'npc-pokemon-visible' : ''}"
+           onclick="${fainted || side !== 'player' ? '' : `ChallengeUI.selectPlayerPokemon(${i})`}">
+        <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+        <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+        <div class="bp-hp-bar"><div class="bp-hp-fill" style="width:${hpRatio*100}%;background:${hpColor}"></div></div>
+        <div class="bp-hp">${p.currentHP}/${p.stats.maxHP}</div>
+        ${p.status ? `<div class="bp-status status-${p.status}">${statusMap[p.status] || p.status}</div>` : ''}
+        ${fainted ? '<div class="bp-fainted-label">已倒下</div>' : ''}
+      </div>
+    `;
+  },
+
+  // 玩家选择宝可梦
+  selectPlayerPokemon(index) {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    const pokemon = state.playerAlive[index];
+    if (!pokemon || pokemon.currentHP <= 0) return;
+
+    state.activePlayer = pokemon;
+
+    // NPC自动选派（如果还没选）
+    const npc = cm.getCurrentNPC();
+    if (!npc.currentNPC || npc.currentNPC.currentHP <= 0) {
+      cm.pickNextNPCPokemon();
+    }
+
+    // 刷新界面
+    this.showChallengeBetweenScreen();
+  },
+
+  // 开始战斗
+  beginChallengeBattle() {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    const npc = cm.getCurrentNPC();
+
+    if (!state.activePlayer || !npc.currentNPC) return;
+
+    this.betweenScreen.style.display = 'none';
+    this.battleScreen.style.display = 'flex';
+
+    // 更新gameState供BattleController使用
+    window.gameState = cm.getGameStateForBattle();
+
+    window.BattleController.startBattle(state.activePlayer, npc.currentNPC, null);
+  },
+
+  // 战斗结束回调（由Controller调用）
+  onChallengeBattleEnd(winner) {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    const npc = cm.getCurrentNPC();
+    state.battleCount++;
+
+    state.weather = null;
+
+    // NPC精灵失败后随机选下一只
+    if (npc.currentNPC && npc.currentNPC.currentHP <= 0) {
+      const alive = npc.alive.filter(p => p.currentHP > 0);
+      if (alive.length > 0) {
+        npc.currentNPC = alive[Math.floor(Math.random() * alive.length)];
+      } else {
+        npc.currentNPC = null;
+      }
+    }
+
+    // 玩家精灵失败后需重新选择
+    if (state.activePlayer && state.activePlayer.currentHP <= 0) {
+      state.activePlayer = null;
+    }
+
+    // 检查NPC是否被击败
+    if (npc.alive.every(p => p.currentHP <= 0)) {
+      npc.defeated = true;
+      state.victories++;
+
+      if (state.currentNPCIndex + 1 >= state.npcs.length) {
+        this.showChallengeFinalResult();
+        return;
+      }
+
+      this.showNPCDefeatedScreen();
+      return;
+    }
+
+    // 玩家全军覆没
+    if (state.playerAlive.every(p => p.currentHP <= 0)) {
+      this.showChallengeFinalResult();
+      return;
+    }
+
+    // 回到场间选派
+    this.battleScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    this.showChallengeBetweenScreen();
+  },
+
+  // NPC被击败的过渡画面
+  showNPCDefeatedScreen() {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    const defeatedNpc = state.npcs[state.currentNPCIndex];
+    const npcSprite = window.GameData.getNpcSprite(defeatedNpc.trainer.sprite);
+
+    this.battleScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    this.betweenScreen.style.display = 'flex';
+    this.betweenScreen.innerHTML = `
+      <div class="challenge-transition">
+        <div class="npc-defeated-banner">
+          <div class="npc-portrait defeated" style="background-image: url('${npcSprite}')"></div>
+          <h2>击败了 ${defeatedNpc.trainer.name}！</h2>
+          <p class="victory-count">已击败 ${state.victories} / ${state.npcs.length} 位训练家</p>
+          <div class="player-survivors">
+            <h3>你的队伍</h3>
+            <div class="survivor-list">
+              ${state.playerAlive.map(p => {
+                const hpRatio = p.currentHP > 0 ? p.currentHP / p.stats.maxHP : 0;
+                const hpColor = hpRatio > 0.5 ? '#4caf50' : hpRatio > 0.2 ? '#ff9800' : '#f44336';
+                const tier = window.GameData.getTier(p);
+                return `
+                  <div class="survivor-item ${p.currentHP <= 0 ? 'fainted' : ''}">
+                    <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                    <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+                    <div class="bp-hp-bar"><div class="bp-hp-fill" style="width:${hpRatio*100}%;background:${hpColor}"></div></div>
+                    <div class="bp-hp">${p.currentHP}/${p.stats.maxHP}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <button id="challenge-next-btn" class="start-round-btn">继续挑战下一位</button>
+          <button id="challenge-quit-btn" class="back-btn" style="margin-top:10px">结束挑战</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('challenge-next-btn').addEventListener('click', () => {
+      cm.advanceToNextNPC();
+      this.showChallengeBetweenScreen();
+    });
+    document.getElementById('challenge-quit-btn').addEventListener('click', () => {
+      this.showChallengeFinalResult();
+    });
+  },
+
+  // 挑战最终结果
+  showChallengeFinalResult() {
+    const cm = window.ChallengeMode;
+    const result = cm.getChallengeResult();
+    const state = cm.challengeState;
+
+    cm.recordChallengeResult();
+
+    this.battleScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    this.betweenScreen.style.display = 'flex';
+    this.betweenScreen.innerHTML = `
+      <div class="final-result challenge-final">
+        <div class="final-winner">
+          <h1>${result.victory ? '挑战成功！' : '挑战失败'}</h1>
+        </div>
+        <div class="final-stats">
+          <p>击败了 ${result.npcsDefeated} / ${result.totalNPCs} 位训练家</p>
+          <p>总共进行了 ${result.battlesPlayed} 场战斗</p>
+          <div class="final-teams">
+            <div class="final-team">
+              <h3>你的队伍</h3>
+              <div class="final-team-sprites">
+                ${state.playerAlive.map(p => `
+                  <div class="final-team-sprite ${p.currentHP <= 0 ? 'fainted' : 'survived'}" title="${p.name} HP:${p.currentHP}/${p.stats.maxHP}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                `).join('')}
+              </div>
+              ${state.playerAlive.map(p => {
+                const tier = window.GameData.getTier(p);
+                return `
+                  <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
+                    ${p.name} <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="challenge-npc-summary">
+            <h3>挑战的训练家</h3>
+            ${state.npcs.map((npc, i) => `
+              <div class="npc-summary-item ${npc.defeated ? 'defeated' : 'not-defeated'}">
+                <span>${i+1}. ${npc.trainer.name} (${cm.getDifficultyLabel(npc.difficulty)})</span>
+                <span>${npc.defeated ? '✓ 已击败' : '✗ 未击败'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="challenge-final-buttons">
+          <button id="challenge-records-btn" class="restart-btn">查看战斗记录</button>
+          <button id="back-to-mode-btn" class="restart-btn">返回模式选择</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('back-to-mode-btn').addEventListener('click', () => {
+      this.backToModeSelect();
+    });
+    document.getElementById('challenge-records-btn').addEventListener('click', () => {
+      this.showHistoryRecords();
+    });
+  },
+
+  abandonChallenge() {
+    if (confirm('确定放弃当前挑战吗？')) {
+      this.showChallengeFinalResult();
+    }
+  },
+
+  backToModeSelect() {
+    window.ChallengeMode.reset();
+    this.betweenScreen.style.display = 'none';
+    document.getElementById('mode-screen').classList.add('active');
+    document.getElementById('mode-back-btn').style.display = 'none';
+
+    if (window.SelectUI) {
+      SelectUI.selectedP1 = [];
+      SelectUI.selectedP2 = [];
+      SelectUI.currentSelectingPlayer = 1;
+      SelectUI.updateSlots();
+      SelectUI.switchToPlayer(1);
+      SelectUI.hideNPCPreviewPanel();
+    }
+  },
+
+  showHistoryRecords() {
+    const records = window.GameData.getRecords();
+    const winCounts = window.GameData.getWinCounts();
+
+    const topPokemon = Object.entries(winCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([id, wins]) => {
+        const data = window.PokemonData.POKEMON_DATA.find(p => p.id === parseInt(id));
+        return data ? { name: data.name, spriteId: data.spriteId, wins, tier: window.GameData.getTier(data) } : null;
+      })
+      .filter(Boolean);
+
+    this.betweenScreen.style.display = 'flex';
+    this.betweenScreen.innerHTML = `
+      <div class="history-records">
+        <div class="history-header">
+          <button class="back-btn" id="history-back-btn">← 返回</button>
+          <h2>战斗记录</h2>
+        </div>
+        <div class="history-top-pokemon">
+          <h3>胜场榜</h3>
+          ${topPokemon.length > 0 ? `
+            <div class="top-pokemon-list">
+              ${topPokemon.map((p, i) => `
+                <div class="top-pokemon-item">
+                  <span class="rank">#${i+1}</span>
+                  <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                  <span class="name">${p.name}</span>
+                  <span class="tier-badge tier-${p.tier}">${p.tier}</span>
+                  <span class="wins">${p.wins}胜</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="empty-hint">暂无胜场记录</p>'}
+        </div>
+        <div class="history-list">
+          <h3>战斗历史</h3>
+          ${records.length > 0 ? `
+            <div class="record-items">
+              ${records.map(r => {
+                const date = new Date(r.date);
+                const dateStr = `${date.getMonth()+1}/${date.getDate()} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+                const modeLabels = { trainer: '训练家挑战', gym: '道馆挑战', elite: '四天王挑战', pvp: '玩家对战' };
+                const modeLabel = modeLabels[r.mode] || r.mode;
+                const resultLabel = r.result === 'win' ? '<span class="result-win">胜利</span>' : '<span class="result-lose">失败</span>';
+                return `
+                  <div class="record-item">
+                    <span class="record-date">${dateStr}</span>
+                    <span class="record-mode">${modeLabel}</span>
+                    <span class="record-detail">${r.npcsDefeated || 0}/${r.totalNPCs || 0} 训练家 · ${r.battlesPlayed || 0}场</span>
+                    <span class="record-result">${resultLabel}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : '<p class="empty-hint">暂无战斗记录</p>'}
+        </div>
+        <div class="history-actions">
+          <button id="clear-records-btn" class="back-btn">清空记录</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('history-back-btn').addEventListener('click', () => {
+      this.showChallengeFinalResult();
+    });
+    document.getElementById('clear-records-btn').addEventListener('click', () => {
+      if (confirm('确定清空所有战斗记录吗？')) {
+        window.GameData.clearRecords();
+        this.showHistoryRecords();
+      }
+    });
+  },
+};
+
+window.ChallengeUI = ChallengeUI;
