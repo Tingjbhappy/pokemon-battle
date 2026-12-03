@@ -11,10 +11,8 @@ const SelectUI = {
   init() {
     this.gridEl = document.getElementById('pokemon-grid');
     this.detailEl = document.getElementById('pokemon-detail');
-    this.p1SlotsEl = document.getElementById('p1-slots');
-    this.p2SlotsEl = document.getElementById('p2-slots');
-    this.p1CountEl = document.getElementById('p1-count');
-    this.p2CountEl = document.getElementById('p2-count');
+    this.activeSlotsEl = document.getElementById('active-slots');
+    this.activeCountEl = document.getElementById('active-count');
     this.startBtn = document.getElementById('start-battle-btn');
     this.currentPlayerEl = document.getElementById('current-player');
     this.selectScreen = document.getElementById('select-screen');
@@ -24,8 +22,9 @@ const SelectUI = {
     this.clearSearchBtn = document.getElementById('clear-search-btn');
     this.switchP1Btn = document.getElementById('switch-to-p1');
     this.switchP2Btn = document.getElementById('switch-to-p2');
-    this.trainerP1El = document.getElementById('trainer-p1');
-    this.trainerP2El = document.getElementById('trainer-p2');
+    this.trainerSpriteActive = document.getElementById('trainer-sprite-active');
+    this.trainerLabelActive = document.getElementById('trainer-label-active');
+    this.trainerNameActive = document.getElementById('trainer-name-active');
     
     // 初始化音频系统
     if (window.AudioManager) {
@@ -81,15 +80,15 @@ const SelectUI = {
     this.switchP1Btn.addEventListener('click', () => this.switchToPlayer(1));
     this.switchP2Btn.addEventListener('click', () => this.switchToPlayer(2));
     
-    // 常用队伍预设按钮
-    document.querySelectorAll('.preset-save-btn').forEach(btn => {
+    // 常用队伍预设按钮（动态绑定当前玩家）
+    document.querySelectorAll('#preset-bar-active .preset-save-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        this.savePreset(parseInt(btn.dataset.player), parseInt(btn.dataset.slot));
+        this.savePreset(this.currentSelectingPlayer, parseInt(btn.dataset.slot));
       });
     });
-    document.querySelectorAll('.preset-load-btn').forEach(btn => {
+    document.querySelectorAll('#preset-bar-active .preset-load-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        this.loadPreset(parseInt(btn.dataset.player), parseInt(btn.dataset.slot));
+        this.loadPreset(this.currentSelectingPlayer, parseInt(btn.dataset.slot));
       });
     });
     
@@ -329,17 +328,26 @@ const SelectUI = {
     this.switchP1Btn.classList.toggle('active', num === 1);
     this.switchP2Btn.classList.toggle('active', num === 2);
 
-    // 高亮当前训练师
-    if (this.trainerP1El) this.trainerP1El.classList.toggle('active', num === 1);
-    if (this.trainerP2El) this.trainerP2El.classList.toggle('active', num === 2);
-    
-    // 只显示当前玩家的队伍栏，隐藏另一方以节省空间
-    const sidebarP1 = document.querySelector('.team-sidebar:first-child');
-    const sidebarP2 = document.querySelector('.team-sidebar:last-child');
-    if (sidebarP1) sidebarP1.classList.toggle('sidebar-hidden', num !== 1);
-    if (sidebarP2) sidebarP2.classList.toggle('sidebar-hidden', num !== 2);
-    
+    // 动态更新左侧队伍栏的训练师信息
+    if (num === 1) {
+      this.trainerSpriteActive.style.backgroundImage = "url('assets/trainers/trainer-male.png?v=2')";
+      this.trainerLabelActive.textContent = '玩家1';
+      this.trainerNameActive.textContent = '宠物小精灵训练师 - 超';
+    } else {
+      this.trainerSpriteActive.style.backgroundImage = "url('assets/trainers/trainer-female.png?v=2')";
+      this.trainerLabelActive.textContent = '玩家2';
+      this.trainerNameActive.textContent = '宠物小精灵训练师 - 图南';
+    }
+    // 更新队伍栏的玩家样式
+    const panel = document.getElementById('team-panel-active');
+    if (panel) panel.className = `team-panel player-${num}`;
+    // 更新预设按钮的data-player
+    document.querySelectorAll('#preset-bar-active .preset-save-btn, #preset-bar-active .preset-load-btn').forEach(btn => {
+      btn.dataset.player = num;
+    });
+
     this.renderGrid();
+    this.updateSlots();
     
     // 刷新详情面板
     if (this.selectedDetailId) {
@@ -350,10 +358,9 @@ const SelectUI = {
   
   // === 更新队伍槽位显示 ===
   updateSlots() {
-    this.renderSlots(this.p1SlotsEl, this.selectedP1, 1);
-    this.renderSlots(this.p2SlotsEl, this.selectedP2, 2);
-    this.p1CountEl.textContent = this.selectedP1.length;
-    this.p2CountEl.textContent = this.selectedP2.length;
+    const team = this.currentSelectingPlayer === 1 ? this.selectedP1 : this.selectedP2;
+    this.renderSlots(this.activeSlotsEl, team, this.currentSelectingPlayer);
+    this.activeCountEl.textContent = team.length;
     this.checkReady();
   },
   
@@ -780,24 +787,9 @@ const SelectUI = {
     if (this.clearSearchBtn) this.clearSearchBtn.style.display = 'none';
 
     // 玩家切换按钮复位
-    if (this.switchP1Btn) this.switchP1Btn.classList.add('active');
-    if (this.switchP2Btn) this.switchP2Btn.classList.remove('active');
-    if (this.currentPlayerEl) {
-      this.currentPlayerEl.textContent = '正在选择: 玩家1';
-      this.currentPlayerEl.className = 'current-player player-1';
-    }
-    if (this.trainerP1El) this.trainerP1El.classList.add('active');
-    if (this.trainerP2El) this.trainerP2El.classList.remove('active');
+    // 切换回玩家1
+    this.switchToPlayer(1);
 
-    // 恢复只显示玩家1的队伍栏
-    const sidebarP1 = document.querySelector('.team-sidebar:first-child');
-    const sidebarP2 = document.querySelector('.team-sidebar:last-child');
-    if (sidebarP1) sidebarP1.classList.remove('sidebar-hidden');
-    if (sidebarP2) sidebarP2.classList.add('sidebar-hidden');
-
-    // 重新渲染
-    this.renderGrid();
-    this.updateSlots();
     this.checkReady();
 
     // 恢复选机BGM

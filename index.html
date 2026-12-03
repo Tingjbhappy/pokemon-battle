@@ -32,18 +32,18 @@
       </div>
     </div>
     <div class="select-main">
-      <!-- 左侧 玩家1队伍 -->
-      <div class="team-sidebar">
-        <div class="trainer-card" id="trainer-p1">
-          <div class="trainer-sprite" style="background-image: url('assets/trainers/trainer-male.png?v=2')"></div>
+      <!-- 左侧 当前玩家队伍（动态切换P1/P2） -->
+      <div class="team-sidebar" id="active-sidebar">
+        <div class="trainer-card" id="trainer-active">
+          <div class="trainer-sprite" id="trainer-sprite-active" style="background-image: url('assets/trainers/trainer-male.png?v=2')"></div>
           <div class="trainer-info">
-            <div class="trainer-label">玩家1</div>
-            <div class="trainer-name">宠物小精灵训练师 - 超</div>
+            <div class="trainer-label" id="trainer-label-active">玩家1</div>
+            <div class="trainer-name" id="trainer-name-active">宠物小精灵训练师 - 超</div>
           </div>
         </div>
-        <div class="team-panel player-1">
-          <h3>队伍 (<span id="p1-count">0</span>/5)</h3>
-          <div class="preset-bar" id="preset-bar-p1">
+        <div class="team-panel" id="team-panel-active">
+          <h3>队伍 (<span id="active-count">0</span>/5)</h3>
+          <div class="preset-bar" id="preset-bar-active">
             <button class="preset-save-btn" data-player="1" data-slot="0" title="保存为预设1">存1</button>
             <button class="preset-load-btn" data-player="1" data-slot="0" title="加载预设1">取1</button>
             <button class="preset-save-btn" data-player="1" data-slot="1" title="保存为预设2">存2</button>
@@ -51,7 +51,7 @@
             <button class="preset-save-btn" data-player="1" data-slot="2" title="保存为预设3">存3</button>
             <button class="preset-load-btn" data-player="1" data-slot="2" title="加载预设3">取3</button>
           </div>
-          <div class="team-slots" id="p1-slots"></div>
+          <div class="team-slots" id="active-slots"></div>
         </div>
       </div>
       <!-- 中间 宝可梦列表 -->
@@ -65,28 +65,6 @@
       <!-- 右侧 详情 -->
       <div class="pokemon-detail" id="pokemon-detail">
         <p style="color:#888;text-align:center;padding:20px">点击宝可梦查看详情</p>
-      </div>
-      <!-- 右侧2 玩家2队伍 -->
-      <div class="team-sidebar">
-        <div class="trainer-card" id="trainer-p2">
-          <div class="trainer-sprite" style="background-image: url('assets/trainers/trainer-female.png?v=2')"></div>
-          <div class="trainer-info">
-            <div class="trainer-label">玩家2</div>
-            <div class="trainer-name">宠物小精灵训练师 - 图南</div>
-          </div>
-        </div>
-        <div class="team-panel player-2">
-          <h3>队伍 (<span id="p2-count">0</span>/5)</h3>
-          <div class="preset-bar" id="preset-bar-p2">
-            <button class="preset-save-btn" data-player="2" data-slot="0" title="保存为预设1">存1</button>
-            <button class="preset-load-btn" data-player="2" data-slot="0" title="加载预设1">取1</button>
-            <button class="preset-save-btn" data-player="2" data-slot="1" title="保存为预设2">存2</button>
-            <button class="preset-load-btn" data-player="2" data-slot="1" title="加载预设2">取2</button>
-            <button class="preset-save-btn" data-player="2" data-slot="2" title="保存为预设3">存3</button>
-            <button class="preset-load-btn" data-player="2" data-slot="2" title="加载预设3">取3</button>
-          </div>
-          <div class="team-slots" id="p2-slots"></div>
-        </div>
       </div>
     </div>
     <div class="start-battle-bar">
