@@ -211,8 +211,8 @@ const ModeUI = {
           }).join('')
         }</div>` : '<p class="pvp-dialog-empty">该队伍尚无精灵，请先编辑</p>'}
         <div class="preset-choice-options">
-          ${ids.length > 0 ? `<button class="preset-choice-no" id="pvp-action-battle">进入战斗</button>` : ''}
-          <button class="preset-choice-edit" id="pvp-action-edit">进入编辑</button>
+          ${ids.length > 0 ? `<button class="preset-choice-no" id="pvp-action-battle">准备</button>` : ''}
+          <button class="preset-choice-no" id="pvp-action-edit">进入编辑</button>
           <button class="preset-choice-no" id="pvp-action-cancel" style="opacity:0.6">取消</button>
         </div>
       </div>

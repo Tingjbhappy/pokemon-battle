@@ -1676,25 +1676,26 @@
 
 .pvp-teams {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .pvp-team-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  border-radius: 12px;
-  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.25s;
-  text-align: center;
-  width: 130px;
+  transition: all 0.2s;
+  border: 1px solid transparent;
 }
 
 .pvp-team-card:hover {
-  background: rgba(233, 69, 96, 0.12);
-  border-color: #e94560;
-  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(233, 69, 96, 0.3);
+  transform: translateX(4px);
 }
 
 .pvp-team-card.empty {
@@ -1713,21 +1714,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 6px;
+  flex-shrink: 0;
 }
 
 .pvp-team-label {
-  font-size: 12px;
+  font-size: 14px;
   color: #e2e8f0;
-  margin-bottom: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .pvp-team-preview {
   display: flex;
-  gap: 3px;
-  justify-content: center;
-  flex-wrap: wrap;
-  min-height: 36px;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-height: 32px;
+  margin-left: auto;
 }
 
 .pvp-team-sprite {
