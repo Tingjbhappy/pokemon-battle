@@ -274,10 +274,28 @@ const ModeUI = {
     // 关闭概览页
     this.pvpOverviewScreen.classList.remove('active');
 
-    // 进入战斗
-    if (window.Controller) {
-      Controller.startBattle(SelectUI.selectedP1, SelectUI.selectedP2);
-    }
+    // 构建 gameState，进入出战小精灵选择环节
+    const p1Team = SelectUI.selectedP1;
+    const p2Team = SelectUI.selectedP2;
+    window.gameState = {
+      p1Team: p1Team.map(p => ({ ...p })),
+      p2Team: p2Team.map(p => ({ ...p })),
+      p1Alive: p1Team.map(p => SelectUI.deepClonePokemon(p)),
+      p2Alive: p2Team.map(p => SelectUI.deepClonePokemon(p)),
+      activeP1: null,
+      activeP2: null,
+      p1Name: '玩家1',
+      p2Name: '玩家2',
+      p1Gender: 'male',
+      p2Gender: 'female',
+      battleCount: 0,
+      weather: null,
+    };
+
+    // 进入场间选派界面 — 双方各选一只出战精灵
+    const betweenScreen = document.getElementById('between-screen');
+    if (betweenScreen) betweenScreen.style.display = 'flex';
+    if (window.SelectUI) SelectUI.showBetweenScreen();
   },
 
   // 从 localStorage 加载队伍
