@@ -44,11 +44,261 @@ const ModeUI = {
       return;
     }
 
-    if (mode === 'pvp' || mode === 'trainer' || mode === 'elite') {
-      // 战斗模式：先选玩家
+    if (mode === 'pvp') {
+      // 玩家对战：同屏展示双方队伍，点击进入战斗或编辑
+      this.showPvpTeamOverview();
+      return;
+    }
+
+    if (mode === 'trainer' || mode === 'elite') {
+      // 挑战模式：先选玩家
       this.showPlayerSelect(mode);
       return;
     }
+  },
+
+  // === PvP模式：同屏展示双方6个队伍 ===
+  async showPvpTeamOverview() {
+    this.modeScreen.classList.remove('active');
+    this._pvpReady = { p1: false, p2: false };
+
+    let screen = document.getElementById('pvp-overview-screen');
+    if (!screen) {
+      screen = document.createElement('div');
+      screen.id = 'pvp-overview-screen';
+      screen.className = 'screen pvp-overview';
+      document.getElementById('app').insertBefore(screen, document.getElementById('select-screen'));
+    }
+    this.pvpOverviewScreen = screen;
+
+    // 从云端拉取双方所有队伍数据
+    await this.syncAllPvpTeams();
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+
+    this.renderPvpOverview();
+  },
+
+  // 同步双方所有队伍到 localStorage
+  async syncAllPvpTeams() {
+    if (!window.TeamSync) return;
+    for (let player = 1; player <= 2; player++) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(player, slot);
+          if (result.success && Array.isArray(result.ids)) {
+            localStorage.setItem(SelectUI.getPresetKey(player, slot), JSON.stringify(result.ids));
+          }
+        } catch {}
+      }
+    }
+  },
+
+  // 渲染PvP概览页
+  renderPvpOverview() {
+    const screen = this.pvpOverviewScreen;
+    if (!screen) return;
+
+    const renderSide = (playerNum) => {
+      const trainerImg = playerNum === 1
+        ? 'assets/trainers/trainer-male.png?v=2'
+        : 'assets/trainers/trainer-female.png?v=2';
+      const trainerName = playerNum === 1 ? '超' : '图南';
+      const readyKey = playerNum === 1 ? 'p1' : 'p2';
+      const isReady = this._pvpReady[readyKey];
+
+      let teamsHtml = '';
+      for (let slot = 0; slot < 3; slot++) {
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        let ids = [];
+        if (raw) { try { ids = JSON.parse(raw); } catch {} }
+
+        const spritesHtml = ids.length > 0
+          ? ids.slice(0, 5).map(id => {
+              const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+              return data
+                ? `<div class="pvp-team-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
+                : '';
+            }).join('') + (ids.length > 5 ? `<span class="pvp-team-more">+${ids.length - 5}</span>` : '')
+          : '<span class="pvp-team-empty">空队伍</span>';
+
+        teamsHtml += `
+          <div class="pvp-team-card ${ids.length === 0 ? 'empty' : ''}" data-player="${playerNum}" data-slot="${slot}">
+            <div class="pvp-team-icon">${slot + 1}</div>
+            <div class="pvp-team-label">队伍${slot + 1}</div>
+            <div class="pvp-team-preview">${spritesHtml}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="pvp-side pvp-side-${playerNum}">
+          <div class="pvp-trainer">
+            <div class="pvp-trainer-sprite" style="background-image: url('${trainerImg}')"></div>
+            <h2>玩家${playerNum} · ${trainerName}</h2>
+            <div class="pvp-ready-badge ${isReady ? 'ready' : ''}">${isReady ? '✓ 已准备战斗' : '未准备'}</div>
+          </div>
+          <div class="pvp-teams">${teamsHtml}</div>
+        </div>
+      `;
+    };
+
+    const bothReady = this._pvpReady.p1 && this._pvpReady.p2;
+
+    screen.innerHTML = `
+      <div class="pvp-overview-container">
+        <div class="pvp-overview-header">
+          <button class="back-btn" id="pvp-overview-back">← 返回模式选择</button>
+          <h1 class="pvp-overview-title">玩家对战</h1>
+        </div>
+        <p class="pvp-overview-hint">点击队伍选择「进入战斗」或「编辑队伍」</p>
+        <div class="pvp-overview-main">
+          ${renderSide(1)}
+          <div class="pvp-vs">VS</div>
+          ${renderSide(2)}
+        </div>
+        <div class="pvp-overview-actions">
+          <button class="pvp-start-btn" id="pvp-start-btn" ${!bothReady ? 'disabled' : ''}>
+            ${bothReady ? '开始对战 ▶' : '等待双方准备…'}
+          </button>
+        </div>
+      </div>
+    `;
+
+    // 返回按钮
+    document.getElementById('pvp-overview-back').onclick = () => {
+      screen.classList.remove('active');
+      this.backToMode();
+    };
+
+    // 队伍卡片点击
+    screen.querySelectorAll('.pvp-team-card').forEach(card => {
+      card.onclick = () => {
+        const playerNum = parseInt(card.dataset.player);
+        const slot = parseInt(card.dataset.slot);
+        this.showPvpTeamActionDialog(playerNum, slot);
+      };
+    });
+
+    // 开始对战按钮
+    const startBtn = document.getElementById('pvp-start-btn');
+    if (startBtn && bothReady) {
+      startBtn.onclick = () => this.startPvpBattleFromOverview();
+    }
+  },
+
+  // 点击队伍后弹出：进入战斗 / 进入编辑
+  showPvpTeamActionDialog(playerNum, slot) {
+    const key = SelectUI.getPresetKey(playerNum, slot);
+    const raw = localStorage.getItem(key);
+    let ids = [];
+    if (raw) { try { ids = JSON.parse(raw); } catch {} }
+
+    let dialog = document.getElementById('pvp-action-dialog');
+    if (dialog) dialog.remove();
+
+    dialog = document.createElement('div');
+    dialog.id = 'pvp-action-dialog';
+    dialog.className = 'preset-choice-dialog';
+    dialog.innerHTML = `
+      <div class="preset-choice-content">
+        <h2>玩家${playerNum} · 队伍${slot + 1}</h2>
+        ${ids.length > 0 ? `<div class="pvp-dialog-preview">${
+          ids.slice(0, 5).map(id => {
+            const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+            return data ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
+          }).join('')
+        }</div>` : '<p class="pvp-dialog-empty">该队伍尚无精灵，请先编辑</p>'}
+        <div class="preset-choice-options">
+          ${ids.length > 0 ? `<button class="preset-choice-no" id="pvp-action-battle">进入战斗</button>` : ''}
+          <button class="preset-choice-edit" id="pvp-action-edit">进入编辑</button>
+          <button class="preset-choice-no" id="pvp-action-cancel" style="opacity:0.6">取消</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+    requestAnimationFrame(() => dialog.classList.add('show'));
+
+    const close = () => {
+      dialog.classList.remove('show');
+      setTimeout(() => dialog.remove(), 300);
+    };
+
+    document.getElementById('pvp-action-cancel').onclick = close;
+
+    const battleBtn = document.getElementById('pvp-action-battle');
+    if (battleBtn) {
+      battleBtn.onclick = () => {
+        close();
+        this.pvpPlayerReady(playerNum, slot);
+      };
+    }
+
+    document.getElementById('pvp-action-edit').onclick = () => {
+      close();
+      this.enterPvpEdit(playerNum, slot);
+    };
+  },
+
+  // 玩家选择进入战斗
+  pvpPlayerReady(playerNum, slot) {
+    this._pvpReady = this._pvpReady || { p1: false, p2: false };
+    this._pvpReadyPlayerSlot = this._pvpReadyPlayerSlot || {};
+    this._pvpReadyPlayerSlot[playerNum] = slot;
+
+    const readyKey = playerNum === 1 ? 'p1' : 'p2';
+    this._pvpReady[readyKey] = true;
+
+    if (window.SelectUI) {
+      SelectUI.showToast(`玩家${playerNum} 已准备战斗（队伍${slot + 1}）`);
+    }
+
+    this.renderPvpOverview();
+  },
+
+  // 双方都准备后开始战斗
+  startPvpBattleFromOverview() {
+    const p1Slot = this._pvpReadyPlayerSlot[1];
+    const p2Slot = this._pvpReadyPlayerSlot[2];
+
+    // 加载双方队伍到 selectedP1/P2
+    SelectUI.selectedP1 = this.loadTeamFromStorage(1, p1Slot);
+    SelectUI.selectedP2 = this.loadTeamFromStorage(2, p2Slot);
+
+    if (SelectUI.selectedP1.length === 0 || SelectUI.selectedP2.length === 0) {
+      if (window.SelectUI) SelectUI.showToast('队伍为空，无法开始战斗');
+      return;
+    }
+
+    // 关闭概览页
+    this.pvpOverviewScreen.classList.remove('active');
+
+    // 进入战斗
+    if (window.Controller) {
+      Controller.startBattle(SelectUI.selectedP1, SelectUI.selectedP2);
+    }
+  },
+
+  // 从 localStorage 加载队伍
+  loadTeamFromStorage(playerNum, slot) {
+    const key = SelectUI.getPresetKey(playerNum, slot);
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    try {
+      const ids = JSON.parse(raw);
+      if (!Array.isArray(ids)) return [];
+      return ids.map(id => window.PokemonData.createPokemon(id)).filter(p => p);
+    } catch { return []; }
+  },
+
+  // 进入PvP队伍编辑（编辑完返回概览页）
+  enterPvpEdit(playerNum, slot) {
+    this.editReturnTarget = 'pvp-overview';
+    this.challengePlayer = playerNum;
+    this.dexSelectedSlot = slot;
+    this.enterSelectScreen('pvp');
   },
 
   // === 图鉴模式入口：选玩家 → 选队伍 ===
@@ -61,6 +311,10 @@ const ModeUI = {
     // 步骤1显示，步骤2隐藏
     document.getElementById('dex-step-player').classList.remove('dex-step-hidden');
     document.getElementById('dex-step-team').classList.add('dex-step-hidden');
+
+    // 恢复"返回选玩家"按钮显示（PvP模式可能隐藏了它）
+    const teamBackBtn = document.getElementById('dex-team-back-btn');
+    if (teamBackBtn) teamBackBtn.style.display = '';
 
     // 返回按钮
     const backBtn = document.getElementById('dex-entry-back-btn');
@@ -436,10 +690,36 @@ const ModeUI = {
         currentPlayerEl.textContent = `玩家${playerNum} 编辑队伍`;
       }
     } else if (mode === 'pvp') {
-      // PvP模式
-      if (p2SwitchBtn) p2SwitchBtn.style.display = '';
-      if (currentPlayerEl) currentPlayerEl.textContent = '正在选择: 玩家1';
-      if (startBtn) startBtn.textContent = '确认队伍';
+      // PvP模式：加载选定玩家+队伍的已有数据
+      const playerNum = this.challengePlayer || 1;
+      const slot = this.dexSelectedSlot != null ? this.dexSelectedSlot : 0;
+      if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
+      if (currentPlayerEl) currentPlayerEl.textContent = `玩家${playerNum} · 队伍${slot + 1}`;
+      if (startBtn) startBtn.textContent = '完成编辑';
+
+      if (window.SelectUI) {
+        SelectUI.currentSelectingPlayer = playerNum;
+        // 从 localStorage 加载该队伍已有精灵
+        const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+        team.length = 0;
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids)) {
+              for (const id of ids) {
+                const pokemon = window.PokemonData.createPokemon(id);
+                if (pokemon) team.push(pokemon);
+              }
+            }
+          } catch {}
+        }
+        SelectUI.updateSlots();
+        SelectUI.renderGrid();
+        SelectUI.backToList();
+      }
+      return;
     }
 
     if (window.SelectUI) {
@@ -476,6 +756,8 @@ const ModeUI = {
     this.selectScreen.classList.remove('active');
     const dexEntry = document.getElementById('dex-entry-screen');
     if (dexEntry) dexEntry.classList.remove('active');
+    const pvpOverview = document.getElementById('pvp-overview-screen');
+    if (pvpOverview) pvpOverview.classList.remove('active');
     this.modeScreen.classList.add('active');
     this.backBtn.style.display = 'none';
     this.currentMode = null;

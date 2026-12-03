@@ -1585,3 +1585,229 @@
   color: #e2e8f0;
   font-weight: bold;
 }
+
+/* === PvP概览页 === */
+#pvp-overview-screen {
+  flex-direction: column;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.pvp-overview-container {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pvp-overview-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.pvp-overview-title {
+  font-size: 26px;
+  color: #e94560;
+  text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+}
+
+.pvp-overview-hint {
+  text-align: center;
+  color: #8892b0;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.pvp-overview-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.pvp-side {
+  flex: 1;
+  min-width: 350px;
+  max-width: 480px;
+}
+
+.pvp-trainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.pvp-trainer-sprite {
+  width: 56px;
+  height: 56px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.pvp-trainer h2 {
+  font-size: 16px;
+  color: #e2e8f0;
+  flex: 1;
+}
+
+.pvp-ready-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #8892b0;
+}
+
+.pvp-ready-badge.ready {
+  background: rgba(76, 175, 80, 0.25);
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.pvp-teams {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pvp-team-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+  width: 130px;
+}
+
+.pvp-team-card:hover {
+  background: rgba(233, 69, 96, 0.12);
+  border-color: #e94560;
+  transform: translateY(-3px);
+}
+
+.pvp-team-card.empty {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.pvp-team-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(233, 69, 96, 0.3);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 6px;
+}
+
+.pvp-team-label {
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-bottom: 8px;
+}
+
+.pvp-team-preview {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 36px;
+}
+
+.pvp-team-sprite {
+  width: 32px;
+  height: 32px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.pvp-team-more {
+  font-size: 11px;
+  color: #8892b0;
+  align-self: center;
+}
+
+.pvp-team-empty {
+  font-size: 11px;
+  color: #555;
+  line-height: 36px;
+}
+
+.pvp-vs {
+  font-size: 32px;
+  font-weight: bold;
+  color: #e94560;
+  text-shadow: 0 0 15px rgba(233, 69, 96, 0.4);
+  align-self: center;
+  padding: 20px 0;
+}
+
+.pvp-overview-actions {
+  text-align: center;
+  margin-top: 24px;
+}
+
+.pvp-start-btn {
+  padding: 12px 40px;
+  font-size: 18px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #e94560, #c23152);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+}
+
+.pvp-start-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, 0.5);
+}
+
+.pvp-start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+/* 弹窗中的精灵预览 */
+.pvp-dialog-preview {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 10px 0 16px;
+}
+
+.pvp-dialog-empty {
+  color: #8892b0;
+  margin: 10px 0 16px;
+}
+
+@media screen and (max-width: 768px) {
+  .pvp-side {
+    min-width: 100%;
+  }
+  .pvp-vs {
+    padding: 10px 0;
+  }
+}

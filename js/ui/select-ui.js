@@ -717,7 +717,33 @@ const SelectUI = {
       return;
     }
 
-    // 战斗模式的队伍编辑：确认队伍后返回队伍展示页面
+    // PvP队伍编辑：保存后返回PvP概览页
+    if (returnTarget === 'pvp-overview') {
+      const playerNum = window.ModeUI.challengePlayer || 1;
+      const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
+      const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+      if (team.length < 1) {
+        this.showToast('请至少选择1只精灵');
+        return;
+      }
+      const ids = team.map(p => p.id);
+      const key = this.getPresetKey(playerNum, slot);
+      try {
+        localStorage.setItem(key, JSON.stringify(ids));
+      } catch {}
+      if (window.TeamSync) {
+        TeamSync.upload(playerNum, slot, ids);
+      }
+      this.showToast(`已保存 玩家${playerNum} 队伍${slot + 1}（${ids.length}只）`);
+
+      this.selectScreen.classList.remove('active');
+      setTimeout(() => {
+        if (window.ModeUI) ModeUI.showPvpTeamOverview();
+      }, 800);
+      return;
+    }
+
+    // 战斗模式的队伍编辑：确认队伍后保存并返回队伍展示页面
     if (returnTarget === 'showcase') {
       const playerNum = (mode === 'pvp')
         ? this.currentSelectingPlayer
@@ -728,17 +754,28 @@ const SelectUI = {
         return;
       }
 
+      // 保存队伍到 localStorage（用当前选定的 slot）
+      const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
+      const ids = team.map(p => p.id);
+      const key = this.getPresetKey(playerNum, slot);
+      try {
+        localStorage.setItem(key, JSON.stringify(ids));
+      } catch {}
+      if (window.TeamSync) {
+        TeamSync.upload(playerNum, slot, ids);
+      }
+
       // PvP：检查对方是否也有队伍
       if (mode === 'pvp') {
         const oppNum = playerNum === 1 ? 2 : 1;
         const oppHasPreset = window.ModeUI.checkHasPreset(oppNum);
         if (!oppHasPreset) {
-          this.showToast(`玩家${oppNum}还未选择队伍，即将切换`);
+          this.showToast(`已保存 玩家${playerNum} 队伍${slot + 1}，即将选择玩家${oppNum}队伍`);
           this.selectScreen.classList.remove('active');
           setTimeout(() => {
             window.ModeUI.challengePlayer = oppNum;
-            window.ModeUI.editReturnTarget = 'showcase';
-            window.ModeUI.showPlayerSelect(mode);
+            window.ModeUI._pvpSelectingPlayer = oppNum;
+            window.ModeUI.showPvpTeamSelect();
           }, 1500);
           return;
         }
