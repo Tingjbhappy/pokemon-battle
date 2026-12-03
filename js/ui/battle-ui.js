@@ -346,7 +346,7 @@ const BattleUI = {
         clearTimeout(window.BattleController._resultTimer);
         window.BattleController._resultTimer = null;
       }
-      window.SelectUI.onBattleEnd(winner);
+      window.BattleController.proceedAfterBattle(winner);
     };
     
     overlay.style.display = 'flex';

@@ -11,6 +11,8 @@ const SelectUI = {
   init() {
     this.gridEl = document.getElementById('pokemon-grid');
     this.detailEl = document.getElementById('pokemon-detail');
+    this.detailContentEl = document.getElementById('pokemon-detail-content');
+    this.listViewEl = document.getElementById('pokemon-list-view');
     this.activeSlotsEl = document.getElementById('active-slots');
     this.activeCountEl = document.getElementById('active-count');
     this.startBtn = document.getElementById('start-battle-btn');
@@ -25,6 +27,7 @@ const SelectUI = {
     this.trainerSpriteActive = document.getElementById('trainer-sprite-active');
     this.trainerLabelActive = document.getElementById('trainer-label-active');
     this.trainerNameActive = document.getElementById('trainer-name-active');
+    this.detailBackBtn = document.getElementById('detail-back-btn');
     
     // 初始化音频系统
     if (window.AudioManager) {
@@ -46,10 +49,9 @@ const SelectUI = {
         const on = AudioManager.toggleCry();
         cryBtn.classList.toggle('muted', !on);
       });
-      // 用户首次点击时启动选机BGM
+      // 用户首次点击时恢复音频上下文（不立即播放BGM，等进入选机页面再播放）
       document.addEventListener('click', function startAudio() {
         AudioManager.resume();
-        if (AudioManager.bgmEnabled) AudioManager.startSelectBGM();
         document.removeEventListener('click', startAudio);
       });
     }
@@ -75,26 +77,18 @@ const SelectUI = {
       this.renderGrid();
       this.searchInput.focus();
     });
-    
+
+    // 返回列表按钮
+    if (this.detailBackBtn) {
+      this.detailBackBtn.addEventListener('click', () => this.backToList());
+    }
+
     // 玩家切换按钮
     this.switchP1Btn.addEventListener('click', () => this.switchToPlayer(1));
     this.switchP2Btn.addEventListener('click', () => this.switchToPlayer(2));
     
-    // 常用队伍预设按钮（动态绑定当前玩家）
-    document.querySelectorAll('#preset-bar-active .preset-save-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.savePreset(this.currentSelectingPlayer, parseInt(btn.dataset.slot));
-      });
-    });
-    document.querySelectorAll('#preset-bar-active .preset-load-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.loadPreset(this.currentSelectingPlayer, parseInt(btn.dataset.slot));
-      });
-    });
-    
     // 初始化只显示玩家1的队伍栏
     this.switchToPlayer(1);
-    this.updatePresetButtons();
   },
   
   // === 搜索过滤 ===
@@ -200,14 +194,14 @@ const SelectUI = {
       actionBtn = `<button class="select-btn" onclick="SelectUI.selectPokemon(${data.id})">加入${this.currentSelectingPlayer === 1 ? '玩家1' : '玩家2'}队伍</button>`;
     }
     
-    this.detailEl.innerHTML = `
+    this.detailContentEl.innerHTML = `
       <div class="detail-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>
       <div class="detail-header">
         <h3>${data.name} <span class="dex-num">#${String(data.id).padStart(3, '0')}</span></h3>
-        <button class="detail-close-btn" onclick="SelectUI.closeDetail()">×</button>
         <div class="detail-types">${data.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${this.typeName(t)}</span>`).join('')}</div>
       </div>
       <div class="ability">特性: <strong>${data.abilityName}</strong> <span class="ability-en">(${data.ability})</span></div>
+      <div class="detail-wins">累计胜场: <strong>${this.getPokemonWinCount(data.id)}</strong> 场</div>
       <div class="stats-grid">
         <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><div class="stat-fill" style="width:${data.baseStats.hp/255*100}%;background:#42b">${data.baseStats.hp}</div></div></div>
         <div class="stat-row"><span class="stat-label">攻击</span><div class="stat-bar"><div class="stat-fill" style="width:${data.baseStats.atk/255*100}%;background:#e44">${data.baseStats.atk}</div></div></div>
@@ -225,11 +219,31 @@ const SelectUI = {
       </div>
       ${actionBtn}
     `;
+
+    // 切换到详情视图
+    this.showDetailView();
   },
-  
-  closeDetail() {
+
+  // 获取精灵胜场数
+  getPokemonWinCount(id) {
+    if (!window.GameData) return 0;
+    const counts = GameData.getWinCounts();
+    return counts[id] || 0;
+  },
+
+  // 切换到详情视图（浮层覆盖）
+  showDetailView() {
+    if (this.detailEl) this.detailEl.classList.add('view-active');
+  },
+
+  // 返回列表视图
+  backToList() {
+    if (this.detailEl) this.detailEl.classList.remove('view-active');
     this.selectedDetailId = null;
-    this.detailEl.innerHTML = '<p style="color:#888;text-align:center;padding:20px">点击宝可梦查看详情</p>';
+  },
+
+  closeDetail() {
+    this.backToList();
   },
 
   getEffectDesc(eff) {
@@ -341,19 +355,12 @@ const SelectUI = {
     // 更新队伍栏的玩家样式
     const panel = document.getElementById('team-panel-active');
     if (panel) panel.className = `team-panel player-${num}`;
-    // 更新预设按钮的data-player
-    document.querySelectorAll('#preset-bar-active .preset-save-btn, #preset-bar-active .preset-load-btn').forEach(btn => {
-      btn.dataset.player = num;
-    });
 
     this.renderGrid();
     this.updateSlots();
     
-    // 刷新详情面板
-    if (this.selectedDetailId) {
-      const data = window.PokemonData.POKEMON_DATA.find(p => p.id === this.selectedDetailId);
-      if (data) this.showDetail(data);
-    }
+    // 切换玩家时回到列表视图
+    this.backToList();
   },
   
   // === 更新队伍槽位显示 ===
@@ -531,9 +538,134 @@ const SelectUI = {
   },
 
   checkReady() {
-    const p1Ready = this.selectedP1.length >= 1;
-    const p2Ready = this.selectedP2.length >= 1;
-    this.startBtn.disabled = !(p1Ready && p2Ready);
+    const mode = window.ModeUI ? ModeUI.getMode() : null;
+    
+    // 图鉴模式：始终可点（完成编辑）
+    if (mode === 'dex') {
+      this.startBtn.disabled = false;
+      return;
+    }
+    
+    if (mode === 'trainer' || mode === 'elite') {
+      const playerNum = window.ModeUI.getChallengePlayer();
+      const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+      this.startBtn.disabled = team.length < 1;
+      return;
+    }
+    
+    // PvP模式：当前正在选择的玩家至少1只
+    const playerNum = this.currentSelectingPlayer;
+    const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+    this.startBtn.disabled = team.length < 1;
+  },
+
+  // === NPC预览面板（挑战模式选机时展示3个NPC） ===
+  showNPCPreviewPanel() {
+    let panel = document.getElementById('npc-preview-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'npc-preview-panel';
+      panel.className = 'npc-preview-panel';
+      // 插入到详情面板后面
+      const detail = document.getElementById('pokemon-detail');
+      if (detail && detail.parentNode) {
+        detail.parentNode.appendChild(panel);
+      } else {
+        document.querySelector('.select-main').appendChild(panel);
+      }
+    }
+    panel.style.display = 'block';
+    this.updateNPCPreviewPanel();
+  },
+
+  hideNPCPreviewPanel() {
+    const panel = document.getElementById('npc-preview-panel');
+    if (panel) panel.style.display = 'none';
+  },
+
+  updateNPCPreviewPanel() {
+    const panel = document.getElementById('npc-preview-panel');
+    if (!panel || panel.style.display === 'none') return;
+    const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+    if (!npcs || npcs.length === 0) {
+      panel.innerHTML = '<p class="npc-preview-empty">等待生成对手…</p>';
+      return;
+    }
+
+    const cm = window.ChallengeMode;
+    const expandedIdx = this._expandedNPCIdx;
+
+    panel.innerHTML = `
+      <h3 class="npc-preview-title">挑战对手</h3>
+      <div class="npc-preview-list">
+        ${npcs.map((npc, i) => {
+          const sprite = window.GameData.getNpcSprite(npc.trainer.sprite);
+          const diffLabel = cm ? cm.getDifficultyLabel(npc.difficulty) : '';
+          const isExpanded = expandedIdx === i;
+
+          let pokemonHtml = '';
+          if (isExpanded && npc.team) {
+            pokemonHtml = `
+              <div class="npc-team-expand">
+                ${npc.team.map((p, pi) => {
+                  const tier = window.GameData.getTier(p);
+                  return `
+                    <div class="npc-team-pokemon" onclick="SelectUI.showNPCPokemonDetail(${i}, ${pi})">
+                      <div class="npc-team-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                      <div class="npc-team-info">
+                        <span class="npc-team-name">${p.name}</span>
+                        <span class="tier-badge tier-${tier}">${tier}</span>
+                        <span class="npc-team-level">Lv.${p.level || 70}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <div class="npc-preview-card npc-preview-${npc.difficulty} ${isExpanded ? 'expanded' : ''}"
+                 onclick="SelectUI.toggleNPCExpand(${i})">
+              <div class="npc-preview-num">第${i+1}战</div>
+              <div class="npc-preview-portrait" style="background-image: url('${sprite}')"></div>
+              <div class="npc-preview-info">
+                <div class="npc-preview-name">${npc.trainer.name}</div>
+                <div class="difficulty-tag difficulty-${npc.difficulty}">${diffLabel}</div>
+              </div>
+              <div class="npc-preview-pokemon">
+                <span class="npc-preview-hint">${npc.team ? npc.team.length : 5}只精灵 ▼</span>
+              </div>
+            </div>
+            ${pokemonHtml}
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  // 展开/折叠NPC精灵列表
+  toggleNPCExpand(idx) {
+    if (this._expandedNPCIdx === idx) {
+      this._expandedNPCIdx = null;
+    } else {
+      this._expandedNPCIdx = idx;
+    }
+    this.updateNPCPreviewPanel();
+  },
+
+  // 查看NPC精灵详情（在详情视图中展示）
+  showNPCPokemonDetail(npcIdx, pokemonIdx) {
+    const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+    if (!npcs || !npcs[npcIdx] || !npcs[npcIdx].team) return;
+    const p = npcs[npcIdx].team[pokemonIdx];
+    if (!p) return;
+
+    // 用原始数据查找对应的POKEMON_DATA来复用showDetail
+    const data = window.PokemonData.POKEMON_DATA.find(d => d.id === p.id);
+    if (data) {
+      this.showDetail(data);
+    }
   },
 
   showToast(msg, duration) {
@@ -556,27 +688,71 @@ const SelectUI = {
   },
   
   startBattle() {
-    if (this.selectedP1.length < 1 || this.selectedP2.length < 1) return;
-    
-    // 初始化游戏状态
-    window.gameState = {
-      p1Team: this.selectedP1.map(p => ({ ...p })),
-      p2Team: this.selectedP2.map(p => ({ ...p })),
-      p1Alive: this.selectedP1.map(p => this.deepClonePokemon(p)),
-      p2Alive: this.selectedP2.map(p => this.deepClonePokemon(p)),
-      activeP1: null,
-      activeP2: null,
-      p1Name: '宠物小精灵训练师 - 超',
-      p2Name: '宠物小精灵训练师 - 图南',
-      p1Gender: 'male',
-      p2Gender: 'female',
-      battleCount: 0,
-      weather: null
-    };
-    
-    this.selectScreen.style.display = 'none';
-    this.betweenScreen.style.display = 'flex';
-    this.showBetweenScreen();
+    const mode = window.ModeUI ? ModeUI.getMode() : null;
+    const returnTarget = window.ModeUI ? ModeUI.editReturnTarget : 'mode';
+
+    // 图鉴/队伍编辑模式（独立入口）：保存队伍后返回
+    if (mode === 'dex') {
+      const playerNum = window.ModeUI.challengePlayer || 1;
+      const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
+      const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+      const ids = team.map(p => p.id);
+      // 保存到 localStorage
+      const key = this.getPresetKey(playerNum, slot);
+      try {
+        localStorage.setItem(key, JSON.stringify(ids));
+      } catch {}
+      // 上传云端
+      if (window.TeamSync) {
+        TeamSync.upload(playerNum, slot, ids);
+      }
+      const teamLabel = `玩家${playerNum} 队伍${slot + 1}`;
+      this.showToast(`${teamLabel} 已保存（${ids.length}只）`);
+
+      // 清理编辑状态后返回
+      this.selectScreen.classList.remove('active');
+      setTimeout(() => {
+        if (window.ModeUI) ModeUI.backToMode();
+      }, 800);
+      return;
+    }
+
+    // 战斗模式的队伍编辑：确认队伍后返回队伍展示页面
+    if (returnTarget === 'showcase') {
+      const playerNum = (mode === 'pvp')
+        ? this.currentSelectingPlayer
+        : window.ModeUI.getChallengePlayer();
+      const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+      if (team.length < 1) {
+        this.showToast('请至少选择1只精灵');
+        return;
+      }
+
+      // PvP：检查对方是否也有队伍
+      if (mode === 'pvp') {
+        const oppNum = playerNum === 1 ? 2 : 1;
+        const oppHasPreset = window.ModeUI.checkHasPreset(oppNum);
+        if (!oppHasPreset) {
+          this.showToast(`玩家${oppNum}还未选择队伍，即将切换`);
+          this.selectScreen.classList.remove('active');
+          setTimeout(() => {
+            window.ModeUI.challengePlayer = oppNum;
+            window.ModeUI.editReturnTarget = 'showcase';
+            window.ModeUI.showPlayerSelect(mode);
+          }, 1500);
+          return;
+        }
+      }
+
+      // 进入队伍展示页面
+      this.selectScreen.classList.remove('active');
+      if (window.TeamShowcaseUI) TeamShowcaseUI.show();
+      return;
+    }
+
+    // 默认（无模式或返回模式选择）：直接返回模式选择
+    this.selectScreen.classList.remove('active');
+    if (window.ModeUI) ModeUI.backToMode();
   },
   
   deepClonePokemon(p) {
@@ -798,8 +974,8 @@ const SelectUI = {
       AudioManager.startSelectBGM();
     }
 
-    // 清空详情面板
-    this.detailEl.innerHTML = '<p style="color:#888;text-align:center;padding:20px">点击宝可梦查看详情</p>';
+    // 清空详情面板，回到列表视图
+    this.backToList();
   }
 };
 

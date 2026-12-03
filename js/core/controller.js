@@ -57,8 +57,24 @@ const BattleController = {
     
     // 30秒后自动继续（手动点击按钮时清除计时器）
     this._resultTimer = setTimeout(() => {
-      window.SelectUI.onBattleEnd(winner);
+      this.proceedAfterBattle(winner);
     }, 30000);
+  },
+
+  // 战斗结束后的流程分流
+  proceedAfterBattle(winner) {
+    clearTimeout(this._resultTimer);
+
+    const gs = window.gameState;
+    // 挑战模式
+    if (gs && gs.isChallengeMode && window.ChallengeUI) {
+      ChallengeUI.onChallengeBattleEnd(winner);
+      return;
+    }
+    // PvP模式
+    if (window.SelectUI) {
+      SelectUI.onBattleEnd(winner);
+    }
   },
   
   appendLog(text) {
