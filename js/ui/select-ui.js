@@ -251,8 +251,8 @@ const SelectUI = {
     const target = window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to);
     const targetName = target ? target.name : '?';
     const targetSprite = target ? target.spriteId : '';
-    // 检查当前玩家经验（使用当前正在编辑的玩家，而不是挑战模式玩家）
-    const playerNum = this.currentSelectingPlayer || 1;
+    // 检查当前玩家经验（优先用图鉴模式选择的玩家）
+    const playerNum = (window.ModeUI && (ModeUI.challengePlayer || ModeUI.dexSelectedPlayer)) || this.currentSelectingPlayer || 1;
     const currentExp = window.GameData.getExp(playerNum, data.id);
     const canEvolve = currentExp >= evoData.expLevel;
     const evoBtn = canEvolve

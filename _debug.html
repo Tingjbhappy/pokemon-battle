@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>调试工具</title></head>
+<body>
+<h3>数据调试工具</h3>
+<div style="margin-bottom:10px">
+  <button onclick="showExp()">查看当前经验数据</button>
+  <button onclick="setBulbasaurExp()">设置玩家二妙蛙种子经验=15.7</button>
+  <button onclick="replaceCharmeleon()">将玩家二火恐龙替换为小火龙(0经验)</button>
+</div>
+<pre id="result" style="background:#f5f5f5;padding:10px;font-size:13px;white-space:pre-wrap"></pre>
+<script src="js/data/pokemon.js"></script>
+<script src="js/data/game-data.js"></script>
+<script src="js/sync.js"></script>
+<script>
+function log(msg) {
+  document.getElementById('result').textContent += msg + '\n';
+}
+
+function showExp() {
+  document.getElementById('result').textContent = '';
+  const raw = localStorage.getItem('pokemon_exp_data') || '{}';
+  log('localStorage 经验数据: ' + raw);
+  const all = JSON.parse(raw);
+  for (const [key, val] of Object.entries(all)) {
+    log(`  ${key}: ${val}`);
+  }
+  log('\n玩家二妙蛙种子经验: ' + GameData.getExp(2, 1));
+  log('妙蛙种子进化门槛: ' + (PokemonData.EVOLUTION_DATA[1] ? PokemonData.EVOLUTION_DATA[1].expLevel : '?'));
+
+  // 查看玩家二所有队伍
+  log('\n--- 玩家二队伍数据 ---');
+  for (let slot = 0; slot < 3; slot++) {
+    const key = `pokemon_preset_2_${slot}`;
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const ids = JSON.parse(raw);
+      log(`队伍${slot+1}: ${JSON.stringify(ids)}`);
+      for (const id of ids) {
+        const p = PokemonData.POKEMON_DATA.find(d => d.id === id);
+        if (p) log(`  ${p.name}(id:${id}) 经验=${GameData.getExp(2, id)}`);
+      }
+    }
+  }
+}
+
+function setBulbasaurExp() {
+  document.getElementById('result').textContent = '';
+  const evoData = PokemonData.EVOLUTION_DATA[1];
+  const targetExp = evoData.expLevel - 0.3;
+  log(`设置前: 玩家二妙蛙种子经验 = ${GameData.getExp(2, 1)}`);
+  GameData.setExp(2, 1, targetExp);
+  log(`设置后: 玩家二妙蛙种子经验 = ${GameData.getExp(2, 1)}`);
+  log(`进化门槛: ${evoData.expLevel}, 差距: ${(evoData.expLevel - GameData.getExp(2, 1)).toFixed(1)}`);
+  log('已同步到云端数据库');
+}
+
+function replaceCharmeleon() {
+  document.getElementById('result').textContent = '';
+  // 火恐龙 id=5, 小火龙 id=4
+  const charmId = 4;  // 小火龙
+  const charmeleonId = 5;  // 火恐龙
+  let replaced = 0;
+  for (let slot = 0; slot < 3; slot++) {
+    const key = `pokemon_preset_2_${slot}`;
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const ids = JSON.parse(raw);
+      const idx = ids.indexOf(charmeleonId);
+      if (idx !== -1) {
+        ids[idx] = charmId;
+        localStorage.setItem(key, JSON.stringify(ids));
+        log(`队伍${slot+1}: 火恐龙→小火龙 已替换`);
+        // 同步到云端
+        if (window.TeamSync) TeamSync.upload(2, slot, ids);
+        replaced++;
+      }
+    }
+  }
+  // 清除小火龙的经验（设为0）
+  GameData.setExp(2, charmId, 0);
+  log(`\n玩家二小火龙经验已设为0`);
+  log(`共替换 ${replaced} 支队伍`);
+  log('已同步到云端数据库');
+}
+</script>
+</body>
+</html>
