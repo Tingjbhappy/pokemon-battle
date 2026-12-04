@@ -130,18 +130,6 @@ const GameData = {
       // 迁移经验数据到新形态
       const oldExp = this.getExp(playerNum, oldId);
       this.setExp(playerNum, newId, oldExp);
-      // 迁移胜场数据到新形态（继承进化前的胜场，后续在此基础上累加）
-      const wins = this.getWinCounts();
-      const oldWins = wins[String(oldId)] || 0;
-      if (oldWins > 0) {
-        wins[String(newId)] = (wins[String(newId)] || 0) + oldWins;
-        delete wins[String(oldId)];
-        localStorage.setItem(this.WIN_KEY, JSON.stringify(wins));
-        // 同步到云端
-        if (window.TeamSync && TeamSync.uploadWinCounts) {
-          TeamSync.uploadWinCounts(wins);
-        }
-      }
       // 清除拒绝记录
       const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
       if (all[playerNum]) {
