@@ -125,7 +125,8 @@ const SelectUI = {
       }
       // 标记另一个玩家已选的(不可重复选)
       const otherTeam = this.currentSelectingPlayer === 1 ? this.selectedP2 : this.selectedP1;
-      if (otherTeam.some(p => p.id === data.id)) {
+      const takenByOther = otherTeam.some(p => p.id === data.id);
+      if (takenByOther) {
         card.classList.add('taken-by-other');
       }
       
@@ -135,7 +136,16 @@ const SelectUI = {
         <div class="card-dex">#${String(data.id).padStart(3, '0')}</div>
         <div class="card-types">${data.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${this.typeName(t)}</span>`).join('')}</div>
       `;
-      card.addEventListener('click', () => this.showDetail(data));
+      // 被对方选中的精灵不可点击，点击时不打开详情
+      if (!takenByOther) {
+        card.addEventListener('click', () => this.showDetail(data));
+      } else {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.showToast(`${data.name} 已被对方选中，不可选择`);
+        });
+      }
       this.gridEl.appendChild(card);
     }
   },

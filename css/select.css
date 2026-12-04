@@ -579,17 +579,24 @@
 }
 
 .pokemon-card.taken-by-other {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
+  filter: grayscale(0.8);
+  pointer-events: auto;
 }
 
 .pokemon-card.taken-by-other::after {
-  content: '已选';
+  content: '已被对方选中';
   position: absolute;
-  top: 4px;
-  right: 6px;
-  color: #e91e63;
-  font-size: 10px;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  background: #e91e63;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 
 .sprite-container {
