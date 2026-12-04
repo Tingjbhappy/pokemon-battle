@@ -896,6 +896,14 @@ const SelectUI = {
     
     // 天气继承(如果还有回合)
     gs.weather = null;
+
+    // PvP发放经验（双方各0.5）
+    if (gs.p1Team && gs.p1Team.length > 0) {
+      window.GameData.grantBattleExp(1, gs.p1Team, 'pvp');
+    }
+    if (gs.p2Team && gs.p2Team.length > 0) {
+      window.GameData.grantBattleExp(2, gs.p2Team, 'pvp');
+    }
     
     // 检查胜负
     if (gs.p1Alive.every(p => p.currentHP <= 0)) {
@@ -941,11 +949,18 @@ const SelectUI = {
                   <div class="final-team-sprite ${p.currentHP <= 0 ? 'fainted' : 'survived'}" title="${p.name} HP:${p.currentHP}/${p.stats.maxHP}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
                 `).join('')}
               </div>
-              ${gs.p1Team.map(p => `
+              ${gs.p1Team.map(p => {
+                const exp = window.GameData.getExp(1, p.id);
+                const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
+                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
+                const canEvolve = evoData && exp >= evoData.expLevel;
+                return `
                 <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
                   ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+                  <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
             <div class="final-team">
               <h3>${gs.p2Name}</h3>
@@ -954,11 +969,18 @@ const SelectUI = {
                   <div class="final-team-sprite ${p.currentHP <= 0 ? 'fainted' : 'survived'}" title="${p.name} HP:${p.currentHP}/${p.stats.maxHP}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
                 `).join('')}
               </div>
-              ${gs.p2Team.map(p => `
+              ${gs.p2Team.map(p => {
+                const exp = window.GameData.getExp(2, p.id);
+                const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
+                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
+                const canEvolve = evoData && exp >= evoData.expLevel;
+                return `
                 <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
                   ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+                  <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         </div>

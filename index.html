@@ -7,12 +7,12 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>宝可梦对战模拟器</title>
-  <link rel="stylesheet" href="css/common.css?v=26">
-  <link rel="stylesheet" href="css/mode.css?v=26">
-  <link rel="stylesheet" href="css/select.css?v=26">
-  <link rel="stylesheet" href="css/battle.css?v=26">
-  <link rel="stylesheet" href="css/challenge.css?v=26">
-  <link rel="stylesheet" href="css/showcase.css?v=26">
+  <link rel="stylesheet" href="css/common.css?v=27">
+  <link rel="stylesheet" href="css/mode.css?v=27">
+  <link rel="stylesheet" href="css/select.css?v=27">
+  <link rel="stylesheet" href="css/battle.css?v=27">
+  <link rel="stylesheet" href="css/challenge.css?v=27">
+  <link rel="stylesheet" href="css/showcase.css?v=27">
 </head>
 <body>
 <div id="app">
@@ -24,6 +24,13 @@
       <h1 class="mode-title">宝可梦对战模拟器</h1>
       <p class="mode-subtitle">选择你的对战模式</p>
       <div class="mode-cards">
+        <div class="mode-card" data-mode="dex">
+          <div class="mode-icon mode-icon-dex"></div>
+          <div class="mode-card-body">
+            <h2>小精灵图鉴</h2>
+            <p>浏览精灵图鉴、编辑队伍、查看胜场记录</p>
+          </div>
+        </div>
         <div class="mode-card" data-mode="pvp">
           <div class="mode-icon mode-icon-pvp"></div>
           <div class="mode-card-body">
@@ -45,12 +52,6 @@
             <p>挑战道馆馆主或四天王，赢取徽章</p>
           </div>
         </div>
-        <div class="mode-card" data-mode="dex">
-          <div class="mode-icon mode-icon-dex"></div>
-          <div class="mode-card-body">
-            <h2>图鉴 / 队伍编辑</h2>
-            <p>浏览精灵图鉴、编辑队伍、查看胜场记录</p>
-          </div>
         </div>
       </div>
       <div class="mode-footer">
@@ -63,7 +64,7 @@
   <div id="dex-entry-screen" class="screen">
     <div class="dex-entry-content">
       <button class="back-btn" id="dex-entry-back-btn">← 返回模式选择</button>
-      <h1 class="entry-title">图鉴 / 队伍编辑</h1>
+      <h1 class="entry-title">小精灵图鉴</h1>
       <!-- 步骤1：选玩家 -->
       <div class="dex-step" id="dex-step-player">
         <p class="entry-subtitle">选择要编辑的玩家</p>
@@ -230,26 +231,26 @@
 </div>
 
 <!-- === JS模块加载 === -->
-<script src="js/data/typechart.js?v=26"></script>
-<script src="js/data/moves.js?v=26"></script>
-<script src="js/data/pokemon.js?v=26"></script>
-<script src="js/data/game-data.js?v=26"></script>
-<script src="js/core/damage.js?v=26"></script>
-<script src="js/core/ai.js?v=26"></script>
-<script src="js/core/battle.js?v=26"></script>
-<script src="js/core/challenge-mode.js?v=26"></script>
-<script src="js/audio.js?v=26"></script>
-<script src="js/pokemon-bgm.js?v=26"></script>
-<script src="js/sync.js?v=26"></script>
-<script src="js/ui/animator.js?v=26"></script>
-<script src="js/ui/sprite-animator.js?v=26"></script>
-<script src="js/ui/move-effects.js?v=26"></script>
-<script src="js/ui/battle-ui.js?v=26"></script>
-<script src="js/ui/select-ui.js?v=26"></script>
-<script src="js/ui/challenge-ui.js?v=26"></script>
-<script src="js/ui/team-showcase-ui.js?v=26"></script>
-<script src="js/ui/mode-ui.js?v=26"></script>
-<script src="js/core/controller.js?v=26"></script>
-<script src="js/main.js?v=26"></script>
+<script src="js/data/typechart.js?v=27"></script>
+<script src="js/data/moves.js?v=27"></script>
+<script src="js/data/pokemon.js?v=27"></script>
+<script src="js/data/game-data.js?v=27"></script>
+<script src="js/core/damage.js?v=27"></script>
+<script src="js/core/ai.js?v=27"></script>
+<script src="js/core/battle.js?v=27"></script>
+<script src="js/core/challenge-mode.js?v=27"></script>
+<script src="js/audio.js?v=27"></script>
+<script src="js/pokemon-bgm.js?v=27"></script>
+<script src="js/sync.js?v=27"></script>
+<script src="js/ui/animator.js?v=27"></script>
+<script src="js/ui/sprite-animator.js?v=27"></script>
+<script src="js/ui/move-effects.js?v=27"></script>
+<script src="js/ui/battle-ui.js?v=27"></script>
+<script src="js/ui/select-ui.js?v=27"></script>
+<script src="js/ui/challenge-ui.js?v=27"></script>
+<script src="js/ui/team-showcase-ui.js?v=27"></script>
+<script src="js/ui/mode-ui.js?v=27"></script>
+<script src="js/core/controller.js?v=27"></script>
+<script src="js/main.js?v=27"></script>
 </body>
 </html>

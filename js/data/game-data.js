@@ -6,6 +6,166 @@ const GameData = {
   WIN_KEY: 'pokemon_win_counts',
   BADGE_KEY: 'pokemon_badges',           // 徽章记录: { playerNum: [badgeName, ...] }
   CHALLENGE_KEY: 'pokemon_challenge_progress',  // 挑战进度: { playerNum: { elite4Defeated: [...], rivalDefeated: bool } }
+  EXP_KEY: 'pokemon_exp_data',              // 经验数据: { "playerNum-pokemonId": expValue }
+  EVO_DECLINE_KEY: 'pokemon_evo_declined',   // 已拒绝进化: { "playerNum-pokemonId": declinedExpAt }
+  EVO_DONE_KEY: 'pokemon_evo_done',          // 已进化完成: { "playerNum-oldId": newId }
+
+  // ====== 经验系统 ======
+
+  // 获取某玩家某只精灵的累积经验
+  getExp(playerNum, pokemonId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
+      const key = `${playerNum}-${pokemonId}`;
+      return all[key] || 0;
+    } catch { return 0; }
+  },
+
+  // 设置经验值
+  setExp(playerNum, pokemonId, exp) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
+      const key = `${playerNum}-${pokemonId}`;
+      all[key] = Math.round(exp * 100) / 100; // 保留2位小数
+      localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
+    } catch {}
+  },
+
+  // 增加经验值
+  addExp(playerNum, pokemonId, amount) {
+    const current = this.getExp(playerNum, pokemonId);
+    this.setExp(playerNum, pokemonId, current + amount);
+    return current + amount;
+  },
+
+  // 战斗后批量发放经验给玩家队伍
+  // mode: 'trainer'|'gym'|'elitefour'|'rival'|'pvp'
+  // difficulty: 'easy'|'normal'|'hard'（仅trainer模式）
+  // 返回 [{ pokemonId, name, expBefore, expAfter, canEvolve, evolution }] 
+  grantBattleExp(playerNum, team, mode, difficulty) {
+    const expTable = {
+      trainer: { easy: 0.3, normal: 0.5, hard: 0.7 },
+      gym: 1,
+      elitefour: 2,
+      rival: 5,
+      pvp: 0.5,
+    };
+    let expAmount;
+    if (mode === 'trainer') {
+      expAmount = expTable.trainer[difficulty] || 0.5;
+    } else {
+      expAmount = expTable[mode] || 0.5;
+    }
+
+    const results = [];
+    for (const p of team) {
+      const expBefore = this.getExp(playerNum, p.id);
+      const expAfter = this.addExp(playerNum, p.id, expAmount);
+      const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
+      // 检测是否本次新达到进化条件（跨越门槛 或 拒绝后经验再次增加达到新条件）
+      const justReached = evoData && expAfter >= evoData.expLevel && expBefore < evoData.expLevel;
+      // 如果之前拒绝了，且经验有增加，重新可进化
+      const declined = this._getDeclinedList(playerNum);
+      const wasDeclined = declined[String(p.id)] !== undefined && declined[String(p.id)] >= evoData?.expLevel;
+      const expIncreasedAfterDecline = wasDeclined && expAfter > declined[String(p.id)];
+      const canEvolve = justReached || expIncreasedAfterDecline;
+      results.push({
+        pokemonId: p.id,
+        name: p.name,
+        spriteId: p.spriteId,
+        expBefore,
+        expAfter,
+        canEvolve,
+        evolution: canEvolve ? evoData : null,
+      });
+    }
+    return results;
+  },
+
+  // 检查精灵是否可进化（经验达到门槛且未被拒绝或已进化）
+  canEvolve(playerNum, pokemonId) {
+    const exp = this.getExp(playerNum, pokemonId);
+    const evoData = window.PokemonData.EVOLUTION_DATA[pokemonId];
+    if (!evoData || exp < evoData.expLevel) return false;
+    // 检查是否已拒绝进化（拒绝时的经验值记录）
+    const declined = this._getDeclinedList(playerNum);
+    const declineKey = `${pokemonId}`;
+    if (declined[declineKey] !== undefined && declined[declineKey] >= evoData.expLevel) {
+      // 拒绝过且经验未再增加（拒绝时的经验 >= 当前门槛，但经验没变就不会再提示）
+      // 只有当经验超过拒绝时的值时才重新可进化
+      if (exp <= declined[declineKey]) return false;
+    }
+    return true;
+  },
+
+  // 获取已拒绝进化列表
+  _getDeclinedList(playerNum) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+      return all[playerNum] || {};
+    } catch { return {}; }
+  },
+
+  // 拒绝进化（记录拒绝时的经验值）
+  declineEvolution(playerNum, pokemonId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+      if (!all[playerNum]) all[playerNum] = {};
+      all[playerNum][String(pokemonId)] = this.getExp(playerNum, pokemonId);
+      localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(all));
+    } catch {}
+  },
+
+  // 执行进化：替换队伍存储中的精灵ID
+  evolvePokemon(playerNum, slot, oldId, newId) {
+    const key = window.SelectUI.getPresetKey(playerNum, slot);
+    const raw = localStorage.getItem(key);
+    if (!raw) return false;
+    try {
+      const ids = JSON.parse(raw);
+      const idx = ids.indexOf(oldId);
+      if (idx === -1) return false;
+      ids[idx] = newId;
+      localStorage.setItem(key, JSON.stringify(ids));
+      // 迁移经验数据到新形态
+      const oldExp = this.getExp(playerNum, oldId);
+      this.setExp(playerNum, newId, oldExp);
+      // 清除拒绝记录
+      const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+      if (all[playerNum]) {
+        delete all[playerNum][String(oldId)];
+        localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(all));
+      }
+      return true;
+    } catch { return false; }
+  },
+
+  // 获取所有可进化的精灵（遍历玩家所有队伍）
+  getEvolvablePokemon(playerNum) {
+    const result = [];
+    for (let slot = 0; slot < 3; slot++) {
+      const key = window.SelectUI.getPresetKey(playerNum, slot);
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        const ids = JSON.parse(raw);
+        for (const id of ids) {
+          if (this.canEvolve(playerNum, id)) {
+            const evoData = window.PokemonData.EVOLUTION_DATA[id];
+            const targetData = window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to);
+            result.push({
+              oldId: id,
+              newId: evoData.to,
+              newName: targetData ? targetData.name : '?',
+              slot,
+              expLevel: evoData.expLevel,
+            });
+          }
+        }
+      } catch {}
+    }
+    return result;
+  },
 
   // 获取所有战斗记录
   getRecords() {

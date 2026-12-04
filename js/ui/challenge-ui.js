@@ -276,6 +276,13 @@ const ChallengeUI = {
 
     state.weather = null;
 
+    // 发放经验给玩家队伍（每场战斗后）
+    if (state.playerTeam && state.playerTeam.length > 0) {
+      this._expResults = window.GameData.grantBattleExp(
+        state.playerNum, state.playerTeam, state.mode, npc.difficulty
+      );
+    }
+
     // NPC精灵失败后随机选下一只
     if (npc.currentNPC && npc.currentNPC.currentHP <= 0) {
       const alive = npc.alive.filter(p => p.currentHP > 0);
@@ -430,9 +437,15 @@ const ChallengeUI = {
               </div>
               ${state.playerAlive.map(p => {
                 const tier = window.GameData.getTier(p);
+                const exp = window.GameData.getExp(state.playerNum, p.id);
+                const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
+                const expDisplay = exp.toFixed(1);
+                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
+                const canEvolve = evoData && exp >= evoData.expLevel;
                 return `
                   <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
                     ${p.name} <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+                    <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${expDisplay} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
                   </div>
                 `;
               }).join('')}
@@ -482,6 +495,25 @@ const ChallengeUI = {
     document.getElementById('challenge-records-btn').addEventListener('click', () => {
       this.showHistoryRecords();
     });
+
+    // 检测可进化的精灵并弹出提示
+    const expResults = this._expResults || [];
+    const evolvable = expResults.filter(r => r.canEvolve);
+    if (evolvable.length > 0) {
+      setTimeout(() => {
+        const names = evolvable.map(r => r.name).join('、');
+        const targetNames = evolvable.map(r => {
+          const targetData = window.PokemonData.POKEMON_DATA.find(d => d.id === r.evolution.to);
+          return targetData ? targetData.name : '?';
+        }).join('、');
+        if (confirm(`您的${names}小精灵即将进化为${targetNames}！\n是否现在进入图鉴及队伍编辑确认进化？`)) {
+          this.betweenScreen.style.display = 'none';
+          window.ChallengeMode.reset();
+          // 进入图鉴模式
+          window.ModeUI.selectMode('dex');
+        }
+      }, 1500);
+    }
   },
 
   abandonChallenge() {

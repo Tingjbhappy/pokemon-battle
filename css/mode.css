@@ -551,3 +551,120 @@
   .elite-submenu-cards { grid-template-columns: 1fr; }
   .gym-leader-grid { grid-template-columns: 1fr; }
 }
+
+/* === 经验信息样式 === */
+.exp-info {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 2px;
+}
+.exp-info.can-evolve {
+  color: #ffd700;
+  font-weight: bold;
+  animation: expPulse 1s ease-in-out infinite;
+}
+@keyframes expPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* === 进化提示Banner === */
+.evolution-banner {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border: 2px solid #ffd700;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 12px 0;
+  animation: evoBannerGlow 2s ease-in-out infinite;
+}
+@keyframes evoBannerGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+}
+.evo-banner-content h3 {
+  color: #ffd700;
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.evo-banner-content > p {
+  color: #ccc;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.evo-banner-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin: 8px 0;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.evo-banner-item.evo-done {
+  opacity: 0.5;
+}
+.evo-banner-item.evo-declined {
+  opacity: 0.4;
+}
+.evo-sprite {
+  width: 48px;
+  height: 48px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+.evo-new {
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+}
+.evo-arrow {
+  font-size: 20px;
+  color: #ffd700;
+  font-weight: bold;
+}
+.evo-name {
+  font-size: 13px;
+  color: #fff;
+  flex: 1;
+  min-width: 120px;
+}
+.evo-buttons {
+  display: flex;
+  gap: 8px;
+}
+.evo-confirm-btn, .evo-decline-btn {
+  padding: 6px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.evo-confirm-btn {
+  background: #4caf50;
+  color: #fff;
+}
+.evo-confirm-btn:hover {
+  background: #66bb6a;
+  transform: scale(1.05);
+}
+.evo-decline-btn {
+  background: #f44336;
+  color: #fff;
+}
+.evo-decline-btn:hover {
+  background: #ef5350;
+  transform: scale(1.05);
+}
+.evo-success {
+  color: #4caf50;
+  font-weight: bold;
+  font-size: 14px;
+}
+.evo-skip {
+  color: #999;
+  font-size: 12px;
+}

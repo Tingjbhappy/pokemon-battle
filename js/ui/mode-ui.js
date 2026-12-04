@@ -207,6 +207,7 @@ const ModeUI = {
 
   // 开始道馆挑战
   startGymChallenge(playerNum, gymLeader) {
+    try {
     // 加载玩家队伍（使用第一个有精灵的预设）
     let playerTeam = null;
     for (let slot = 0; slot < 3; slot++) {
@@ -221,6 +222,11 @@ const ModeUI = {
     // 生成馆主队伍
     const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
     const gymTeam = window.GameData.generateGymLeaderTeam(gymLeader, playerPower);
+
+    if (!gymTeam || gymTeam.length === 0) {
+      alert('馆主队伍生成失败: ' + (gymLeader ? gymLeader.sprite : 'no leader'));
+      return;
+    }
 
     // 关闭道馆选择页
     document.getElementById('gym-select-screen').classList.remove('active');
@@ -237,6 +243,9 @@ const ModeUI = {
 
     window.ChallengeMode._buildChallengeState('gym', playerTeam, [npc]);
     window.ChallengeUI.showChallengeBetweenScreen();
+    } catch (err) {
+      alert('道馆挑战启动错误: ' + err.message + '\n' + err.stack);
+    }
   },
 
   // === 四天王选择页面 ===
@@ -775,6 +784,81 @@ const ModeUI = {
         };
       }
     }
+
+    // 检测可进化精灵并弹出banner
+    this.showEvolutionBanner(playerNum);
+  },
+
+  // 显示进化提示banner
+  showEvolutionBanner(playerNum) {
+    // 移除旧的banner
+    const oldBanner = document.getElementById('evolution-banner');
+    if (oldBanner) oldBanner.remove();
+
+    const evolvable = window.GameData.getEvolvablePokemon(playerNum);
+    if (evolvable.length === 0) return;
+
+    // 创建banner
+    const entryScreen = document.getElementById('dex-entry-screen');
+    if (!entryScreen) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'evolution-banner';
+    banner.className = 'evolution-banner';
+
+    const items = evolvable.map((evo, i) => {
+      const oldData = window.PokemonData.POKEMON_DATA.find(d => d.id === evo.oldId);
+      const newData = window.PokemonData.POKEMON_DATA.find(d => d.id === evo.newId);
+      return `
+        <div class="evo-banner-item" data-evo-index="${i}">
+          <div class="evo-sprite evo-old" style="background-image: url('assets/sprites/front/${oldData ? oldData.spriteId : ''}.png')"></div>
+          <span class="evo-arrow">→</span>
+          <div class="evo-sprite evo-new" style="background-image: url('assets/sprites/front/${newData ? newData.spriteId : ''}.png')"></div>
+          <span class="evo-name">${oldData ? oldData.name : '?'} → ${evo.newName}</span>
+          <div class="evo-buttons">
+            <button class="evo-confirm-btn" data-evo-index="${i}">是</button>
+            <button class="evo-decline-btn" data-evo-index="${i}">否</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    banner.innerHTML = `
+      <div class="evo-banner-content">
+        <h3>🔔 小精灵进化提示</h3>
+        <p>以下小精灵已达到进化条件，是否进化？</p>
+        ${items}
+      </div>
+    `;
+
+    // 插入到队伍选择步骤之前
+    const dexStepTeam = document.getElementById('dex-step-team');
+    entryScreen.querySelector('.dex-entry-content').insertBefore(banner, dexStepTeam);
+
+    // 绑定按钮事件
+    banner.querySelectorAll('.evo-confirm-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.evoIndex);
+        const evo = evolvable[idx];
+        if (window.GameData.evolvePokemon(playerNum, evo.slot, evo.oldId, evo.newId)) {
+          btn.closest('.evo-banner-item').classList.add('evo-done');
+          btn.closest('.evo-banner-item').innerHTML = `<span class="evo-success">✓ ${evo.newName} 进化成功！</span>`;
+        }
+      };
+    });
+
+    banner.querySelectorAll('.evo-decline-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.evoIndex);
+        const evo = evolvable[idx];
+        // 记录拒绝进化
+        window.GameData.declineEvolution(playerNum, evo.oldId);
+        btn.closest('.evo-banner-item').classList.add('evo-declined');
+        btn.closest('.evo-banner-item').innerHTML = `<span class="evo-skip">${evo.newName} 进化已跳过（下次获得经验时再次提示）</span>`;
+      };
+    });
   },
 
   // 进入图鉴编辑界面
