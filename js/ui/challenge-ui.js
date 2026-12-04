@@ -276,13 +276,7 @@ const ChallengeUI = {
 
     state.weather = null;
 
-    // 发放经验给玩家队伍（每场战斗后）
-    if (state.playerTeam && state.playerTeam.length > 0) {
-      this._expResults = window.GameData.grantBattleExp(
-        state.playerNum, state.playerTeam, state.mode, npc.difficulty
-      );
-    }
-
+    // 经验发放改为在挑战最终结果时，仅挑战成功才发放
     // NPC精灵失败后随机选下一只
     if (npc.currentNPC && npc.currentNPC.currentHP <= 0) {
       const alive = npc.alive.filter(p => p.currentHP > 0);
@@ -380,6 +374,15 @@ const ChallengeUI = {
     const state = cm.challengeState;
 
     cm.recordChallengeResult();
+
+    // 仅挑战成功时给存活精灵发放经验（失败/放弃不加经验）
+    if (result.victory && state.playerTeam && state.playerTeam.length > 0) {
+      this._expResults = window.GameData.grantBattleExp(
+        state.playerNum, state.playerTeam, state.mode, state.npcs[0]?.difficulty
+      );
+    } else {
+      this._expResults = null;
+    }
 
     // 根据模式生成特殊提示
     let specialBanner = '';

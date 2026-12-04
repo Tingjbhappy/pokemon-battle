@@ -55,4 +55,13 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.log('[MIGRATE] 玩家二小火龙经验已清零');
     }
   }
+
+  // === 一次性重置：将所有小精灵经验置为0 ===
+  if (window.GameData) {
+    localStorage.setItem('pokemon_exp_data', '{}');
+    if (window.TeamSync && TeamSync.uploadExpData) {
+      TeamSync.uploadExpData({});
+    }
+    console.log('[RESET] 所有小精灵经验已重置为0');
+  }
 });
