@@ -1036,7 +1036,6 @@ const ModeUI = {
     dialog.innerHTML = `
       <div class="preset-choice-content">
         <h2>玩家${playerNum} · ${modeLabel}</h2>
-        <p class="dialog-question">是否需要修改队伍？</p>
         <div class="preset-choice-options">
           ${presets.map(p => `
             <button class="preset-choice-yes" data-slot="${p.slot}">
