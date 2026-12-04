@@ -210,11 +210,19 @@ const ChallengeUI = {
     const isActive = (side === 'player' && cm.challengeState.activePlayer === p) ||
                      (side === 'npc' && cm.getCurrentNPC().currentNPC === p);
 
+    const typeMap = {
+      Normal: '一般', Fire: '火', Water: '水', Electric: '电', Grass: '草', Ice: '冰',
+      Fighting: '格斗', Poison: '毒', Ground: '地面', Flying: '飞行', Psychic: '超能',
+      Bug: '虫', Rock: '岩石', Ghost: '幽灵', Dragon: '龙', Dark: '恶', Steel: '钢', Fairy: '妖精'
+    };
+    const typeTags = (p.types || []).map(t => `<span class="bp-type type-${t.toLowerCase()}">${typeMap[t] || t}</span>`).join('');
+
     return `
       <div class="between-pokemon ${fainted ? 'fainted' : ''} ${isActive ? 'active-selected' : ''} ${side === 'npc' ? 'npc-pokemon-visible' : ''}"
            onclick="${fainted || side !== 'player' ? '' : `ChallengeUI.selectPlayerPokemon(${i})`}">
         <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
         <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+        <div class="bp-types">${typeTags}</div>
         <div class="bp-hp-bar"><div class="bp-hp-fill" style="width:${hpRatio*100}%;background:${hpColor}"></div></div>
         <div class="bp-hp">${p.currentHP}/${p.stats.maxHP}</div>
         ${p.status ? `<div class="bp-status status-${p.status}">${statusMap[p.status] || p.status}</div>` : ''}

@@ -165,11 +165,13 @@ const TeamShowcaseUI = {
       const diffLabel = cm ? cm.getDifficultyLabel(npc.difficulty) : '';
       const teamHtml = (npc.team || []).map((p, pi) => {
         const tier = window.GameData.getTier(p);
+        const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${SelectUI.typeName(t)}</span>`).join('');
         return `
           <div class="showcase-pokemon npc-pokemon" data-pokemon-id="${p.id}" data-side="npc" data-npc-idx="${i}" data-pokemon-idx="${pi}">
             <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
             <div class="showcase-pokemon-info">
               <div class="showcase-pokemon-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+              <div class="showcase-pokemon-types">${types}</div>
               <div class="showcase-pokemon-level">Lv.${p.level || 70}</div>
             </div>
           </div>

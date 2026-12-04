@@ -985,6 +985,22 @@
   font-weight: bold;
 }
 
+.bp-types {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 3px 0;
+}
+
+.bp-type {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+  line-height: 1.2;
+}
+
 .bp-hp-bar {
   height: 6px;
   background: rgba(0, 0, 0, 0.3);
