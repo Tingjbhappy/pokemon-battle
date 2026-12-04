@@ -27,4 +27,32 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.warn('[SYNC] 云端同步经验数据失败:', e);
     }
   }
+
+  // === 一次性迁移：将玩家二所有队伍中的火恐龙(id:5)替换为小火龙(id:4)，经验清零 ===
+  if (window.SelectUI && window.GameData && window.TeamSync) {
+    const CHARMANDER_ID = 4;
+    const CHARMELEON_ID = 5;
+    let migrated = false;
+    for (let slot = 0; slot < 3; slot++) {
+      const key = SelectUI.getPresetKey(2, slot);
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        try {
+          const ids = JSON.parse(raw);
+          const idx = ids.indexOf(CHARMELEON_ID);
+          if (idx !== -1) {
+            ids[idx] = CHARMANDER_ID;
+            localStorage.setItem(key, JSON.stringify(ids));
+            TeamSync.upload(2, slot, ids);
+            migrated = true;
+            console.log(`[MIGRATE] 玩家二队伍${slot+1}: 火恐龙→小火龙 已替换`);
+          }
+        } catch {}
+      }
+    }
+    if (migrated) {
+      GameData.setExp(2, CHARMANDER_ID, 0);
+      console.log('[MIGRATE] 玩家二小火龙经验已清零');
+    }
+  }
 });
