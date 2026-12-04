@@ -515,6 +515,64 @@
   gap: 12px;
   justify-content: center;
   margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* === 结算页进化相关样式 === */
+.final-result-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.restart-btn.dex-btn {
+  background: linear-gradient(135deg, #ff9800, #ff5722);
+  border-color: #ffc107;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+}
+.restart-btn.dex-btn:hover {
+  background: linear-gradient(135deg, #ffa726, #ff6b35);
+  box-shadow: 0 0 16px rgba(255, 152, 0, 0.8);
+}
+
+/* 可进化精灵炫酷展示 */
+.evo-ready-pokemon {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 213, 79, 0.15), rgba(255, 107, 107, 0.1)) !important;
+  border: 2px solid #ffd54f !important;
+  border-radius: 8px;
+  animation: evoReadyGlow 1.5s ease-in-out infinite alternate;
+  overflow: visible;
+}
+@keyframes evoReadyGlow {
+  from {
+    box-shadow: 0 0 8px rgba(255, 213, 79, 0.3), inset 0 0 6px rgba(255, 213, 79, 0.1);
+    border-color: #ffd54f;
+  }
+  to {
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.7), 0 0 35px rgba(255, 213, 79, 0.4), inset 0 0 12px rgba(255, 213, 79, 0.2);
+    border-color: #ff6b6b;
+  }
+}
+
+.evo-sparkle-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9800, #ff5722);
+  border-radius: 12px;
+  animation: sparklePulse 0.8s ease-in-out infinite alternate;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+}
+@keyframes sparklePulse {
+  from { transform: scale(1); box-shadow: 0 0 4px rgba(255, 152, 0, 0.4); }
+  to { transform: scale(1.08); box-shadow: 0 0 12px rgba(255, 87, 34, 0.8); }
 }
 
 /* 历史记录页面 */

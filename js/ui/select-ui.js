@@ -202,6 +202,7 @@ const SelectUI = {
       </div>
       <div class="ability">特性: <strong>${data.abilityName}</strong> <span class="ability-en">(${data.ability})</span></div>
       <div class="detail-wins">累计胜场: <strong>${this.getPokemonWinCount(data.id)}</strong> 场</div>
+      ${this.getEvolutionHtml(data)}
       <div class="stats-grid">
         <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><div class="stat-fill" style="width:${data.baseStats.hp/255*100}%;background:#42b">${data.baseStats.hp}</div></div></div>
         <div class="stat-row"><span class="stat-label">攻击</span><div class="stat-bar"><div class="stat-fill" style="width:${data.baseStats.atk/255*100}%;background:#e44">${data.baseStats.atk}</div></div></div>
@@ -229,6 +230,127 @@ const SelectUI = {
     if (!window.GameData) return 0;
     const counts = GameData.getWinCounts();
     return counts[id] || 0;
+  },
+
+  // 获取进化信息HTML
+  getEvolutionHtml(data) {
+    const evoData = window.PokemonData.EVOLUTION_DATA[data.id];
+    if (!evoData) {
+      return '<div class="detail-evolution final">进化阶段: <strong>最终形态</strong></div>';
+    }
+    const target = window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to);
+    const targetName = target ? target.name : '?';
+    const targetSprite = target ? target.spriteId : '';
+    // 检查当前玩家经验（使用当前正在编辑的玩家，而不是挑战模式玩家）
+    const playerNum = this.currentSelectingPlayer || 1;
+    const currentExp = window.GameData.getExp(playerNum, data.id);
+    const canEvolve = currentExp >= evoData.expLevel;
+    const evoBtn = canEvolve
+      ? `<button class="evo-evolve-btn" onclick="SelectUI.triggerEvolution(${data.id}, ${evoData.to}, ${playerNum})">进化！</button>`
+      : '';
+    return `
+      <div class="detail-evolution ${canEvolve ? 'can-evolve' : ''}">
+        <div class="evo-chain">
+          <div class="evo-chain-current">
+            <div class="evo-chain-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>
+            <span>${data.name}</span>
+          </div>
+          <div class="evo-chain-arrow">→ Lv${evoData.expLevel}</div>
+          <div class="evo-chain-next">
+            <div class="evo-chain-sprite" style="background-image: url('assets/sprites/front/${targetSprite}.png')"></div>
+            <span>${targetName}</span>
+          </div>
+        </div>
+        <div class="evo-exp-info">
+          下一阶段进化所需经验: <strong>${evoData.expLevel}</strong>
+          ${canEvolve
+            ? `<span class="evo-ready">已达进化条件! (当前经验: ${currentExp.toFixed(1)})</span>`
+            : `<span class="evo-progress">当前经验: ${currentExp.toFixed(1)} / ${evoData.expLevel}</span>`
+          }
+        </div>
+        ${evoBtn}
+      </div>
+    `;
+  },
+
+  // 触发进化（从图鉴详情页）
+  // 进化后将所有玩家所有队伍中的该精灵都替换为进化后形态
+  triggerEvolution(oldId, newId, playerNum) {
+    const oldData = window.PokemonData.POKEMON_DATA.find(d => d.id === oldId);
+    const newData = window.PokemonData.POKEMON_DATA.find(d => d.id === newId);
+    if (!oldData || !newData) return;
+
+    // 统计所有玩家所有队伍中含该精灵的槽位
+    const affectedSlots = []; // {playerNum, slot}
+    for (let pn = 1; pn <= 2; pn++) {
+      for (let slot = 0; slot < 3; slot++) {
+        const key = this.getPresetKey(pn, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids) && ids.includes(oldId)) {
+              affectedSlots.push({ playerNum: pn, slot });
+            }
+          } catch {}
+        }
+      }
+    }
+    if (affectedSlots.length === 0) {
+      this.showToast(`该精灵不在任何队伍中，无法进化`);
+      return;
+    }
+
+    // 关闭详情浮层
+    this.backToList();
+
+    // 播放进化动画
+    window.EvolutionAnimation.play({
+      oldSpriteId: oldData.spriteId,
+      newSpriteId: newData.spriteId,
+      oldName: oldData.name,
+      newName: newData.name,
+      onComplete: () => {
+        // 对所有受影响的队伍槽位执行进化
+        let evolvedCount = 0;
+        for (const { playerNum: pn, slot } of affectedSlots) {
+          if (window.GameData.evolvePokemon(pn, slot, oldId, newId)) {
+            evolvedCount++;
+          }
+        }
+
+        if (evolvedCount > 0) {
+          this.showToast(`${oldData.name} 进化为 ${newData.name}！(${evolvedCount}支队伍已更新)`);
+
+          // 同步更新当前正在编辑的队伍（如果有）
+          if (window.ModeUI) {
+            const editPlayer = ModeUI.challengePlayer || playerNum;
+            const editSlot = ModeUI.dexSelectedSlot;
+            if (editSlot != null) {
+              // 检查当前编辑的队伍是否受影响
+              const affected = affectedSlots.find(s => s.playerNum === editPlayer && s.slot === editSlot);
+              if (affected) {
+                const team = editPlayer === 1 ? this.selectedP1 : this.selectedP2;
+                team.length = 0;
+                const key = this.getPresetKey(editPlayer, editSlot);
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                  try {
+                    const ids = JSON.parse(raw);
+                    for (const id of ids) {
+                      const pokemon = window.PokemonData.createPokemon(id);
+                      if (pokemon) team.push(pokemon);
+                    }
+                  } catch {}
+                }
+                this.updateSlots();
+                this.switchToPlayer(editPlayer);
+              }
+            }
+          }
+        }
+      }
+    });
   },
 
   // 切换到详情视图（浮层覆盖）
@@ -954,10 +1076,15 @@ const SelectUI = {
                 const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
                 const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
                 const canEvolve = evoData && exp >= evoData.expLevel;
+                const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
+                const evoBadge = canEvolve && targetData
+                  ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
+                  : '';
                 return `
-                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
+                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
                   ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
                   <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
+                  ${evoBadge}
                 </div>
               `;
               }).join('')}
@@ -974,21 +1101,42 @@ const SelectUI = {
                 const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
                 const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
                 const canEvolve = evoData && exp >= evoData.expLevel;
+                const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
+                const evoBadge = canEvolve && targetData
+                  ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
+                  : '';
                 return `
-                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
+                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
                   ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
                   <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
+                  ${evoBadge}
                 </div>
               `;
               }).join('')}
             </div>
           </div>
         </div>
-        <button id="back-to-select-btn" class="restart-btn">返回选机界面</button>
+        <div class="final-result-buttons">
+          <button id="back-to-select-btn" class="restart-btn">返回选机界面</button>
+          <button id="final-to-dex-btn" class="restart-btn dex-btn">前往图鉴进化</button>
+          <button id="final-to-mode-btn" class="restart-btn">返回模式选择</button>
+        </div>
       </div>
     `;
     document.getElementById('back-to-select-btn').addEventListener('click', () => {
       this.resetToSelectScreen();
+    });
+    document.getElementById('final-to-dex-btn').addEventListener('click', () => {
+      this.betweenScreen.style.display = 'none';
+      if (window.AudioManager) AudioManager.stopBGM();
+      window.ModeUI.selectMode('dex');
+    });
+    document.getElementById('final-to-mode-btn').addEventListener('click', () => {
+      this.betweenScreen.style.display = 'none';
+      const overlay = document.getElementById('result-overlay');
+      if (overlay) { overlay.style.display = 'none'; overlay.classList.remove('show'); }
+      if (window.AudioManager) AudioManager.stopBGM();
+      if (window.ModeUI) ModeUI.backToMode();
     });
   },
 

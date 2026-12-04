@@ -666,12 +666,13 @@ const ModeUI = {
     const teamBackBtn = document.getElementById('dex-team-back-btn');
     if (teamBackBtn) teamBackBtn.style.display = '';
 
-    // 返回按钮
-    const backBtn = document.getElementById('dex-entry-back-btn');
-    backBtn.onclick = () => {
-      entryScreen.classList.remove('active');
-      this.modeScreen.classList.add('active');
-    };
+    // 返回模式选择按钮（可能有两个，分别位于不同步骤底部）
+    entryScreen.querySelectorAll('.dex-entry-back-btn').forEach(btn => {
+      btn.onclick = () => {
+        entryScreen.classList.remove('active');
+        this.modeScreen.classList.add('active');
+      };
+    });
 
     // 选玩家1
     document.getElementById('dex-select-player-1').onclick = () => {
@@ -841,10 +842,30 @@ const ModeUI = {
         e.stopPropagation();
         const idx = parseInt(btn.dataset.evoIndex);
         const evo = evolvable[idx];
-        if (window.GameData.evolvePokemon(playerNum, evo.slot, evo.oldId, evo.newId)) {
-          btn.closest('.evo-banner-item').classList.add('evo-done');
-          btn.closest('.evo-banner-item').innerHTML = `<span class="evo-success">✓ ${evo.newName} 进化成功！</span>`;
-        }
+        const oldData = window.PokemonData.POKEMON_DATA.find(d => d.id === evo.oldId);
+        const newData = window.PokemonData.POKEMON_DATA.find(d => d.id === evo.newId);
+        const itemEl = btn.closest('.evo-banner-item');
+
+        // 先隐藏banner，播放进化动画
+        banner.style.display = 'none';
+
+        window.EvolutionAnimation.play({
+          oldSpriteId: oldData ? oldData.spriteId : '',
+          newSpriteId: newData ? newData.spriteId : '',
+          oldName: oldData ? oldData.name : '?',
+          newName: evo.newName,
+          onComplete: () => {
+            // 动画结束后执行进化
+            if (window.GameData.evolvePokemon(playerNum, evo.slot, evo.oldId, evo.newId)) {
+              // 重新显示banner（更新内容）
+              banner.style.display = '';
+              itemEl.classList.add('evo-done');
+              itemEl.innerHTML = `<span class="evo-success">✓ ${evo.newName} 进化成功！</span>`;
+              // 刷新队伍预览
+              this.showDexTeamSelect(playerNum);
+            }
+          }
+        });
       };
     });
 
@@ -871,13 +892,11 @@ const ModeUI = {
 
   // 显示玩家选择页面（战斗模式入口）
   showPlayerSelect(mode) {
-    this.modeScreen.classList.remove('active');
-
     let entryScreen = document.getElementById('challenge-entry-screen');
     if (!entryScreen) {
       entryScreen = document.createElement('div');
       entryScreen.id = 'challenge-entry-screen';
-      entryScreen.className = 'screen active challenge-entry';
+      entryScreen.className = 'screen challenge-entry';
       document.getElementById('app').insertBefore(entryScreen, this.selectScreen);
     }
 
@@ -890,7 +909,6 @@ const ModeUI = {
     };
     const modeLabel = modeLabels[mode] || '挑战';
 
-    entryScreen.style.display = 'flex';
     entryScreen.innerHTML = `
       <div class="challenge-entry-content">
         <button class="back-btn" id="entry-back-btn">← 返回模式选择</button>
@@ -911,21 +929,22 @@ const ModeUI = {
       </div>
     `;
 
+    // 切换显示：隐藏其他screen，显示当前入口页
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    entryScreen.classList.add('active');
+
     document.getElementById('entry-back-btn').addEventListener('click', () => {
       entryScreen.classList.remove('active');
-      entryScreen.style.display = 'none';
       this.modeScreen.classList.add('active');
     });
 
     document.getElementById('select-player-1').addEventListener('click', () => {
       entryScreen.classList.remove('active');
-      entryScreen.style.display = 'none';
       this.onPlayerSelected(mode, 1);
     });
 
     document.getElementById('select-player-2').addEventListener('click', () => {
       entryScreen.classList.remove('active');
-      entryScreen.style.display = 'none';
       this.onPlayerSelected(mode, 2);
     });
   },
@@ -1128,7 +1147,6 @@ const ModeUI = {
       }
       SelectUI.hideNPCPreviewPanel();
       if (window.SelectUI) {
-        SelectUI.currentSelectingPlayer = playerNum;
         // 从 localStorage 加载该队伍已有精灵
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1145,9 +1163,8 @@ const ModeUI = {
             }
           } catch {}
         }
-        SelectUI.updateSlots();
-        SelectUI.renderGrid();
-        SelectUI.backToList();
+        // 切换到目标玩家，同步更新左侧训练师立绘/名称
+        SelectUI.switchToPlayer(playerNum);
         startBtn.disabled = false;
       }
       return;
@@ -1161,7 +1178,40 @@ const ModeUI = {
       if (currentPlayerEl) {
         currentPlayerEl.textContent = `玩家${playerNum} 编辑队伍`;
       }
-    } else if (mode === 'pvp') {
+      if (startBtn) startBtn.disabled = false;
+
+      if (window.SelectUI) {
+        // 加载该玩家第一个有精灵的预设队伍
+        const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+        team.length = 0;
+        for (let slot = 0; slot < 3; slot++) {
+          const key = SelectUI.getPresetKey(playerNum, slot);
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            try {
+              const ids = JSON.parse(raw);
+              if (Array.isArray(ids) && ids.length > 0) {
+                for (const id of ids) {
+                  const pokemon = window.PokemonData.createPokemon(id);
+                  if (pokemon) team.push(pokemon);
+                }
+                break; // 只加载第一个有精灵的预设
+              }
+            } catch {}
+          }
+        }
+        // 切换到目标玩家，同步更新左侧训练师立绘/名称
+        SelectUI.switchToPlayer(playerNum);
+        // 显示NPC预览面板
+        SelectUI.showNPCPreviewPanel();
+        if (window.ChallengeUI && !ChallengeUI.previewNPCs) {
+          ChallengeUI.preGenerateNPCs(mode);
+        }
+      }
+      return;
+    }
+
+    if (mode === 'pvp') {
       // PvP模式：加载选定玩家+队伍的已有数据
       const playerNum = this.challengePlayer || 1;
       const slot = this.dexSelectedSlot != null ? this.dexSelectedSlot : 0;
@@ -1170,7 +1220,6 @@ const ModeUI = {
       if (startBtn) startBtn.textContent = '完成编辑';
 
       if (window.SelectUI) {
-        SelectUI.currentSelectingPlayer = playerNum;
         // 从 localStorage 加载该队伍已有精灵
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1187,30 +1236,16 @@ const ModeUI = {
             }
           } catch {}
         }
-        SelectUI.updateSlots();
-        SelectUI.renderGrid();
-        SelectUI.backToList();
+        // 切换到目标玩家，同步更新左侧训练师立绘/名称
+        SelectUI.switchToPlayer(playerNum);
       }
       return;
     }
 
+    // 默认兜底（不应执行到这里，所有模式都已return）
     if (window.SelectUI) {
-      const targetPlayer = (mode === 'trainer' || mode === 'elite')
-        ? (this.challengePlayer || 1) : 1;
-      SelectUI.currentSelectingPlayer = targetPlayer;
-      SelectUI.updateSlots();
-      SelectUI.switchToPlayer(targetPlayer);
-      SelectUI.backToList();
-
-      // 挑战模式：显示NPC预览面板
-      if (mode === 'trainer' || mode === 'elite') {
-        SelectUI.showNPCPreviewPanel();
-        if (window.ChallengeUI && !ChallengeUI.previewNPCs) {
-          ChallengeUI.preGenerateNPCs(mode);
-        }
-      } else {
-        SelectUI.hideNPCPreviewPanel();
-      }
+      SelectUI.switchToPlayer(1);
+      SelectUI.hideNPCPreviewPanel();
     }
   },
 

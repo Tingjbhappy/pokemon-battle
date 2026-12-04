@@ -442,10 +442,15 @@ const ChallengeUI = {
                 const expDisplay = exp.toFixed(1);
                 const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
                 const canEvolve = evoData && exp >= evoData.expLevel;
+                const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
+                const evoBadge = canEvolve && targetData
+                  ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
+                  : '';
                 return `
-                  <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'}">
+                  <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
                     ${p.name} <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
                     <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${expDisplay} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
+                    ${evoBadge}
                   </div>
                 `;
               }).join('')}
@@ -463,6 +468,7 @@ const ChallengeUI = {
         </div>
         <div class="challenge-final-buttons">
           <button id="challenge-records-btn" class="restart-btn">查看战斗记录</button>
+          <button id="final-to-dex-btn" class="restart-btn dex-btn">前往图鉴进化</button>
           ${(state.mode === 'gym') ? `<button id="back-to-gym-btn" class="restart-btn">返回道馆选择</button>` : ''}
           ${(state.mode === 'elitefour' || state.mode === 'rival') ? `<button id="back-to-elitefour-btn" class="restart-btn">返回四天王选择</button>` : ''}
           <button id="back-to-mode-btn" class="restart-btn">返回模式选择</button>
@@ -472,6 +478,14 @@ const ChallengeUI = {
 
     document.getElementById('back-to-mode-btn').addEventListener('click', () => {
       this.backToModeSelect();
+    });
+
+    // 跳转图鉴
+    document.getElementById('final-to-dex-btn').addEventListener('click', () => {
+      this.betweenScreen.style.display = 'none';
+      window.ChallengeMode.reset();
+      if (window.AudioManager) AudioManager.stopBGM();
+      window.ModeUI.selectMode('dex');
     });
 
     const backToGymBtn = document.getElementById('back-to-gym-btn');

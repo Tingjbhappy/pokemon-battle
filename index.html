@@ -7,12 +7,12 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>宝可梦对战模拟器</title>
-  <link rel="stylesheet" href="css/common.css?v=27">
-  <link rel="stylesheet" href="css/mode.css?v=27">
-  <link rel="stylesheet" href="css/select.css?v=27">
-  <link rel="stylesheet" href="css/battle.css?v=27">
-  <link rel="stylesheet" href="css/challenge.css?v=27">
-  <link rel="stylesheet" href="css/showcase.css?v=27">
+  <link rel="stylesheet" href="css/common.css?v=28">
+  <link rel="stylesheet" href="css/mode.css?v=28">
+  <link rel="stylesheet" href="css/select.css?v=28">
+  <link rel="stylesheet" href="css/battle.css?v=28">
+  <link rel="stylesheet" href="css/challenge.css?v=28">
+  <link rel="stylesheet" href="css/showcase.css?v=28">
 </head>
 <body>
 <div id="app">
@@ -52,7 +52,6 @@
             <p>挑战道馆馆主或四天王，赢取徽章</p>
           </div>
         </div>
-        </div>
       </div>
       <div class="mode-footer">
         <button class="mode-back-btn" id="mode-back-btn" style="display:none">返回</button>
@@ -63,7 +62,6 @@
   <!-- === 图鉴模式入口：选玩家+选队伍 === -->
   <div id="dex-entry-screen" class="screen">
     <div class="dex-entry-content">
-      <button class="back-btn" id="dex-entry-back-btn">← 返回模式选择</button>
       <h1 class="entry-title">小精灵图鉴</h1>
       <!-- 步骤1：选玩家 -->
       <div class="dex-step" id="dex-step-player">
@@ -82,10 +80,10 @@
             <div class="player-badges" id="dex-badges-2"></div>
           </div>
         </div>
+        <button class="back-btn dex-entry-back-btn">← 返回模式选择</button>
       </div>
       <!-- 步骤2：选队伍 -->
       <div class="dex-step dex-step-hidden" id="dex-step-team">
-        <button class="back-btn" id="dex-team-back-btn">← 返回选玩家</button>
         <p class="entry-subtitle">选择要编辑的队伍</p>
         <div class="team-select-cards">
           <div class="team-select-card" id="dex-select-team-0">
@@ -103,6 +101,10 @@
             <div class="team-select-preview" id="dex-team-preview-2"></div>
             <span class="team-select-label">队伍3</span>
           </div>
+        </div>
+        <div class="dex-back-buttons">
+          <button class="back-btn" id="dex-team-back-btn">← 返回选玩家</button>
+          <button class="back-btn dex-entry-back-btn">← 返回模式选择</button>
         </div>
       </div>
     </div>
@@ -231,26 +233,27 @@
 </div>
 
 <!-- === JS模块加载 === -->
-<script src="js/data/typechart.js?v=27"></script>
-<script src="js/data/moves.js?v=27"></script>
-<script src="js/data/pokemon.js?v=27"></script>
-<script src="js/data/game-data.js?v=27"></script>
-<script src="js/core/damage.js?v=27"></script>
-<script src="js/core/ai.js?v=27"></script>
-<script src="js/core/battle.js?v=27"></script>
-<script src="js/core/challenge-mode.js?v=27"></script>
-<script src="js/audio.js?v=27"></script>
-<script src="js/pokemon-bgm.js?v=27"></script>
-<script src="js/sync.js?v=27"></script>
-<script src="js/ui/animator.js?v=27"></script>
-<script src="js/ui/sprite-animator.js?v=27"></script>
-<script src="js/ui/move-effects.js?v=27"></script>
-<script src="js/ui/battle-ui.js?v=27"></script>
-<script src="js/ui/select-ui.js?v=27"></script>
-<script src="js/ui/challenge-ui.js?v=27"></script>
-<script src="js/ui/team-showcase-ui.js?v=27"></script>
-<script src="js/ui/mode-ui.js?v=27"></script>
-<script src="js/core/controller.js?v=27"></script>
-<script src="js/main.js?v=27"></script>
+<script src="js/data/typechart.js?v=28"></script>
+<script src="js/data/moves.js?v=28"></script>
+<script src="js/data/pokemon.js?v=28"></script>
+<script src="js/data/game-data.js?v=28"></script>
+<script src="js/core/damage.js?v=28"></script>
+<script src="js/core/ai.js?v=28"></script>
+<script src="js/core/battle.js?v=28"></script>
+<script src="js/core/challenge-mode.js?v=28"></script>
+<script src="js/audio.js?v=28"></script>
+<script src="js/pokemon-bgm.js?v=28"></script>
+<script src="js/sync.js?v=28"></script>
+<script src="js/ui/animator.js?v=28"></script>
+<script src="js/ui/sprite-animator.js?v=28"></script>
+<script src="js/ui/move-effects.js?v=28"></script>
+<script src="js/ui/battle-ui.js?v=28"></script>
+<script src="js/ui/select-ui.js?v=28"></script>
+<script src="js/ui/challenge-ui.js?v=28"></script>
+<script src="js/ui/team-showcase-ui.js?v=28"></script>
+<script src="js/ui/evolution-animation.js?v=28"></script>
+<script src="js/ui/mode-ui.js?v=28"></script>
+<script src="js/core/controller.js?v=28"></script>
+<script src="js/main.js?v=28"></script>
 </body>
 </html>
