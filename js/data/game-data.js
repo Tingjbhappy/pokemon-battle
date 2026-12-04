@@ -332,32 +332,32 @@ const GameData = {
   generateNPCTeam(trainerDef, difficulty, playerPowerTotal) {
     const tiers = this.getAllTiers();
 
-    // 难度→档位映射（不足时由下一级补充）
-    // easy:   D、C级精灵，等级-5
-    // normal: C、B级精灵，等级持平
-    // hard:   B、A级精灵，等级+5
+    // 难度→档位映射（不足时由下一级补充，均向更低档位补充）
+    // easy:   D、C级精灵，等级-5；C不足时由D补充
+    // normal: C、B级精灵，等级持平；C/B不足时由D或C补充
+    // hard:   B、A级精灵，等级+5；B/A不足时由C或B补充
     // S级在普通挑战中不出现
     let primaryTiers, fallbackTiers, levelAdjust;
 
     switch (difficulty) {
       case 'easy':
         primaryTiers = ['D', 'C'];
-        fallbackTiers = ['B'];     // D/C不足时由B级补充
+        fallbackTiers = ['D'];     // D/C不足时仅由D级补充，不出现B级以上
         levelAdjust = -5;
         break;
       case 'normal':
         primaryTiers = ['C', 'B'];
-        fallbackTiers = ['D', 'A']; // C/B不足时由D或A级补充
+        fallbackTiers = ['D', 'C']; // C/B不足时由D或C级补充，不出现A级
         levelAdjust = 0;
         break;
       case 'hard':
         primaryTiers = ['B', 'A'];
-        fallbackTiers = ['C'];     // B/A不足时由C级补充
+        fallbackTiers = ['C', 'B']; // B/A不足时由C或B级补充，不出现S级
         levelAdjust = 5;
         break;
       default:
         primaryTiers = ['C', 'B'];
-        fallbackTiers = ['D', 'A'];
+        fallbackTiers = ['D', 'C'];
         levelAdjust = 0;
     }
 
