@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>设置测试经验</title></head>
+<body>
+<h3>设置玩家二妙蛙种子经验为15.7（进化门槛16 - 0.3）</h3>
+<button onclick="setExp()">执行</button>
+<p id="result"></p>
+<script src="js/data/pokemon.js"></script>
+<script src="js/data/game-data.js"></script>
+<script>
+function setExp() {
+  const evoData = window.PokemonData.EVOLUTION_DATA[1];
+  const targetExp = evoData.expLevel - 0.3;
+  window.GameData.setExp(2, 1, targetExp);
+  const actual = window.GameData.getExp(2, 1);
+  document.getElementById('result').textContent = 
+    `妙蛙种子进化门槛: ${evoData.expLevel}, 已设置经验: ${actual}, 差距: ${(evoData.expLevel - actual).toFixed(1)}`;
+}
+</script>
+</body>
+</html>

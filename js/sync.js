@@ -134,6 +134,45 @@ async function downloadWinCounts() {
   }
 }
 
+// 上传经验数据到云端
+async function uploadExpData(expData) {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { error } = await client.from('exp_data')
+      .upsert({ id: 'global', data: JSON.stringify(expData) }, { onConflict: 'id' });
+    if (error) throw error;
+    return { success: true };
+  } catch(e) {
+    console.error('上传经验数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取经验数据
+async function downloadExpData() {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { data, error } = await client.from('exp_data')
+      .select('data')
+      .eq('id', 'global')
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return { success: false, error: '云端无经验数据' };
+      throw error;
+    }
+    if (!data) return { success: false, error: '云端无经验数据' };
+    return { success: true, expData: JSON.parse(data.data) };
+  } catch(e) {
+    console.error('拉取经验数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // 导出全局
 window.TeamSync = {
   init: initSupabase,
@@ -141,4 +180,6 @@ window.TeamSync = {
   download: downloadPreset,
   uploadWinCounts,
   downloadWinCounts,
+  uploadExpData,
+  downloadExpData,
 };

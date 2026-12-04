@@ -28,6 +28,10 @@ const GameData = {
       const key = `${playerNum}-${pokemonId}`;
       all[key] = Math.round(exp * 100) / 100; // 保留2位小数
       localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
+      // 同步到云端数据库
+      if (window.TeamSync && TeamSync.uploadExpData) {
+        TeamSync.uploadExpData(all);
+      }
     } catch {}
   },
 
