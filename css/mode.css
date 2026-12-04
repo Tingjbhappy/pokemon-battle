@@ -176,3 +176,378 @@
   .mode-cards { grid-template-columns: 1fr; gap: 14px; }
   .mode-card { padding: 20px 16px; }
 }
+
+/* === 精英训练家子菜单 === */
+#elite-submenu-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 40%, #16213e 100%);
+  padding: 20px;
+}
+
+.elite-submenu-container {
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+}
+
+.elite-submenu-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.elite-submenu-title {
+  font-size: 28px;
+  color: #e94560;
+  text-shadow: 0 0 15px rgba(233, 69, 96, 0.4);
+}
+
+.elite-submenu-hint {
+  color: #8892b0;
+  font-size: 15px;
+  margin-bottom: 30px;
+}
+
+.elite-submenu-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.elite-submenu-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 28px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.elite-submenu-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(233, 69, 96, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(233, 69, 96, 0.15);
+}
+
+.elite-submenu-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.elite-icon-gym { background: rgba(255, 200, 50, 0.15); }
+.elite-icon-gym::after { content: '🏆'; }
+.elite-icon-elitefour { background: rgba(180, 100, 255, 0.15); }
+.elite-icon-elitefour::after { content: '👑'; }
+
+.elite-submenu-card-body h2 {
+  font-size: 18px;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+}
+
+.elite-submenu-card-body p {
+  font-size: 13px;
+  color: #8892b0;
+}
+
+/* === 道馆/四天王选择页面 === */
+#gym-select-screen, #elite-four-select-screen {
+  flex-direction: column;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.gym-select-container {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gym-select-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.gym-select-title {
+  font-size: 24px;
+  color: #e94560;
+  text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+  flex: 1;
+}
+
+.gym-select-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border-radius: 10px;
+}
+
+.gym-player-sprite {
+  width: 32px;
+  height: 32px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.gym-select-player span {
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.gym-leader-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.gym-leader-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.gym-leader-card:hover:not(.card-locked) {
+  border-color: rgba(233, 69, 96, 0.4);
+  background: rgba(233, 69, 96, 0.08);
+  transform: translateY(-2px);
+}
+
+.gym-leader-card.defeated {
+  opacity: 0.6;
+  border-color: rgba(76, 175, 80, 0.3);
+}
+
+.gym-leader-card.card-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gym-leader-portrait {
+  width: 80px;
+  height: 80px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.gym-leader-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gym-leader-info h3 {
+  font-size: 16px;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+}
+
+.rival-tag {
+  font-size: 11px;
+  background: rgba(233, 69, 96, 0.2);
+  color: #e94560;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.gym-leader-type {
+  font-size: 12px;
+  color: #8892b0;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.gym-leader-team-preview {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.gym-leader-sprite {
+  width: 28px;
+  height: 28px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.gym-badge-obtained {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gym-badge-obtained img {
+  width: 24px;
+  height: 24px;
+}
+
+.gym-badge-obtained span {
+  font-size: 12px;
+  color: #4caf50;
+}
+
+.gym-badge-locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-placeholder {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #555;
+}
+
+.gym-badge-locked span {
+  font-size: 12px;
+  color: #555;
+}
+
+.gym-challenge-btn {
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #e94560, #c23152);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gym-challenge-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.gym-challenge-btn:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: #555;
+  cursor: not-allowed;
+}
+
+/* === 徽章展示（图鉴页） === */
+.player-badges {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badges-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.badge-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.badge-obtained {
+  filter: drop-shadow(0 0 4px rgba(255, 200, 50, 0.4));
+}
+
+.badge-locked {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.challenge-progress-info {
+  font-size: 11px;
+  color: #8892b0;
+  text-align: center;
+}
+
+/* === 徽章获得/小茂击败横幅 === */
+.badge-earned-banner {
+  margin: 16px 0;
+  text-align: center;
+}
+
+.badge-earned-img {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(255, 200, 50, 0.6));
+  animation: badge-pop 0.6s ease;
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.badge-earned-banner p {
+  font-size: 16px;
+  color: #ffc832;
+}
+
+.rival-defeated-banner {
+  margin: 16px 0;
+  text-align: center;
+  animation: rival-glow 1s ease infinite alternate;
+}
+
+@keyframes rival-glow {
+  from { text-shadow: 0 0 10px rgba(233, 69, 96, 0.4); }
+  to { text-shadow: 0 0 25px rgba(233, 69, 96, 0.8), 0 0 40px rgba(255, 200, 50, 0.4); }
+}
+
+.rival-defeated-banner h2 {
+  font-size: 24px;
+  color: #ffc832;
+}
+
+/* 响应式 */
+@media screen and (max-width: 768px) {
+  .elite-submenu-cards { grid-template-columns: 1fr; }
+  .gym-leader-grid { grid-template-columns: 1fr; }
+}

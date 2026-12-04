@@ -142,6 +142,27 @@ const ChallengeMode = {
         .filter(p => p.currentHP > 0)
         .map(p => p.id);
       window.GameData.recordWin(survivorIds);
+
+      // 道馆挑战成功 → 授予徽章
+      if (state.mode === 'gym') {
+        const npc = state.npcs[0];
+        if (npc && npc.trainer.badge) {
+          window.GameData.grantBadge(state.playerNum, npc.trainer.badge);
+        }
+      }
+
+      // 四天王挑战成功 → 记录击败进度
+      if (state.mode === 'elitefour') {
+        const npc = state.npcs[0];
+        if (npc) {
+          window.GameData.recordEliteFourDefeat(state.playerNum, npc.trainer.name);
+        }
+      }
+
+      // 小茂挑战成功 → 记录通关
+      if (state.mode === 'rival') {
+        window.GameData.recordRivalDefeat(state.playerNum);
+      }
     }
 
     // 记录战斗历史
@@ -154,6 +175,9 @@ const ChallengeMode = {
       npcsDefeated: result.npcsDefeated,
       totalNPCs: result.totalNPCs,
       battlesPlayed: result.battlesPlayed,
+      playerName: state.playerName,
+      npcName: state.npcs[0]?.trainer?.name,
+      npcSprite: state.npcs[0]?.trainer?.sprite,
     });
   },
 

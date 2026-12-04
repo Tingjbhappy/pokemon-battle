@@ -4,6 +4,8 @@ const GameData = {
   // ====== 1. 战斗记录（localStorage 持久化） ======
   RECORD_KEY: 'pokemon_battle_records',
   WIN_KEY: 'pokemon_win_counts',
+  BADGE_KEY: 'pokemon_badges',           // 徽章记录: { playerNum: [badgeName, ...] }
+  CHALLENGE_KEY: 'pokemon_challenge_progress',  // 挑战进度: { playerNum: { elite4Defeated: [...], rivalDefeated: bool } }
 
   // 获取所有战斗记录
   getRecords() {
@@ -44,6 +46,76 @@ const GameData = {
     try {
       return JSON.parse(localStorage.getItem(this.WIN_KEY) || '{}');
     } catch { return {}; }
+  },
+
+  // ====== 2b. 徽章与挑战进度数据库 ======
+  // 获取所有玩家的徽章数据
+  getAllBadges() {
+    try {
+      return JSON.parse(localStorage.getItem(this.BADGE_KEY) || '{}');
+    } catch { return {}; }
+  },
+
+  // 获取指定玩家的徽章列表
+  getBadges(playerNum) {
+    const all = this.getAllBadges();
+    return all[playerNum] || [];
+  },
+
+  // 授予玩家徽章
+  grantBadge(playerNum, badgeName) {
+    const all = this.getAllBadges();
+    if (!all[playerNum]) all[playerNum] = [];
+    if (!all[playerNum].includes(badgeName)) {
+      all[playerNum].push(badgeName);
+      localStorage.setItem(this.BADGE_KEY, JSON.stringify(all));
+    }
+  },
+
+  // 检查玩家是否拥有指定徽章
+  hasBadge(playerNum, badgeName) {
+    return this.getBadges(playerNum).includes(badgeName);
+  },
+
+  // 检查玩家是否已获得全部8个道馆徽章
+  hasAllGymBadges(playerNum) {
+    const badges = this.getBadges(playerNum);
+    const required = this.GYM_LEADERS.map(g => g.badge);
+    return required.every(b => badges.includes(b));
+  },
+
+  // 获取挑战进度
+  getChallengeProgress(playerNum) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.CHALLENGE_KEY) || '{}');
+      return all[playerNum] || { elite4Defeated: [], rivalDefeated: false };
+    } catch { return { elite4Defeated: [], rivalDefeated: false }; }
+  },
+
+  // 记录四天王击败进度
+  recordEliteFourDefeat(playerNum, eliteName) {
+    const all = JSON.parse(localStorage.getItem(this.CHALLENGE_KEY) || '{}');
+    if (!all[playerNum]) all[playerNum] = { elite4Defeated: [], rivalDefeated: false };
+    if (!all[playerNum].elite4Defeated) all[playerNum].elite4Defeated = [];
+    if (!all[playerNum].elite4Defeated.includes(eliteName)) {
+      all[playerNum].elite4Defeated.push(eliteName);
+      localStorage.setItem(this.CHALLENGE_KEY, JSON.stringify(all));
+    }
+  },
+
+  // 记录小茂击败
+  recordRivalDefeat(playerNum) {
+    const all = JSON.parse(localStorage.getItem(this.CHALLENGE_KEY) || '{}');
+    if (!all[playerNum]) all[playerNum] = { elite4Defeated: [], rivalDefeated: false };
+    all[playerNum].rivalDefeated = true;
+    localStorage.setItem(this.CHALLENGE_KEY, JSON.stringify(all));
+  },
+
+  // 检查四天王是否全部击败
+  isAllEliteFourDefeated(playerNum) {
+    const progress = this.getChallengeProgress(playerNum);
+    const required = this.ELITE_FOUR.map(e => e.name);
+    return required.every(n => progress.elite4Defeated.includes(n));
   },
 
   // ====== 3. 精灵档位划分（按种族值总和） ======
@@ -153,6 +225,78 @@ const GameData = {
     { sprite: 'agatha',    name: '菊子',     typePref: 'Ghost' },
     { sprite: 'lance',     name: '阿渡',     typePref: 'Dragon' },
   ],
+
+  // 最终对手：小茂（劲敌）
+  RIVAL: {
+    sprite: 'blue_3',
+    name: '小茂',
+    typePref: null,
+  },
+
+  // 道馆馆主固定队伍（火红叶绿原版代表性精灵）
+  GYM_LEADER_TEAMS: {
+    brock:    [74, 95, 41],              // 小刚: 小拳石, 大岩蛇, 超音蝠
+    misty:    [120, 121],                // 小霞: 海星星, 宝石海星
+    lt_surge: [26, 100, 25],             // 马志士: 雷丘, 霹雳电球, 皮卡丘
+    erika:    [71, 114, 69],             // 莉佳: 大食花, 蔓藤怪, 喇叭芽
+    koga:     [89, 110, 109],            // 阿桔: 臭臭泥, 双弹瓦斯, 瓦斯弹
+    sabrina:  [64, 65, 122],             // 娜姿: 勇基拉, 胡地, 魔墙人偶
+    blaine:   [38, 59, 58],              // 夏伯: 九尾, 风速狗, 卡蒂狗
+    giovanni: [51, 34, 31, 112],         // 坂木: 三地鼠, 尼多王, 尼多后, 钻角犀兽
+  },
+
+  // 四天王固定队伍
+  ELITE_FOUR_TEAMS: {
+    lorelei:  [87, 91, 80, 124, 131],    // 科拿: 白海狮, 刺甲贝, 呆壳兽, 迷唇姐, 拉普拉斯
+    bruno:    [68, 95, 57, 106],         // 希巴: 怪力, 大岩蛇, 火暴猴, 飞腿郎
+    agatha:   [94, 42, 93, 24],          // 菊子: 耿鬼, 大嘴蝠, 鬼斯通, 阿柏怪
+    lance:    [149, 148, 147, 130],      // 阿渡: 快龙, 哈克龙, 迷你龙, 暴鲤龙
+  },
+
+  // 小茂固定队伍
+  RIVAL_TEAM: [6, 59, 65, 143, 18, 112],  // 小茂: 喷火龙, 风速狗, 胡地, 卡比兽, 比雕, 钻甲犀牛
+
+  // 生成道馆馆主队伍（使用固定队伍+等级调整）
+  generateGymLeaderTeam(gymLeader, playerPowerTotal) {
+    const ids = this.GYM_LEADER_TEAMS[gymLeader.sprite] || [];
+    const team = ids.map(id => {
+      const pokemon = window.PokemonData.createPokemon(id);
+      if (pokemon) {
+        // 道馆馆主等级固定为困难级别+5
+        this.applyLevelAdjust(pokemon, pokemon.level + 5);
+      }
+      return pokemon;
+    }).filter(p => p !== null);
+    return team;
+  },
+
+  // 生成四天王队伍
+  generateEliteFourTeam(eliteMember, playerPowerTotal) {
+    const ids = this.ELITE_FOUR_TEAMS[eliteMember.sprite] || [];
+    const team = ids.map(id => {
+      const pokemon = window.PokemonData.createPokemon(id);
+      if (pokemon) {
+        // 四天王等级最高+10
+        this.applyLevelAdjust(pokemon, pokemon.level + 10);
+      }
+      return pokemon;
+    }).filter(p => p !== null);
+    return team;
+  },
+
+  // 生成小茂队伍
+  generateRivalTeam(playerPowerTotal) {
+    const ids = this.RIVAL_TEAM;
+    const team = ids.map(id => {
+      const pokemon = window.PokemonData.createPokemon(id);
+      if (pokemon) {
+        // 小茂等级最高+15
+        this.applyLevelAdjust(pokemon, pokemon.level + 15);
+      }
+      return pokemon;
+    }).filter(p => p !== null);
+    return team;
+  },
 
   // 获取NPC立绘路径
   getNpcSprite(spriteName) {

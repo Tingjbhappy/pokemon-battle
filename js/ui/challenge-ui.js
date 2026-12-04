@@ -366,13 +366,48 @@ const ChallengeUI = {
 
     cm.recordChallengeResult();
 
+    // 根据模式生成特殊提示
+    let specialBanner = '';
+    let specialTitle = result.victory ? '挑战成功！' : '挑战失败';
+
+    if (result.victory) {
+      if (state.mode === 'gym') {
+        const npc = state.npcs[0];
+        if (npc && npc.trainer.badge) {
+          const badgeName = npc.trainer.badge;
+          specialBanner = `
+            <div class="badge-earned-banner">
+              <img src="assets/badges/${badgeName}.png" alt="${badgeName}" class="badge-earned-img">
+              <p>获得了 ${npc.trainer.name} 的徽章！</p>
+            </div>
+          `;
+          specialTitle = `击败了 ${npc.trainer.name}！`;
+        }
+      } else if (state.mode === 'elitefour') {
+        const npc = state.npcs[0];
+        specialTitle = `击败了 ${npc.trainer.name}！`;
+        const allDefeated = window.GameData.isAllEliteFourDefeated(state.playerNum);
+        if (allDefeated) {
+          specialBanner = `<div class="badge-earned-banner"><p>🎉 全部四天王已击败！小茂已解锁！</p></div>`;
+        }
+      } else if (state.mode === 'rival') {
+        specialTitle = '击败了小茂！';
+        specialBanner = `
+          <div class="rival-defeated-banner">
+            <h2>🎉 恭喜你获得最强小精灵训练师称号！ 🎉</h2>
+          </div>
+        `;
+      }
+    }
+
     this.battleScreen.style.display = 'none';
     document.getElementById('result-overlay').style.display = 'none';
     this.betweenScreen.style.display = 'flex';
     this.betweenScreen.innerHTML = `
       <div class="final-result challenge-final">
         <div class="final-winner">
-          <h1>${result.victory ? '挑战成功！' : '挑战失败'}</h1>
+          <h1>${specialTitle}</h1>
+          ${specialBanner}
         </div>
         <div class="final-stats">
           <p>击败了 ${result.npcsDefeated} / ${result.totalNPCs} 位训练家</p>
@@ -407,6 +442,8 @@ const ChallengeUI = {
         </div>
         <div class="challenge-final-buttons">
           <button id="challenge-records-btn" class="restart-btn">查看战斗记录</button>
+          ${(state.mode === 'gym') ? `<button id="back-to-gym-btn" class="restart-btn">返回道馆选择</button>` : ''}
+          ${(state.mode === 'elitefour' || state.mode === 'rival') ? `<button id="back-to-elitefour-btn" class="restart-btn">返回四天王选择</button>` : ''}
           <button id="back-to-mode-btn" class="restart-btn">返回模式选择</button>
         </div>
       </div>
@@ -415,6 +452,25 @@ const ChallengeUI = {
     document.getElementById('back-to-mode-btn').addEventListener('click', () => {
       this.backToModeSelect();
     });
+
+    const backToGymBtn = document.getElementById('back-to-gym-btn');
+    if (backToGymBtn) {
+      backToGymBtn.addEventListener('click', () => {
+        this.betweenScreen.style.display = 'none';
+        window.ChallengeMode.reset();
+        window.ModeUI.showGymSelectScreen(state.playerNum);
+      });
+    }
+
+    const backToEliteFourBtn = document.getElementById('back-to-elitefour-btn');
+    if (backToEliteFourBtn) {
+      backToEliteFourBtn.addEventListener('click', () => {
+        this.betweenScreen.style.display = 'none';
+        window.ChallengeMode.reset();
+        window.ModeUI.showEliteFourSelectScreen(state.playerNum);
+      });
+    }
+
     document.getElementById('challenge-records-btn').addEventListener('click', () => {
       this.showHistoryRecords();
     });
@@ -429,6 +485,8 @@ const ChallengeUI = {
   backToModeSelect() {
     window.ChallengeMode.reset();
     this.betweenScreen.style.display = 'none';
+    // 隐藏所有动态创建的screen
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('mode-screen').classList.add('active');
     document.getElementById('mode-back-btn').style.display = 'none';
 

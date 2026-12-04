@@ -51,12 +51,336 @@ const ModeUI = {
 
     if (mode === 'trainer' || mode === 'elite') {
       // 挑战模式：先选玩家
-      this.showPlayerSelect(mode);
+      if (mode === 'elite') {
+        this.showEliteSubmenu();
+      } else {
+        this.showPlayerSelect(mode);
+      }
       return;
     }
   },
 
-  // === PvP模式：同屏展示双方6个队伍 ===
+  // === 精英训练家子菜单：选择道馆馆主或四天王 ===
+  showEliteSubmenu() {
+    this.modeScreen.classList.remove('active');
+
+    let screen = document.getElementById('elite-submenu-screen');
+    if (!screen) {
+      screen = document.createElement('div');
+      screen.id = 'elite-submenu-screen';
+      screen.className = 'screen elite-submenu';
+      document.getElementById('app').insertBefore(screen, this.selectScreen);
+    }
+    this.eliteSubmenuScreen = screen;
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+
+    screen.innerHTML = `
+      <div class="elite-submenu-container">
+        <div class="elite-submenu-header">
+          <button class="back-btn" id="elite-submenu-back">← 返回模式选择</button>
+          <h1 class="elite-submenu-title">挑战精英训练家</h1>
+        </div>
+        <p class="elite-submenu-hint">选择挑战目标</p>
+        <div class="elite-submenu-cards">
+          <div class="elite-submenu-card" id="elite-choice-gym">
+            <div class="elite-submenu-icon elite-icon-gym"></div>
+            <div class="elite-submenu-card-body">
+              <h2>道馆馆主</h2>
+              <p>挑战8位道馆馆主，赢取徽章</p>
+            </div>
+          </div>
+          <div class="elite-submenu-card" id="elite-choice-elitefour">
+            <div class="elite-submenu-icon elite-icon-elitefour"></div>
+            <div class="elite-submenu-card-body">
+              <h2>四天王</h2>
+              <p>闯关四天王，挑战冠军小茂</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('elite-submenu-back').onclick = () => {
+      screen.classList.remove('active');
+      this.modeScreen.classList.add('active');
+    };
+
+    document.getElementById('elite-choice-gym').onclick = () => {
+      this.eliteSubmenuMode = 'gym';
+      this.showPlayerSelect('gym');
+    };
+
+    document.getElementById('elite-choice-elitefour').onclick = () => {
+      this.eliteSubmenuMode = 'elitefour';
+      // 检查是否已解锁（需全部道馆徽章）
+      // 解锁检查在选玩家后进行
+      this.showPlayerSelect('elitefour');
+    };
+  },
+
+  // === 道馆馆主选择页面 ===
+  showGymSelectScreen(playerNum) {
+    const badges = window.GameData.getBadges(playerNum);
+    const gymLeaders = window.GameData.GYM_LEADERS;
+
+    let screen = document.getElementById('gym-select-screen');
+    if (!screen) {
+      screen = document.createElement('div');
+      screen.id = 'gym-select-screen';
+      screen.className = 'screen gym-select';
+      document.getElementById('app').insertBefore(screen, this.selectScreen);
+    }
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+
+    const trainerImg = playerNum === 1
+      ? 'assets/trainers/trainer-male.png?v=2'
+      : 'assets/trainers/trainer-female.png?v=2';
+    const trainerName = playerNum === 1 ? '超' : '图南';
+
+    screen.innerHTML = `
+      <div class="gym-select-container">
+        <div class="gym-select-header">
+          <button class="back-btn" id="gym-select-back">← 返回</button>
+          <h1 class="gym-select-title">挑战道馆馆主</h1>
+          <div class="gym-select-player">
+            <div class="gym-player-sprite" style="background-image: url('${trainerImg}')"></div>
+            <span>玩家${playerNum} · ${trainerName}</span>
+          </div>
+        </div>
+        <div class="gym-leader-grid">
+          ${gymLeaders.map((leader, i) => {
+            const hasBadge = badges.includes(leader.badge);
+            const portrait = window.GameData.getNpcSprite(leader.sprite);
+            const teamIds = window.GameData.GYM_LEADER_TEAMS[leader.sprite] || [];
+            const teamPreview = teamIds.slice(0, 5).map(id => {
+              const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+              return data ? `<div class="gym-leader-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
+            }).join('');
+            return `
+              <div class="gym-leader-card ${hasBadge ? 'defeated' : ''}" data-gym-index="${i}">
+                <div class="gym-leader-portrait" style="background-image: url('${portrait}')"></div>
+                <div class="gym-leader-info">
+                  <h3>${leader.name}</h3>
+                  <span class="gym-leader-type">${leader.typePref || '一般'}属性</span>
+                  <div class="gym-leader-team-preview">${teamPreview}</div>
+                  ${hasBadge
+                    ? `<div class="gym-badge-obtained"><img src="assets/badges/${leader.badge}.png" alt="${leader.badge}"><span>已获得徽章</span></div>`
+                    : `<div class="gym-badge-locked"><div class="badge-placeholder">?</div><span>未获得</span></div>`
+                  }
+                </div>
+                <button class="gym-challenge-btn" data-gym-index="${i}" ${hasBadge ? 'disabled' : ''}>
+                  ${hasBadge ? '✓ 已击败' : '挑战'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('gym-select-back').onclick = () => {
+      screen.classList.remove('active');
+      this.showPlayerSelect('gym');
+    };
+
+    screen.querySelectorAll('.gym-challenge-btn:not([disabled])').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.gymIndex);
+        const leader = gymLeaders[idx];
+        this.startGymChallenge(playerNum, leader);
+      };
+    });
+
+    screen.querySelectorAll('.gym-leader-card:not(.defeated)').forEach(card => {
+      card.onclick = () => {
+        const idx = parseInt(card.dataset.gymIndex);
+        const leader = gymLeaders[idx];
+        this.startGymChallenge(playerNum, leader);
+      };
+    });
+  },
+
+  // 开始道馆挑战
+  startGymChallenge(playerNum, gymLeader) {
+    // 加载玩家队伍（使用第一个有精灵的预设）
+    let playerTeam = null;
+    for (let slot = 0; slot < 3; slot++) {
+      const team = this.loadTeamFromStorage(playerNum, slot);
+      if (team.length > 0) { playerTeam = team; break; }
+    }
+    if (!playerTeam || playerTeam.length === 0) {
+      if (window.SelectUI) SelectUI.showToast('请先在图鉴模式中编辑队伍');
+      return;
+    }
+
+    // 生成馆主队伍
+    const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
+    const gymTeam = window.GameData.generateGymLeaderTeam(gymLeader, playerPower);
+
+    // 关闭道馆选择页
+    document.getElementById('gym-select-screen').classList.remove('active');
+
+    // 设置挑战模式
+    const npc = {
+      trainer: gymLeader,
+      difficulty: 'hard',
+      team: gymTeam,
+      alive: gymTeam.map(p => JSON.parse(JSON.stringify(p))),
+      currentNPC: null,
+      defeated: false,
+    };
+
+    window.ChallengeMode._buildChallengeState('gym', playerTeam, [npc]);
+    window.ChallengeUI.showChallengeBetweenScreen();
+  },
+
+  // === 四天王选择页面 ===
+  showEliteFourSelectScreen(playerNum) {
+    // 检查是否已解锁
+    if (!window.GameData.hasAllGymBadges(playerNum)) {
+      const obtained = window.GameData.getBadges(playerNum).length;
+      if (window.SelectUI) {
+        SelectUI.showToast(`需要获得全部8个道馆徽章才能挑战四天王（当前${obtained}/8）`);
+      }
+      this.showPlayerSelect('elitefour');
+      return;
+    }
+
+    const progress = window.GameData.getChallengeProgress(playerNum);
+    const eliteFour = window.GameData.ELITE_FOUR;
+    const rival = window.GameData.RIVAL;
+    const allEliteDefeated = window.GameData.isAllEliteFourDefeated(playerNum);
+    const rivalDefeated = progress.rivalDefeated;
+
+    let screen = document.getElementById('elite-four-select-screen');
+    if (!screen) {
+      screen = document.createElement('div');
+      screen.id = 'elite-four-select-screen';
+      screen.className = 'screen elite-four-select';
+      document.getElementById('app').insertBefore(screen, this.selectScreen);
+    }
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+
+    const trainerImg = playerNum === 1
+      ? 'assets/trainers/trainer-male.png?v=2'
+      : 'assets/trainers/trainer-female.png?v=2';
+    const trainerName = playerNum === 1 ? '超' : '图南';
+
+    const renderCard = (sprite, name, typePref, defeated, teamIds, isRival) => {
+      const portrait = window.GameData.getNpcSprite(sprite);
+      const teamPreview = teamIds.slice(0, 5).map(id => {
+        const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+        return data ? `<div class="gym-leader-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
+      }).join('');
+      const locked = isRival && !allEliteDefeated;
+      return `
+        <div class="gym-leader-card ${defeated ? 'defeated' : ''} ${locked ? 'card-locked' : ''}" >
+          <div class="gym-leader-portrait" style="background-image: url('${portrait}')"></div>
+          <div class="gym-leader-info">
+            <h3>${name}${isRival ? ' <span class="rival-tag">最终BOSS</span>' : ''}</h3>
+            <span class="gym-leader-type">${typePref || '一般'}属性</span>
+            <div class="gym-leader-team-preview">${teamPreview}</div>
+            ${defeated
+              ? `<div class="gym-badge-obtained"><span>✓ 已击败</span></div>`
+              : locked
+                ? `<div class="gym-badge-locked"><div class="badge-placeholder">🔒</div><span>需先击败四天王</span></div>`
+                : `<div class="gym-badge-locked"><div class="badge-placeholder">?</div><span>未挑战</span></div>`
+            }
+          </div>
+          <button class="gym-challenge-btn" data-name="${name}" data-sprite="${sprite}" data-is-rival="${isRival}" ${defeated || locked ? 'disabled' : ''}>
+            ${defeated ? '✓ 已击败' : locked ? '🔒 锁定' : '挑战'}
+          </button>
+        </div>
+      `;
+    };
+
+    const rivalTeamIds = window.GameData.RIVAL_TEAM;
+
+    screen.innerHTML = `
+      <div class="gym-select-container">
+        <div class="gym-select-header">
+          <button class="back-btn" id="elite-four-back">← 返回</button>
+          <h1 class="gym-select-title">挑战四天王</h1>
+          <div class="gym-select-player">
+            <div class="gym-player-sprite" style="background-image: url('${trainerImg}')"></div>
+            <span>玩家${playerNum} · ${trainerName}</span>
+          </div>
+        </div>
+        <div class="gym-leader-grid">
+          ${eliteFour.map(e => {
+            const teamIds = window.GameData.ELITE_FOUR_TEAMS[e.sprite] || [];
+            const defeated = progress.elite4Defeated.includes(e.name);
+            return renderCard(e.sprite, e.name, e.typePref, defeated, teamIds, false);
+          }).join('')}
+          ${renderCard(rival.sprite, rival.name, rival.typePref, rivalDefeated, rivalTeamIds, true)}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('elite-four-back').onclick = () => {
+      screen.classList.remove('active');
+      this.showPlayerSelect('elitefour');
+    };
+
+    screen.querySelectorAll('.gym-challenge-btn:not([disabled])').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const name = btn.dataset.name;
+        const sprite = btn.dataset.sprite;
+        const isRival = btn.dataset.isRival === 'true';
+        this.startEliteFourChallenge(playerNum, name, sprite, isRival);
+      };
+    });
+  },
+
+  // 开始四天王/小茂挑战
+  startEliteFourChallenge(playerNum, name, sprite, isRival) {
+    // 加载玩家队伍
+    let playerTeam = null;
+    for (let slot = 0; slot < 3; slot++) {
+      const team = this.loadTeamFromStorage(playerNum, slot);
+      if (team.length > 0) { playerTeam = team; break; }
+    }
+    if (!playerTeam || playerTeam.length === 0) {
+      if (window.SelectUI) SelectUI.showToast('请先在图鉴模式中编辑队伍');
+      return;
+    }
+
+    const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
+    let npcTeam;
+    let trainerDef;
+
+    if (isRival) {
+      npcTeam = window.GameData.generateRivalTeam(playerPower);
+      trainerDef = window.GameData.RIVAL;
+    } else {
+      const eliteMember = window.GameData.ELITE_FOUR.find(e => e.sprite === sprite);
+      npcTeam = window.GameData.generateEliteFourTeam(eliteMember, playerPower);
+      trainerDef = eliteMember;
+    }
+
+    // 关闭选择页
+    document.getElementById('elite-four-select-screen').classList.remove('active');
+
+    const npc = {
+      trainer: trainerDef,
+      difficulty: 'hard',
+      team: npcTeam,
+      alive: npcTeam.map(p => JSON.parse(JSON.stringify(p))),
+      currentNPC: null,
+      defeated: false,
+    };
+
+    window.ChallengeMode._buildChallengeState(isRival ? 'rival' : 'elitefour', playerTeam, [npc]);
+    window.ChallengeUI.showChallengeBetweenScreen();
+  },
   async showPvpTeamOverview() {
     this.modeScreen.classList.remove('active');
     this._pvpReady = { p1: false, p2: false };
@@ -351,6 +675,39 @@ const ModeUI = {
       this.dexSelectedPlayer = 2;
       this.showDexTeamSelect(2);
     };
+
+    // 渲染玩家徽章
+    this.renderDexBadges();
+  },
+
+  // 渲染图鉴页面的玩家徽章
+  renderDexBadges() {
+    for (let playerNum = 1; playerNum <= 2; playerNum++) {
+      const container = document.getElementById(`dex-badges-${playerNum}`);
+      if (!container) continue;
+
+      const badges = window.GameData.getBadges(playerNum);
+      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
+      const progress = window.GameData.getChallengeProgress(playerNum);
+
+      let html = '<div class="badges-row">';
+      for (const badgeName of allBadges) {
+        const obtained = badges.includes(badgeName);
+        if (obtained) {
+          html += `<img class="badge-icon badge-obtained" src="assets/badges/${badgeName}.png" alt="${badgeName}">`;
+        } else {
+          html += `<div class="badge-icon badge-locked"></div>`;
+        }
+      }
+      html += '</div>';
+
+      // 四天王/小茂进度
+      const eliteProgress = window.GameData.isAllEliteFourDefeated(playerNum) ? '✓ 四天王全胜' : `${progress.elite4Defeated.length}/4 四天王`;
+      const rivalProgress = progress.rivalDefeated ? '✓ 最强训练师' : '未通关';
+      html += `<div class="challenge-progress-info"><span>${eliteProgress}</span> · <span>${rivalProgress}</span></div>`;
+
+      container.innerHTML = html;
+    }
   },
 
   // 图鉴模式：选队伍步骤
@@ -443,7 +800,9 @@ const ModeUI = {
     const modeLabels = {
       pvp: '玩家对战',
       trainer: '挑战普通训练家',
-      elite: '挑战四天王',
+      elite: '挑战精英训练家',
+      gym: '挑战道馆馆主',
+      elitefour: '挑战四天王',
     };
     const modeLabel = modeLabels[mode] || '挑战';
 
@@ -492,8 +851,18 @@ const ModeUI = {
     this.challengePlayer = playerNum;
     this.currentMode = mode;
 
-    // 预生成NPC（挑战模式）
-    if (mode !== 'pvp' && window.ChallengeUI) {
+    // 道馆/四天王模式：直接进入选择页面
+    if (mode === 'gym') {
+      this.showGymSelectScreen(playerNum);
+      return;
+    }
+    if (mode === 'elitefour') {
+      this.showEliteFourSelectScreen(playerNum);
+      return;
+    }
+
+    // 预生成NPC（仅普通训练家挑战模式）
+    if (mode === 'trainer' && window.ChallengeUI) {
       ChallengeUI.preGenerateNPCs(mode);
     }
 
@@ -552,7 +921,9 @@ const ModeUI = {
     const modeLabels = {
       pvp: '玩家对战',
       trainer: '挑战普通训练家',
-      elite: '挑战四天王',
+      elite: '挑战精英训练家',
+      gym: '挑战道馆馆主',
+      elitefour: '挑战四天王',
     };
     const modeLabel = modeLabels[mode] || '';
 
