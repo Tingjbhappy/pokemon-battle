@@ -1038,14 +1038,7 @@ const SelectUI = {
     // 天气继承(如果还有回合)
     gs.weather = null;
 
-    // PvP发放经验（双方各0.5）
-    if (gs.p1Team && gs.p1Team.length > 0) {
-      window.GameData.grantBattleExp(1, gs.p1Team, 'pvp');
-    }
-    if (gs.p2Team && gs.p2Team.length > 0) {
-      window.GameData.grantBattleExp(2, gs.p2Team, 'pvp');
-    }
-    
+    // PvP经验发放改为在最终胜负确定后，仅给胜方精灵发放
     // 检查胜负
     if (gs.p1Alive.every(p => p.currentHP <= 0)) {
       this.showFinalResult('P2');
@@ -1071,12 +1064,18 @@ const SelectUI = {
     const winnerGender = winnerIsP1 ? gs.p1Gender : gs.p2Gender;
     const winnerSprite = winnerGender === 'male' ? 'trainer-male.png?v=2' : 'trainer-female.png?v=2';
 
-    // 记录胜方存活精灵的胜场（同步到数据库）
+    // 记录胜方存活精灵的胜场+发放经验（同步到数据库）
     if (window.GameData) {
       const winnerTeam = winnerIsP1 ? gs.p1Team : gs.p2Team;
       const winnerAliveIds = winnerTeam.filter(p => p.currentHP > 0).map(p => p.id);
       if (winnerAliveIds.length > 0) {
+        // 记录胜场
         window.GameData.recordWin(winnerAliveIds);
+        // 仅给胜方存活精灵发放经验（经验按playerNum-pokemonId存储，天然覆盖该玩家所有队伍中的同只精灵）
+        const winnerNum = winnerIsP1 ? 1 : 2;
+        for (const pokemonId of winnerAliveIds) {
+          window.GameData.addExp(winnerNum, pokemonId, 0.5);
+        }
       }
     }
 
@@ -1137,20 +1136,10 @@ const SelectUI = {
           </div>
         </div>
         <div class="final-result-buttons">
-          <button id="back-to-select-btn" class="restart-btn">返回选机界面</button>
-          <button id="final-to-dex-btn" class="restart-btn dex-btn">前往图鉴进化</button>
-          <button id="final-to-mode-btn" class="restart-btn">返回模式选择</button>
+          <button id="final-to-mode-btn" class="restart-btn">返回首页</button>
         </div>
       </div>
     `;
-    document.getElementById('back-to-select-btn').addEventListener('click', () => {
-      this.resetToSelectScreen();
-    });
-    document.getElementById('final-to-dex-btn').addEventListener('click', () => {
-      this.betweenScreen.style.display = 'none';
-      if (window.AudioManager) AudioManager.stopBGM();
-      window.ModeUI.selectMode('dex');
-    });
     document.getElementById('final-to-mode-btn').addEventListener('click', () => {
       this.betweenScreen.style.display = 'none';
       const overlay = document.getElementById('result-overlay');
