@@ -1,6 +1,6 @@
 // === 入口文件 ===
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   if (window.ModeUI) ModeUI.init();
   if (window.SelectUI) SelectUI.init();
   if (window.ChallengeUI) ChallengeUI.init();
@@ -11,20 +11,20 @@ window.addEventListener('DOMContentLoaded', () => {
     SpriteAnimator.init();
   }
 
-  // === DEBUG: 设置玩家2小火龙经验到可进化门槛-0.3，方便测试进化链路 ===
-  // 小火龙(id:4) 进化门槛16，设置经验为15.7，一场PvP(0.5经验)后即可触发进化
-  if (window.GameData && window.SelectUI) {
-    // 确保玩家2预设0队伍中有小火龙
-    const key = SelectUI.getPresetKey(2, 0);
-    const raw = localStorage.getItem(key);
-    let ids = [];
-    if (raw) { try { ids = JSON.parse(raw); } catch {} }
-    if (!ids.includes(4)) {
-      ids.unshift(4);
-      localStorage.setItem(key, JSON.stringify(ids));
+  // 启动时从云端同步经验数据到本地（避免新设备/新浏览器打开时经验显示为0）
+  if (window.TeamSync && TeamSync.downloadExpData) {
+    try {
+      const result = await TeamSync.downloadExpData();
+      if (result.success && result.expData) {
+        const localRaw = localStorage.getItem('pokemon_exp_data') || '{}';
+        const localExp = JSON.parse(localRaw);
+        // 云端数据覆盖本地空值；若本地已有值，保留本地（防止覆盖未同步的最新数据）
+        const merged = { ...result.expData, ...localExp };
+        localStorage.setItem('pokemon_exp_data', JSON.stringify(merged));
+        console.log('[SYNC] 经验数据已从云端同步', merged);
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步经验数据失败:', e);
     }
-    // 设置玩家2小火龙经验为 15.7 (门槛16 - 0.3)
-    GameData.setExp(2, 4, 15.7);
-    console.log('[DEBUG] 玩家2小火龙经验已设为15.7，门槛16，一场PvP后即可进化');
   }
 });
