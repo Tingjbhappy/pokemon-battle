@@ -297,6 +297,13 @@ const ChallengeUI = {
       npc.defeated = true;
       state.victories++;
 
+      // 每击败一个NPC立即发放对应难度经验（即使后续挑战失败也保留）
+      if (state.playerTeam && state.playerTeam.length > 0) {
+        this._expResults = window.GameData.grantBattleExp(
+          state.playerNum, state.playerTeam, state.mode, npc.difficulty
+        );
+      }
+
       if (state.currentNPCIndex + 1 >= state.npcs.length) {
         this.showChallengeFinalResult();
         return;
@@ -375,15 +382,7 @@ const ChallengeUI = {
 
     cm.recordChallengeResult();
 
-    // 仅挑战成功时给存活精灵发放经验（失败/放弃不加经验）
-    if (result.victory && state.playerTeam && state.playerTeam.length > 0) {
-      this._expResults = window.GameData.grantBattleExp(
-        state.playerNum, state.playerTeam, state.mode, state.npcs[0]?.difficulty
-      );
-    } else {
-      this._expResults = null;
-    }
-
+    // 经验已在每次击败NPC时即时发放，此处不再重复
     // 根据模式生成特殊提示
     let specialBanner = '';
     let specialTitle = result.victory ? '挑战成功！' : '挑战失败';
