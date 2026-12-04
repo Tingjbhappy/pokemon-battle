@@ -233,16 +233,16 @@ const GameData = {
     typePref: null,
   },
 
-  // 道馆馆主固定队伍（火红叶绿原版代表性精灵）
+  // 道馆馆主固定队伍（火红叶绿原版配置，补全到5只）
   GYM_LEADER_TEAMS: {
-    brock:    [74, 95, 41],              // 小刚: 小拳石, 大岩蛇, 超音蝠
-    misty:    [120, 121],                // 小霞: 海星星, 宝石海星
-    lt_surge: [26, 100, 25],             // 马志士: 雷丘, 霹雳电球, 皮卡丘
-    erika:    [71, 114, 69],             // 莉佳: 大食花, 蔓藤怪, 喇叭芽
-    koga:     [89, 110, 109],            // 阿桔: 臭臭泥, 双弹瓦斯, 瓦斯弹
-    sabrina:  [64, 65, 122],             // 娜姿: 勇基拉, 胡地, 魔墙人偶
-    blaine:   [38, 59, 58],              // 夏伯: 九尾, 风速狗, 卡蒂狗
-    giovanni: [51, 34, 31, 112],         // 坂木: 三地鼠, 尼多王, 尼多后, 钻角犀兽
+    brock:    [74, 95, 41, 76, 108],         // 小刚: 小拳石, 大岩蛇, 超音蝠, 隆隆岩, 大舌头
+    misty:    [120, 121, 73, 72, 119],       // 小霞: 海星星, 宝石海星, 毒刺水母, 玛瑙水母, 金鱼王
+    lt_surge: [26, 100, 25, 101, 82],        // 马志士: 雷丘, 霹雳电球, 皮卡丘, 顽皮雷弹, 三合一磁怪
+    erika:    [71, 114, 69, 47, 46],         // 莉佳: 大食花, 蔓藤怪, 喇叭芽, 派拉斯特, 派拉斯
+    koga:     [89, 110, 109, 88, 42],        // 阿桔: 臭臭泥, 双弹瓦斯, 瓦斯弹, 臭泥, 大嘴蝠
+    sabrina:  [64, 65, 122, 97, 80],         // 娜姿: 勇基拉, 胡地, 魔墙人偶, 引梦貘人, 呆壳兽
+    blaine:   [38, 59, 58, 78, 77],          // 夏伯: 九尾, 风速狗, 卡蒂狗, 烈焰马, 小火马
+    giovanni: [51, 34, 31, 112, 105],        // 坂木: 三地鼠, 尼多王, 尼多后, 钻角犀兽, 嘎啦嘎啦
   },
 
   // 四天王固定队伍
@@ -332,41 +332,73 @@ const GameData = {
   generateNPCTeam(trainerDef, difficulty, playerPowerTotal) {
     const tiers = this.getAllTiers();
 
-    // 难度等级调整：S级在普通挑战中不出现
-    // easy:   队伍种族值偏低，等级-5
-    // normal: 队伍种族值中等，等级持平
-    // hard:   队伍种族值偏高，等级+5
-    let allowedTiers, levelAdjust;
+    // 难度→档位映射（不足时由下一级补充）
+    // easy:   D、C级精灵，等级-5
+    // normal: C、B级精灵，等级持平
+    // hard:   B、A级精灵，等级+5
+    // S级在普通挑战中不出现
+    let primaryTiers, fallbackTiers, levelAdjust;
 
     switch (difficulty) {
       case 'easy':
-        allowedTiers = ['D', 'C', 'B'];
+        primaryTiers = ['D', 'C'];
+        fallbackTiers = ['B'];     // D/C不足时由B级补充
         levelAdjust = -5;
         break;
       case 'normal':
-        allowedTiers = ['D', 'C', 'B', 'A'];
+        primaryTiers = ['C', 'B'];
+        fallbackTiers = ['D', 'A']; // C/B不足时由D或A级补充
         levelAdjust = 0;
         break;
       case 'hard':
-        allowedTiers = ['D', 'C', 'B', 'A']; // 无S级
+        primaryTiers = ['B', 'A'];
+        fallbackTiers = ['C'];     // B/A不足时由C级补充
         levelAdjust = 5;
         break;
+      default:
+        primaryTiers = ['C', 'B'];
+        fallbackTiers = ['D', 'A'];
+        levelAdjust = 0;
     }
+
+    const allowedTiers = [...primaryTiers, ...fallbackTiers];
 
     // 按属性偏好筛选
     let candidateIds = [];
     const typePref = trainerDef.typePref;
 
     if (typePref) {
-      // 先找符合属性偏好的
+      // 先找符合属性偏好+优先档位的
       candidateIds = window.PokemonData.POKEMON_DATA
         .filter(p => {
           const tier = this.getTier(p);
-          return allowedTiers.includes(tier) && p.types.some(t => t === typePref);
+          return primaryTiers.includes(tier) && p.types.some(t => t === typePref);
         })
         .map(p => p.id);
 
-      // 如果符合属性的太少，补充无属性限制的
+      // 优先档位+属性偏好不足5只，用fallback档位+属性偏好补充
+      if (candidateIds.length < 5) {
+        const extra = window.PokemonData.POKEMON_DATA
+          .filter(p => {
+            const tier = this.getTier(p);
+            return fallbackTiers.includes(tier) && p.types.some(t => t === typePref) && !candidateIds.includes(p.id);
+          })
+          .map(p => p.id);
+        candidateIds = candidateIds.concat(extra);
+      }
+
+      // 属性偏好仍不足5只，用优先档位全属性补充
+      if (candidateIds.length < 5) {
+        const extra = window.PokemonData.POKEMON_DATA
+          .filter(p => {
+            const tier = this.getTier(p);
+            return primaryTiers.includes(tier) && !candidateIds.includes(p.id);
+          })
+          .map(p => p.id);
+        candidateIds = candidateIds.concat(extra);
+      }
+
+      // 仍不足，用fallback档位全属性补充
       if (candidateIds.length < 5) {
         const extra = window.PokemonData.POKEMON_DATA
           .filter(p => {
@@ -377,10 +409,17 @@ const GameData = {
         candidateIds = candidateIds.concat(extra);
       }
     } else {
-      // 无属性偏好，全部可选
+      // 无属性偏好，优先取primary档位
       candidateIds = window.PokemonData.POKEMON_DATA
-        .filter(p => allowedTiers.includes(this.getTier(p)))
+        .filter(p => primaryTiers.includes(this.getTier(p)))
         .map(p => p.id);
+
+      if (candidateIds.length < 5) {
+        const extra = window.PokemonData.POKEMON_DATA
+          .filter(p => fallbackTiers.includes(this.getTier(p)) && !candidateIds.includes(p.id))
+          .map(p => p.id);
+        candidateIds = candidateIds.concat(extra);
+      }
     }
 
     // 随机选5只
