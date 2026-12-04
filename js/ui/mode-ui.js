@@ -1062,6 +1062,8 @@ const ModeUI = {
         btn.addEventListener('click', async () => {
           await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
           this.closePresetDialog();
+          this.challengePlayer = playerNum;
+          this.dexSelectedSlot = p.slot;  // 记住选中的队伍槽位，保存时写回正确的slot
           this.editReturnTarget = 'showcase';
           this.enterSelectScreen(mode);
         });
@@ -1071,6 +1073,8 @@ const ModeUI = {
     // "重新编辑队伍" — 进入选机界面，编辑完返回队伍展示
     document.getElementById('preset-choice-edit-btn').addEventListener('click', () => {
       this.closePresetDialog();
+      this.challengePlayer = playerNum;
+      this.dexSelectedSlot = 0;  // 默认编辑队伍1
       this.editReturnTarget = 'showcase';
       this.enterSelectScreen(mode);
     });
@@ -1087,6 +1091,8 @@ const ModeUI = {
   // 使用预设队伍并直接进入队伍展示页面
   async usePresetAndShowTeam(playerNum, preset) {
     await SelectUI.applyPreset(playerNum, preset.slot, preset.ids, false);
+    this.challengePlayer = playerNum;
+    this.dexSelectedSlot = preset.slot;
 
     const mode = this.currentMode;
     if (mode === 'pvp') {
@@ -1161,30 +1167,28 @@ const ModeUI = {
       if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
       if (startBtn) startBtn.textContent = '确认队伍';
       const playerNum = this.challengePlayer || 1;
+      const slot = this.dexSelectedSlot != null ? this.dexSelectedSlot : 0;
       if (currentPlayerEl) {
-        currentPlayerEl.textContent = `玩家${playerNum} 编辑队伍`;
+        currentPlayerEl.textContent = `玩家${playerNum} 编辑队伍${slot + 1}`;
       }
       if (startBtn) startBtn.disabled = false;
 
       if (window.SelectUI) {
-        // 加载该玩家第一个有精灵的预设队伍
+        // 加载用户在弹窗中选定的预设队伍
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
-        for (let slot = 0; slot < 3; slot++) {
-          const key = SelectUI.getPresetKey(playerNum, slot);
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            try {
-              const ids = JSON.parse(raw);
-              if (Array.isArray(ids) && ids.length > 0) {
-                for (const id of ids) {
-                  const pokemon = window.PokemonData.createPokemon(id);
-                  if (pokemon) team.push(pokemon);
-                }
-                break; // 只加载第一个有精灵的预设
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids) && ids.length > 0) {
+              for (const id of ids) {
+                const pokemon = window.PokemonData.createPokemon(id);
+                if (pokemon) team.push(pokemon);
               }
-            } catch {}
-          }
+            }
+          } catch {}
         }
         // 切换到目标玩家，同步更新左侧训练师立绘/名称
         SelectUI.switchToPlayer(playerNum);
