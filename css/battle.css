@@ -41,6 +41,62 @@
   background-image: url('../assets/bg/gym_pano_far.png');
 }
 
+/* === 初代 GBC 风格对战背景（火红/叶绿） === */
+/* GBC 原图为 4:3，使用 contain + 上下延伸填充，避免拉伸变形 */
+#battle-scene[data-terrain^="frlg-"] {
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#battle-scene[data-terrain="frlg-grass"] {
+  background-image: url('../assets/bg/frlg_grass.png');
+}
+#battle-scene[data-terrain="frlg-route"] {
+  background-image: url('../assets/bg/frlg_route.png');
+}
+#battle-scene[data-terrain="frlg-forest"] {
+  background-image: url('../assets/bg/frlg_forest.png');
+}
+#battle-scene[data-terrain="frlg-cave"] {
+  background-image: url('../assets/bg/frlg_cave.png');
+}
+#battle-scene[data-terrain="frlg-grotto"] {
+  background-image: url('../assets/bg/frlg_grotto.png');
+}
+#battle-scene[data-terrain="frlg-cavern"] {
+  background-image: url('../assets/bg/frlg_cavern.png');
+}
+#battle-scene[data-terrain="frlg-water"] {
+  background-image: url('../assets/bg/frlg_water.png');
+}
+#battle-scene[data-terrain="frlg-beach"] {
+  background-image: url('../assets/bg/frlg_beach.png');
+}
+#battle-scene[data-terrain="frlg-sand"] {
+  background-image: url('../assets/bg/frlg_sand.png');
+}
+#battle-scene[data-terrain="frlg-snow"] {
+  background-image: url('../assets/bg/frlg_snow.png');
+}
+#battle-scene[data-terrain="frlg-rock"] {
+  background-image: url('../assets/bg/frlg_rock.png');
+}
+#battle-scene[data-terrain="frlg-lava"] {
+  background-image: url('../assets/bg/frlg_lava.png');
+}
+#battle-scene[data-terrain="frlg-volcano"] {
+  background-image: url('../assets/bg/frlg_volcano.png');
+}
+#battle-scene[data-terrain="frlg-gym"] {
+  background-image: url('../assets/bg/frlg_gym.png');
+}
+#battle-scene[data-terrain="frlg-stadium"] {
+  background-image: url('../assets/bg/frlg_stadium.png');
+}
+#battle-scene[data-terrain="frlg-night"] {
+  background-image: url('../assets/bg/frlg_night.png');
+}
+
 /* 备用渐变背景(图片加载失败时的回退) */
 #battle-scene.fallback-bg {
   background: linear-gradient(180deg, #87ceeb 0%, #98d8d8 40%, #c8e6c9 100%);

@@ -43,6 +43,18 @@ const BattleUI = {
         'night': 'wild',
         'volcano': 'gym',
         'snow': 'wild',
+        // GBC 风格场景
+        'frlg-gym': 'gym',
+        'frlg-lava': 'gym',
+        'frlg-volcano': 'gym',
+        'frlg-cave': 'gym',
+        'frlg-grotto': 'gym',
+        'frlg-cavern': 'gym',
+        'frlg-rock': 'wild',
+        'frlg-night': 'wild',
+        'frlg-snow': 'wild',
+        'frlg-stadium': 'trainer',
+        'frlg-route': 'trainer',
       };
       const trackName = bgmMap[terrain] || 'wild';
       if (AudioManager.playTrack) {
@@ -55,8 +67,17 @@ const BattleUI = {
   
   // === 随机地形背景 ===
   randomizeTerrain() {
-    const terrains = ['grassland', 'forest', 'cave', 'desert', 'water', 'snow', 'volcano', 'night', 'indoor', 'gym'];
-    // 检查哪些背景图实际存在（异步预加载检测）
+    // 初代 GBC 风格场景（火红/叶绿）
+    const frlgTerrains = [
+      'frlg-grass', 'frlg-route', 'frlg-forest', 'frlg-cave', 'frlg-grotto',
+      'frlg-cavern', 'frlg-water', 'frlg-beach', 'frlg-sand', 'frlg-snow',
+      'frlg-rock', 'frlg-lava', 'frlg-volcano', 'frlg-gym', 'frlg-stadium', 'frlg-night',
+    ];
+    // 现代风格场景
+    const modernTerrains = ['grassland', 'forest', 'cave', 'desert', 'water', 'snow', 'volcano', 'night', 'indoor', 'gym'];
+    // GBC 风格占 60% 概率
+    const useFrlg = Math.random() < 0.6;
+    const terrains = useFrlg ? frlgTerrains : modernTerrains;
     const terrain = terrains[Math.floor(Math.random() * terrains.length)];
     this.battleScene.setAttribute('data-terrain', terrain);
     
@@ -288,6 +309,8 @@ const BattleUI = {
     // 构建结算画面
     let winnerHtml = '';
     let loserHtml = '';
+    let winnerPokemon = null;
+    let loserPokemon = null;
     
     if (winner === 'draw') {
       resultText.textContent = '平局！';
@@ -296,8 +319,8 @@ const BattleUI = {
       const loserName = winner === 'P1' ? window.gameState.p2Name : window.gameState.p1Name;
       resultText.textContent = `${winnerName} 获胜！`;
       
-      const winnerPokemon = winner === 'P1' ? p1Pokemon : p2Pokemon;
-      const loserPokemon = winner === 'P1' ? p2Pokemon : p1Pokemon;
+      winnerPokemon = winner === 'P1' ? p1Pokemon : p2Pokemon;
+      loserPokemon = winner === 'P1' ? p2Pokemon : p1Pokemon;
       
       // 胜者正面特写：使用精灵表 idle 动画 + 表情立绘
       // 随机选取一个正向情绪，CSS fallback 链确保图片不存在时回退

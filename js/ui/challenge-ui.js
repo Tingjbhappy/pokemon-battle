@@ -421,6 +421,17 @@ const ChallengeUI = {
     document.getElementById('result-overlay').style.display = 'none';
     this.betweenScreen.style.display = 'flex';
 
+    // 四天王全部击败 / 击败小茂时播放通关 Ending BGM
+    if (result.victory && (state.mode === 'rival' ||
+        (state.mode === 'elitefour' && window.GameData.isAllEliteFourDefeated(state.playerNum)))) {
+      if (window.AudioManager) {
+        AudioManager.stopBGM();
+        setTimeout(() => {
+          if (AudioManager.playEndingBGM) AudioManager.playEndingBGM();
+        }, 800);
+      }
+    }
+
     // 收集已展示进化提示的精灵ID（同一只精灵只保留一个进化提示）
     const evoShownIds = new Set();
 
@@ -529,20 +540,53 @@ const ChallengeUI = {
           const targetData = window.PokemonData.POKEMON_DATA.find(d => d.id === r.evolution.to);
           return targetData ? targetData.name : '?';
         }).join('、');
-        if (confirm(`您的${names}小精灵即将进化为${targetNames}！\n是否现在进入图鉴及队伍编辑确认进化？`)) {
+        this.showConfirmDialog(`您的${names}小精灵即将进化为${targetNames}！是否现在进入图鉴及队伍编辑确认进化？`, () => {
           this.betweenScreen.style.display = 'none';
           window.ChallengeMode.reset();
           // 进入图鉴模式
           window.ModeUI.selectMode('dex');
-        }
+        });
       }, 1500);
     }
   },
 
   abandonChallenge() {
-    if (confirm('确定放弃当前挑战吗？')) {
+    // 使用自定义确认弹窗（confirm 在 WebView 中可能被阻止）
+    this.showConfirmDialog('确定放弃当前挑战吗？', () => {
       this.showChallengeFinalResult();
-    }
+    });
+  },
+
+  showConfirmDialog(msg, onConfirm) {
+    // 移除已有弹窗
+    const existing = document.getElementById('custom-confirm-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'custom-confirm-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999;';
+    overlay.innerHTML = `
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:2px solid #e94560;border-radius:16px;padding:30px 40px;text-align:center;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+        <p style="color:#e2e8f0;font-size:18px;margin:0 0 24px;">${msg}</p>
+        <div style="display:flex;gap:16px;justify-content:center;">
+          <button id="confirm-yes-btn" style="padding:10px 28px;border:none;border-radius:8px;font-size:15px;cursor:pointer;background:#e94560;color:#fff;font-weight:bold;">确定</button>
+          <button id="confirm-no-btn" style="padding:10px 28px;border:none;border-radius:8px;font-size:15px;cursor:pointer;background:rgba(255,255,255,0.15);color:#e2e8f0;">取消</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      overlay.remove();
+      if (onConfirm) onConfirm();
+    });
+    document.getElementById('confirm-no-btn').addEventListener('click', () => {
+      overlay.remove();
+    });
+    // 点击遮罩关闭
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.remove();
+    });
   },
 
   backToModeSelect() {
@@ -631,10 +675,10 @@ const ChallengeUI = {
       this.showChallengeFinalResult();
     });
     document.getElementById('clear-records-btn').addEventListener('click', () => {
-      if (confirm('确定清空所有战斗记录吗？')) {
+      this.showConfirmDialog('确定清空所有战斗记录吗？', () => {
         window.GameData.clearRecords();
         this.showHistoryRecords();
-      }
+      });
     });
   },
 };

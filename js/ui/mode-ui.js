@@ -28,6 +28,20 @@ const ModeUI = {
     if (this.backBtn) {
       this.backBtn.addEventListener('click', () => this.backToMode());
     }
+
+    // 首页播放 Opening BGM（浏览器要求用户交互后才能播放）
+    if (window.AudioManager) {
+      AudioManager.init();
+      const playOpening = () => {
+        if (AudioManager.bgmEnabled && AudioManager.playOpeningBGM) {
+          AudioManager.playOpeningBGM();
+        }
+        document.removeEventListener('click', playOpening);
+        document.removeEventListener('keydown', playOpening);
+      };
+      document.addEventListener('click', playOpening);
+      document.addEventListener('keydown', playOpening);
+    }
   },
 
   selectMode(mode) {
@@ -1280,6 +1294,12 @@ const ModeUI = {
       SelectUI.currentSelectingPlayer = 1;
       SelectUI.updateSlots();
       SelectUI.switchToPlayer(1);
+    }
+
+    // 返回首页时播放 Opening BGM
+    if (window.AudioManager && AudioManager.bgmEnabled) {
+      AudioManager.stopBGM();
+      if (AudioManager.playOpeningBGM) AudioManager.playOpeningBGM();
     }
   },
 
