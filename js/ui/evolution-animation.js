@@ -32,27 +32,28 @@ window.EvolutionAnimation = {
       <style>
         @keyframes evoFlicker {
           0%   { filter: brightness(1); }
-          5%   { filter: brightness(1.5); }
-          8%   { filter: brightness(1); }
-          13%  { filter: brightness(2); }
-          16%  { filter: brightness(1); }
-          22%  { filter: brightness(2.5); }
-          25%  { filter: brightness(1); }
-          31%  { filter: brightness(3); }
-          34%  { filter: brightness(1.2); }
-          40%  { filter: brightness(3.5); }
-          43%  { filter: brightness(1.5); }
-          49%  { filter: brightness(4); }
-          52%  { filter: brightness(2); }
-          58%  { filter: brightness(5); }
-          61%  { filter: brightness(3); }
-          67%  { filter: brightness(6); }
-          70%  { filter: brightness(4); }
-          75%  { filter: brightness(8); }
-          78%  { filter: brightness(6); }
-          82%  { filter: brightness(12); }
+          3%   { filter: brightness(1.5); }
+          6%   { filter: brightness(1); }
+          10%  { filter: brightness(2); }
+          13%  { filter: brightness(1); }
+          17%  { filter: brightness(2.5); }
+          20%  { filter: brightness(1); }
+          25%  { filter: brightness(3); }
+          28%  { filter: brightness(1.2); }
+          33%  { filter: brightness(3.5); }
+          36%  { filter: brightness(1.5); }
+          41%  { filter: brightness(4); }
+          44%  { filter: brightness(2); }
+          49%  { filter: brightness(5); }
+          52%  { filter: brightness(3); }
+          57%  { filter: brightness(6); }
+          60%  { filter: brightness(4); }
+          65%  { filter: brightness(8); }
+          68%  { filter: brightness(6); }
+          73%  { filter: brightness(12); }
+          76%  { filter: brightness(10); }
+          82%  { filter: brightness(20); }
           85%  { filter: brightness(10); }
-          88%  { filter: brightness(20); }
           90%  { filter: brightness(30); opacity: 1; }
           93%  { filter: brightness(100); opacity: 0.8; }
           96%  { filter: brightness(100); opacity: 0.3; }
@@ -115,25 +116,25 @@ window.EvolutionAnimation = {
     const flashOverlay = overlay.querySelector('#evo-anim-flash');
     const textEl = overlay.querySelector('#evo-anim-text');
 
-    // 阶段1: 旧形态闪烁+变白+淡出 (3.5s)
-    spriteOld.style.animation = 'evoFlicker 3.5s ease-in forwards';
+    // 阶段1: 旧形态闪烁+变白+淡出 (5s，拉长闪烁过程)
+    spriteOld.style.animation = 'evoFlicker 5s ease-in forwards';
 
-    // 阶段2: 全屏闪光 + 新形态闪现 (2s)
+    // 阶段2: 全屏闪光 + 新形态闪现 (2.5s)
     setTimeout(() => {
-      flashOverlay.style.animation = 'flashAnim 1.5s ease-out forwards';
-      spriteNew.style.animation = 'evoReveal 2s ease-out forwards';
-    }, 3150);
+      flashOverlay.style.animation = 'flashAnim 2s ease-out forwards';
+      spriteNew.style.animation = 'evoReveal 2.5s ease-out forwards';
+    }, 4700);
 
     // 阶段3: 文字提示
     setTimeout(() => {
       textEl.textContent = `${oldName} 进化为 ${newName}！`;
       textEl.style.animation = 'evoTextFade 0.5s ease forwards';
-    }, 4600);
+    }, 6700);
 
     // 阶段4: 移除覆盖层 + 回调
     setTimeout(() => {
       overlay.remove();
       if (typeof onComplete === 'function') onComplete();
-    }, 5400);
+    }, 7800);
   }
 };

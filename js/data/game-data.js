@@ -193,13 +193,17 @@ const GameData = {
   },
 
   // ====== 2. 精灵胜率统计 ======
-  // 记录每只宝可梦的胜场（按id）
+  // 记录每只宝可梦的胜场（按id），同步到云端数据库
   recordWin(pokemonIds) {
     const wins = this.getWinCounts();
     for (const id of pokemonIds) {
       wins[id] = (wins[id] || 0) + 1;
     }
     localStorage.setItem(this.WIN_KEY, JSON.stringify(wins));
+    // 同步到云端数据库
+    if (window.TeamSync && TeamSync.uploadWinCounts) {
+      TeamSync.uploadWinCounts(wins);
+    }
   },
 
   getWinCounts() {

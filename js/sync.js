@@ -95,9 +95,50 @@ async function downloadPreset(player, slot) {
   }
 }
 
+// 上传胜场数据到云端
+async function uploadWinCounts(wins) {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { error } = await client.from('win_counts')
+      .upsert({ id: 'global', counts: JSON.stringify(wins) }, { onConflict: 'id' });
+    if (error) throw error;
+    return { success: true };
+  } catch(e) {
+    console.error('上传胜场失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取胜场数据
+async function downloadWinCounts() {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { data, error } = await client.from('win_counts')
+      .select('counts')
+      .eq('id', 'global')
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return { success: false, error: '云端无胜场数据' };
+      throw error;
+    }
+    if (!data) return { success: false, error: '云端无胜场数据' };
+    return { success: true, counts: JSON.parse(data.counts) };
+  } catch(e) {
+    console.error('拉取胜场失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // 导出全局
 window.TeamSync = {
   init: initSupabase,
   upload: uploadPreset,
   download: downloadPreset,
+  uploadWinCounts,
+  downloadWinCounts,
 };

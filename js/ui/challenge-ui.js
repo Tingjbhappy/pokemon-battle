@@ -418,6 +418,10 @@ const ChallengeUI = {
     this.battleScreen.style.display = 'none';
     document.getElementById('result-overlay').style.display = 'none';
     this.betweenScreen.style.display = 'flex';
+
+    // 收集已展示进化提示的精灵ID（同一只精灵只保留一个进化提示）
+    const evoShownIds = new Set();
+
     this.betweenScreen.innerHTML = `
       <div class="final-result challenge-final">
         <div class="final-winner">
@@ -442,14 +446,17 @@ const ChallengeUI = {
                 const expDisplay = exp.toFixed(1);
                 const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
                 const canEvolve = evoData && exp >= evoData.expLevel;
+                // 同一只精灵只在第一次出现时显示进化提示
+                const showEvoBadge = canEvolve && !evoShownIds.has(p.id);
+                if (canEvolve) evoShownIds.add(p.id);
                 const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
-                const evoBadge = canEvolve && targetData
+                const evoBadge = showEvoBadge && targetData
                   ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
                   : '';
                 return `
-                  <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
+                  <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${showEvoBadge ? 'evo-ready-pokemon' : ''}">
                     ${p.name} <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
-                    <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${expDisplay} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
+                    <span class="exp-info ${showEvoBadge ? 'can-evolve' : ''}">经验: ${expDisplay} | ${evoInfo}${showEvoBadge ? ' ⬆可进化!' : ''}</span>
                     ${evoBadge}
                   </div>
                 `;

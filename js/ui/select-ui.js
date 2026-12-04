@@ -316,12 +316,21 @@ const SelectUI = {
         for (const { playerNum: pn, slot } of affectedSlots) {
           if (window.GameData.evolvePokemon(pn, slot, oldId, newId)) {
             evolvedCount++;
+            // 同步到云端数据库（确保进化结果持久化，不仅在本次缓存中生效）
+            if (window.TeamSync) {
+              const key = this.getPresetKey(pn, slot);
+              const raw = localStorage.getItem(key);
+              if (raw) {
+                try {
+                  const ids = JSON.parse(raw);
+                  TeamSync.upload(pn, slot, ids);
+                } catch {}
+              }
+            }
           }
         }
 
         if (evolvedCount > 0) {
-          this.showToast(`${oldData.name} 进化为 ${newData.name}！(${evolvedCount}支队伍已更新)`);
-
           // 同步更新当前正在编辑的队伍（如果有）
           if (window.ModeUI) {
             const editPlayer = ModeUI.challengePlayer || playerNum;
@@ -1052,9 +1061,42 @@ const SelectUI = {
     const winnerGender = winnerIsP1 ? gs.p1Gender : gs.p2Gender;
     const winnerSprite = winnerGender === 'male' ? 'trainer-male.png?v=2' : 'trainer-female.png?v=2';
 
+    // 记录胜方存活精灵的胜场（同步到数据库）
+    if (window.GameData) {
+      const winnerTeam = winnerIsP1 ? gs.p1Team : gs.p2Team;
+      const winnerAliveIds = winnerTeam.filter(p => p.currentHP > 0).map(p => p.id);
+      if (winnerAliveIds.length > 0) {
+        window.GameData.recordWin(winnerAliveIds);
+      }
+    }
+
     this.battleScreen.style.display = 'none';
     document.getElementById('result-overlay').style.display = 'none';
     this.betweenScreen.style.display = 'flex';
+
+    // 收集已展示进化提示的精灵ID（同一只精灵只保留一个进化提示）
+    const evoShownIds = new Set();
+    const renderFinalPokemon = (p, playerNum) => {
+      const exp = window.GameData.getExp(playerNum, p.id);
+      const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
+      const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
+      const canEvolve = evoData && exp >= evoData.expLevel;
+      // 同一只精灵只在第一次出现时显示进化提示
+      const showEvoBadge = canEvolve && !evoShownIds.has(p.id);
+      if (canEvolve) evoShownIds.add(p.id);
+      const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
+      const evoBadge = showEvoBadge && targetData
+        ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
+        : '';
+      return `
+        <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${showEvoBadge ? 'evo-ready-pokemon' : ''}">
+          ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+          <span class="exp-info ${showEvoBadge ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${showEvoBadge ? ' ⬆可进化!' : ''}</span>
+          ${evoBadge}
+        </div>
+      `;
+    };
+
     this.betweenScreen.innerHTML = `
       <div class="final-result">
         <div class="final-winner">
@@ -1071,23 +1113,7 @@ const SelectUI = {
                   <div class="final-team-sprite ${p.currentHP <= 0 ? 'fainted' : 'survived'}" title="${p.name} HP:${p.currentHP}/${p.stats.maxHP}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
                 `).join('')}
               </div>
-              ${gs.p1Team.map(p => {
-                const exp = window.GameData.getExp(1, p.id);
-                const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
-                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
-                const canEvolve = evoData && exp >= evoData.expLevel;
-                const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
-                const evoBadge = canEvolve && targetData
-                  ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
-                  : '';
-                return `
-                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
-                  ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
-                  <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
-                  ${evoBadge}
-                </div>
-              `;
-              }).join('')}
+              ${gs.p1Team.map(p => renderFinalPokemon(p, 1)).join('')}
             </div>
             <div class="final-team">
               <h3>${gs.p2Name}</h3>
@@ -1096,23 +1122,7 @@ const SelectUI = {
                   <div class="final-team-sprite ${p.currentHP <= 0 ? 'fainted' : 'survived'}" title="${p.name} HP:${p.currentHP}/${p.stats.maxHP}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
                 `).join('')}
               </div>
-              ${gs.p2Team.map(p => {
-                const exp = window.GameData.getExp(2, p.id);
-                const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
-                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
-                const canEvolve = evoData && exp >= evoData.expLevel;
-                const targetData = evoData ? window.PokemonData.POKEMON_DATA.find(d => d.id === evoData.to) : null;
-                const evoBadge = canEvolve && targetData
-                  ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
-                  : '';
-                return `
-                <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${canEvolve ? 'evo-ready-pokemon' : ''}">
-                  ${p.name} — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
-                  <span class="exp-info ${canEvolve ? 'can-evolve' : ''}">经验: ${exp.toFixed(1)} | ${evoInfo}${canEvolve ? ' ⬆可进化!' : ''}</span>
-                  ${evoBadge}
-                </div>
-              `;
-              }).join('')}
+              ${gs.p2Team.map(p => renderFinalPokemon(p, 2)).join('')}
             </div>
           </div>
         </div>
