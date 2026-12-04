@@ -1038,7 +1038,6 @@ const ModeUI = {
         <h2>玩家${playerNum} · ${modeLabel}</h2>
         <p class="dialog-question">是否需要修改队伍？</p>
         <div class="preset-choice-options">
-          <button class="preset-choice-no" id="preset-choice-no-btn">否，使用现有队伍</button>
           ${presets.map(p => `
             <button class="preset-choice-yes" data-slot="${p.slot}">
               <span>使用预设${p.slot + 1}并修改</span>
@@ -1056,18 +1055,6 @@ const ModeUI = {
     `;
     document.body.appendChild(dialog);
     requestAnimationFrame(() => dialog.classList.add('show'));
-
-    // "否" — 直接进入队伍展示页面
-    document.getElementById('preset-choice-no-btn').addEventListener('click', () => {
-      this.closePresetDialog();
-      if (presets.length > 0) {
-        this.usePresetAndShowTeam(playerNum, presets[0]);
-      } else {
-        // 无预设可选，进入编辑
-        this.editReturnTarget = 'showcase';
-        this.enterSelectScreen(mode);
-      }
-    });
 
     // "使用预设N并修改" — 加载预设后进入选机界面，编辑完返回队伍展示
     presets.forEach(p => {
