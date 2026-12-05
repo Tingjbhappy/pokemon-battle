@@ -46,11 +46,46 @@ const TeamShowcaseUI = {
         opponentHtml = this.renderTeamGrid(oppTeam);
       }
     } else {
-      // 挑战模式: 对手是3个NPC
-      const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
-      if (npcs && npcs.length > 0) {
-        opponentTitle = '挑战对手';
-        opponentHtml = this.renderNPCOpponents(npcs);
+      // 挑战模式: 对手是NPC
+      if (mode === 'gym' && window.ModeUI.pendingGymLeader) {
+        // 道馆模式: 显示馆主信息
+        const leader = window.ModeUI.pendingGymLeader;
+        opponentTitle = leader.name;
+        const sprite = window.GameData.getNpcSprite(leader.sprite);
+        const teamIds = window.GameData.GYM_LEADER_TEAMS[leader.sprite] || [];
+        opponentHtml = `
+          <div class="showcase-npc-block">
+            <div class="showcase-npc-header">
+              <div class="showcase-npc-portrait" style="background-image: url('${sprite}')"></div>
+              <div>
+                <div class="showcase-npc-name">${leader.name}</div>
+                <span class="difficulty-tag difficulty-hard">困难</span>
+              </div>
+            </div>
+            <div class="showcase-npc-team">
+              ${teamIds.map(id => {
+                const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+                if (!data) return '';
+                return `
+                  <div class="showcase-pokemon npc-pokemon">
+                    <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>
+                    <div class="showcase-pokemon-info">
+                      <div class="showcase-pokemon-name">${data.name}</div>
+                      <div class="showcase-pokemon-level">Lv.??</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        // 普通训练家挑战: 对手是预生成的NPC
+        const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+        if (npcs && npcs.length > 0) {
+          opponentTitle = '挑战对手';
+          opponentHtml = this.renderNPCOpponents(npcs);
+        }
       }
     }
 
@@ -237,8 +272,36 @@ const TeamShowcaseUI = {
 
   // 开始挑战战斗
   startChallengeBattle(team) {
-    this.screen.classList.remove('active');
     const mode = window.ModeUI.getMode();
+    this.screen.classList.remove('active');
+
+    // 道馆模式: 生成馆主队伍后直接进入挑战
+    if (mode === 'gym' && window.ModeUI.pendingGymLeader) {
+      const gymLeader = window.ModeUI.pendingGymLeader;
+      window.ModeUI.pendingGymLeader = null; // 清理临时变量
+
+      const playerPower = window.GameData.getPlayerPowerTotal(team);
+      const gymTeam = window.GameData.generateGymLeaderTeam(gymLeader, playerPower);
+      if (!gymTeam || gymTeam.length === 0) {
+        if (window.SelectUI) SelectUI.showToast('馆主队伍生成失败');
+        return;
+      }
+
+      const npc = {
+        trainer: gymLeader,
+        difficulty: 'hard',
+        team: gymTeam,
+        alive: gymTeam.map(p => JSON.parse(JSON.stringify(p))),
+        currentNPC: null,
+        defeated: false,
+      };
+
+      window.ChallengeMode._buildChallengeState('gym', team, [npc]);
+      window.ChallengeUI.showChallengeBetweenScreen();
+      return;
+    }
+
+    // 普通训练家模式
     window.ChallengeUI.startChallengeFlow(mode, team);
   },
 };

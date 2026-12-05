@@ -222,41 +222,21 @@ const ModeUI = {
   // 开始道馆挑战
   startGymChallenge(playerNum, gymLeader) {
     try {
-    // 加载玩家队伍（使用第一个有精灵的预设）
-    let playerTeam = null;
-    for (let slot = 0; slot < 3; slot++) {
-      const team = this.loadTeamFromStorage(playerNum, slot);
-      if (team.length > 0) { playerTeam = team; break; }
+    // 保存馆主信息到临时变量，等玩家选完队伍后再生成馆主队伍
+    this.pendingGymLeader = gymLeader;
+    this.challengePlayer = playerNum;
+
+    // 检查是否有已存储队伍
+    const hasTeam = this.checkHasPreset(playerNum);
+    if (hasTeam) {
+      // 有预设队伍 → 弹出"选择队伍"对话框
+      this.showModifyTeamDialog('gym', playerNum);
+    } else {
+      // 没有预设队伍 → 直接进入选机界面编辑
+      this.dexSelectedSlot = 0;
+      this.editReturnTarget = 'showcase';
+      this.enterSelectScreen('gym');
     }
-    if (!playerTeam || playerTeam.length === 0) {
-      if (window.SelectUI) SelectUI.showToast('请先在图鉴模式中编辑队伍');
-      return;
-    }
-
-    // 生成馆主队伍
-    const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
-    const gymTeam = window.GameData.generateGymLeaderTeam(gymLeader, playerPower);
-
-    if (!gymTeam || gymTeam.length === 0) {
-      alert('馆主队伍生成失败: ' + (gymLeader ? gymLeader.sprite : 'no leader'));
-      return;
-    }
-
-    // 关闭道馆选择页
-    document.getElementById('gym-select-screen').classList.remove('active');
-
-    // 设置挑战模式
-    const npc = {
-      trainer: gymLeader,
-      difficulty: 'hard',
-      team: gymTeam,
-      alive: gymTeam.map(p => JSON.parse(JSON.stringify(p))),
-      currentNPC: null,
-      defeated: false,
-    };
-
-    window.ChallengeMode._buildChallengeState('gym', playerTeam, [npc]);
-    window.ChallengeUI.showChallengeBetweenScreen();
     } catch (err) {
       alert('道馆挑战启动错误: ' + err.message + '\n' + err.stack);
     }
