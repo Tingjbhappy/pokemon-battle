@@ -109,6 +109,13 @@ const ChallengeMode = {
     return state.playerAlive.every(p => p.currentHP <= 0);
   },
 
+  // 检查所有NPC是否都被击败（不看索引，避免最后一个NPC击败后索引未递增导致误判失败）
+  areAllNPCsDefeated() {
+    const state = this.challengeState;
+    if (!state.npcs || state.npcs.length === 0) return false;
+    return state.npcs.every(npc => npc.defeated || npc.alive.every(p => p.currentHP <= 0));
+  },
+
   // 检查整个挑战是否结束
   isChallengeOver() {
     const state = this.challengeState;
@@ -120,11 +127,15 @@ const ChallengeMode = {
   getChallengeResult() {
     const state = this.challengeState;
     const playerDefeated = this.isPlayerDefeated();
-    const allNPCsDefeated = state.currentNPCIndex >= state.npcs.length;
+    // 所有NPC都被击败才算胜利（不能依赖 currentNPCIndex 是否越界）
+    const allNPCsDefeated = this.areAllNPCsDefeated();
+    const npcsDefeated = state.npcs.filter(npc =>
+      npc.defeated || npc.alive.every(p => p.currentHP <= 0)
+    ).length;
 
     return {
       victory: allNPCsDefeated && !playerDefeated,
-      npcsDefeated: state.currentNPCIndex + (this.isCurrentNPCDefeated() ? 1 : 0),
+      npcsDefeated: npcsDefeated,
       totalNPCs: state.npcs.length,
       battlesPlayed: state.battleCount,
       playerTeam: state.playerTeam,

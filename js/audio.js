@@ -225,6 +225,40 @@ const AudioManager = {
       clearTimeout(this.bgmTimer);
       this.bgmTimer = null;
     }
+    // 同时停止通过 <audio> 元素播放的文件型 BGM
+    this.stopFileBGM();
+  },
+
+  // === 播放外部音频文件(.m4a/.mp3/.ogg) ===
+  // fileUrl: 音频文件路径；loop: 是否循环；onEnded: 结束回调
+  playFileBGM(fileUrl, loop = false, onEnded) {
+    if (!this.bgmEnabled) return;
+    this.resume();
+    this.stopFileBGM();
+    // 停止合成 BGM
+    if (this.bgmTimer) { clearTimeout(this.bgmTimer); this.bgmTimer = null; }
+
+    const audio = new Audio(fileUrl);
+    audio.loop = loop;
+    audio.volume = 0.5;
+    // 确保用户交互后播放
+    audio.play().catch(() => {});
+    if (onEnded) {
+      audio.addEventListener('ended', onEnded, { once: true });
+    }
+    this._fileBgmEl = audio;
+  },
+
+  // 停止文件型 BGM
+  stopFileBGM() {
+    if (this._fileBgmEl) {
+      try {
+        this._fileBgmEl.pause();
+        this._fileBgmEl.currentTime = 0;
+        this._fileBgmEl.src = '';
+      } catch {}
+      this._fileBgmEl = null;
+    }
   },
 
   // === 选择界面背景音乐 ===

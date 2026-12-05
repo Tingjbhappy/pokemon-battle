@@ -173,6 +173,45 @@ async function downloadExpData() {
   }
 }
 
+// 上传徽章数据到云端
+async function uploadBadges(badgeData) {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { error } = await client.from('badge_data')
+      .upsert({ id: 'global', data: JSON.stringify(badgeData) }, { onConflict: 'id' });
+    if (error) throw error;
+    return { success: true };
+  } catch(e) {
+    console.error('上传徽章数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取徽章数据
+async function downloadBadges() {
+  const client = await initSupabase();
+  if (!client) return { success: false, error: '数据库未连接' };
+
+  try {
+    const { data, error } = await client.from('badge_data')
+      .select('data')
+      .eq('id', 'global')
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return { success: false, error: '云端无徽章数据' };
+      throw error;
+    }
+    if (!data) return { success: false, error: '云端无徽章数据' };
+    return { success: true, badgeData: JSON.parse(data.data) };
+  } catch(e) {
+    console.error('拉取徽章数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // 导出全局
 window.TeamSync = {
   init: initSupabase,
@@ -182,4 +221,6 @@ window.TeamSync = {
   downloadWinCounts,
   uploadExpData,
   downloadExpData,
+  uploadBadges,
+  downloadBadges,
 };

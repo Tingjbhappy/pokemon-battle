@@ -30,67 +30,86 @@ const BattleUI = {
     this.p1Status.innerHTML = '';
     this.turnCounter.textContent = '回合 0';
     
-    // 随机选择战斗地形背景
+    // 根据对手训练师属性选择战斗地形背景
     this.randomizeTerrain();
     
-    // 启动战斗BGM - 根据地形选择不同风格
+    // 启动战斗BGM
     if (window.AudioManager) {
       AudioManager.init();
-      const terrain = this.battleScene.getAttribute('data-terrain');
-      const bgmMap = {
-        'gym': 'gym',
-        'indoor': 'trainer',
-        'night': 'wild',
-        'volcano': 'gym',
-        'snow': 'wild',
-        // GBC 风格场景
-        'frlg-gym': 'gym',
-        'frlg-lava': 'gym',
-        'frlg-volcano': 'gym',
-        'frlg-cave': 'gym',
-        'frlg-grotto': 'gym',
-        'frlg-cavern': 'gym',
-        'frlg-rock': 'wild',
-        'frlg-night': 'wild',
-        'frlg-snow': 'wild',
-        'frlg-stadium': 'trainer',
-        'frlg-route': 'trainer',
-      };
-      const trackName = bgmMap[terrain] || 'wild';
       if (AudioManager.playTrack) {
-        AudioManager.playTrack(trackName);
+        AudioManager.playTrack('wild');
       } else {
         AudioManager.startBGM();
       }
     }
   },
   
-  // === 随机地形背景 ===
+  // === 根据对手训练师属性选择地形背景 ===
   randomizeTerrain() {
-    // 初代 GBC 风格场景（火红/叶绿）
-    const frlgTerrains = [
-      'frlg-grass', 'frlg-route', 'frlg-forest', 'frlg-cave', 'frlg-grotto',
-      'frlg-cavern', 'frlg-water', 'frlg-beach', 'frlg-sand', 'frlg-snow',
-      'frlg-rock', 'frlg-lava', 'frlg-volcano', 'frlg-gym', 'frlg-stadium', 'frlg-night',
+    // 属性 → 背景映射表
+    const typeTerrainMap = {
+      'Grass':     ['fgbg-grass', 'fgbg-green'],
+      'Bug':       ['fgbg-grass', 'fgbg-green'],
+      'Water':     ['fgbg-water', 'fgbg-pool'],
+      'Fire':      ['fgbg-sand'],
+      'Rock':      ['fgbg-beige'],
+      'Ground':    ['fgbg-beige', 'fgbg-sand'],
+      'Electric':  ['fgbg-lightblue'],
+      'Psychic':   ['fgbg-purple'],
+      'Poison':    ['fgbg-purple'],
+      'Ghost':     ['fgbg-plain'],
+      'Dark':      ['fgbg-plain'],
+      'Ice':       ['fgbg-white'],
+      'Fighting':  ['fgbg-plain'],
+      'Flying':    ['fgbg-lightblue', 'fgbg-white'],
+      'Dragon':    ['fgbg-purple', 'fgbg-sand'],
+      'Steel':     ['fgbg-lightblue', 'fgbg-plain'],
+      'Fairy':     ['fgbg-green', 'fgbg-lightblue'],
+      'Normal':    null,  // null = 随机
+    };
+
+    // 获取所有背景列表（用于无属性时随机）
+    const allTerrains = [
+      'fgbg-plain', 'fgbg-grass', 'fgbg-water', 'fgbg-sand', 'fgbg-pool',
+      'fgbg-lightblue', 'fgbg-beige', 'fgbg-purple', 'fgbg-green', 'fgbg-white',
     ];
-    // 现代风格场景
-    const modernTerrains = ['grassland', 'forest', 'cave', 'desert', 'water', 'snow', 'volcano', 'night', 'indoor', 'gym'];
-    // GBC 风格占 60% 概率
-    const useFrlg = Math.random() < 0.6;
-    const terrains = useFrlg ? frlgTerrains : modernTerrains;
-    const terrain = terrains[Math.floor(Math.random() * terrains.length)];
+
+    // 尝试从挑战模式获取对手训练师的偏好属性
+    let typePref = null;
+    if (window.ChallengeMode && ChallengeMode.challengeState) {
+      const npc = ChallengeMode.getCurrentNPC();
+      if (npc && npc.trainer && npc.trainer.typePref) {
+        typePref = npc.trainer.typePref;
+      }
+    }
+
+    let terrain;
+    if (typePref && typeTerrainMap[typePref]) {
+      // 有明确属性偏好 → 从对应背景中随机选一个
+      const candidates = typeTerrainMap[typePref];
+      terrain = candidates[Math.floor(Math.random() * candidates.length)];
+    } else {
+      // 无属性偏好（Normal/null）→ 从全部背景中随机选
+      terrain = allTerrains[Math.floor(Math.random() * allTerrains.length)];
+    }
+
+    // 背景设在 .battle-field 上（与精灵共用坐标系），同时保留在 #battle-scene 上供外部读取
     this.battleScene.setAttribute('data-terrain', terrain);
-    
+    if (this.battleField) this.battleField.setAttribute('data-terrain', terrain);
+
     // 检测图片是否可加载，失败则回退到渐变背景
     const testImg = new Image();
     testImg.onload = () => {
       this.battleScene.classList.remove('fallback-bg');
+      if (this.battleField) this.battleField.classList.remove('fallback-bg');
     };
     testImg.onerror = () => {
       this.battleScene.removeAttribute('data-terrain');
+      if (this.battleField) this.battleField.removeAttribute('data-terrain');
       this.battleScene.classList.add('fallback-bg');
+      if (this.battleField) this.battleField.classList.add('fallback-bg');
     };
-    testImg.src = `assets/bg/${terrain}_pano_far.png`;
+    testImg.src = `assets/bg/${terrain.replace(/-/g, '_')}.png`;
   },
   
   onSendOut(event) {
@@ -140,8 +159,11 @@ const BattleUI = {
     this.updateHPColor(hpBar, p.currentHP / p.maxHP);
 
     // 滑入动画（多方向图已自带朝向，无需 rotateZ 或 scaleX 镜像）
-    const slideInTransform = `translateX(0)`;
-    const slideOutTransform = isP1 ? `translateX(-80px)` : `translateX(80px)`;
+    // 滑入动画：位移叠加在 CSS 变量的基础居中位移之上，避免覆盖锚定位置
+    const slideInTransform = `translate(var(--base-x, -50%), var(--base-y, -100%))`;
+    const slideOutTransform = isP1
+      ? `translate(calc(var(--base-x, -50%) - 80px), var(--base-y, -100%))`
+      : `translate(calc(var(--base-x, -50%) + 80px), var(--base-y, -100%))`;
 
     // 初始位置（滑入前）
     sprite.style.transform = slideOutTransform;

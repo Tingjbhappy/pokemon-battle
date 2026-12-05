@@ -7,94 +7,49 @@
   background-position: center;
   background-repeat: no-repeat;
   height: 100vh;
+  /* 战斗日志高度，供结算遮罩定位使用 */
+  --battle-log-h: 140px;
+  /* 底部日志+控制栏总高度，结算遮罩与按钮据此定位 */
+  --battle-bottom-h: 178px;
 }
 
-/* 地形背景变体 */
-#battle-scene[data-terrain="forest"] {
-  background-image: url('../assets/bg/forest_pano_far.png');
-}
-#battle-scene[data-terrain="cave"] {
-  background-image: url('../assets/bg/cave_pano_far.png');
-}
-#battle-scene[data-terrain="desert"] {
-  background-image: url('../assets/bg/desert_pano_far.png');
-}
-#battle-scene[data-terrain="grassland"] {
-  background-image: url('../assets/bg/grassland_pano_far.png');
-}
-#battle-scene[data-terrain="water"] {
-  background-image: url('../assets/bg/water_pano_far.png');
-}
-#battle-scene[data-terrain="snow"] {
-  background-image: url('../assets/bg/snow_pano_far.png');
-}
-#battle-scene[data-terrain="volcano"] {
-  background-image: url('../assets/bg/volcano_pano_far.png');
-}
-#battle-scene[data-terrain="night"] {
-  background-image: url('../assets/bg/night_pano_far.png');
-}
-#battle-scene[data-terrain="indoor"] {
-  background-image: url('../assets/bg/indoor_pano_far.png');
-}
-#battle-scene[data-terrain="gym"] {
-  background-image: url('../assets/bg/gym_pano_far.png');
-}
-
-/* === 初代 GBC 风格对战背景（火红/叶绿） === */
-/* GBC 原图为 4:3，使用 contain + 上下延伸填充，避免拉伸变形 */
-#battle-scene[data-terrain^="frlg-"] {
+/* === FRG 官方 Battle BG 素材（240x112 宽幅平台图） === */
+/* 背景铺满战场区域(.battle-field)，与精灵共用同一坐标系 */
+/* 平台位置(相对背景图)：P2 cx=73.1% cy=56%，P1 cx=26.5% cy=93% */
+.battle-field[data-terrain^="fgbg-"] {
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
 }
-#battle-scene[data-terrain="frlg-grass"] {
-  background-image: url('../assets/bg/frlg_grass.png');
+.battle-field[data-terrain="fgbg-plain"] {
+  background-image: url('../assets/bg/fgbg_plain.png');
 }
-#battle-scene[data-terrain="frlg-route"] {
-  background-image: url('../assets/bg/frlg_route.png');
+.battle-field[data-terrain="fgbg-grass"] {
+  background-image: url('../assets/bg/fgbg_grass.png');
 }
-#battle-scene[data-terrain="frlg-forest"] {
-  background-image: url('../assets/bg/frlg_forest.png');
+.battle-field[data-terrain="fgbg-water"] {
+  background-image: url('../assets/bg/fgbg_water.png');
 }
-#battle-scene[data-terrain="frlg-cave"] {
-  background-image: url('../assets/bg/frlg_cave.png');
+.battle-field[data-terrain="fgbg-sand"] {
+  background-image: url('../assets/bg/fgbg_sand.png');
 }
-#battle-scene[data-terrain="frlg-grotto"] {
-  background-image: url('../assets/bg/frlg_grotto.png');
+.battle-field[data-terrain="fgbg-pool"] {
+  background-image: url('../assets/bg/fgbg_pool.png');
 }
-#battle-scene[data-terrain="frlg-cavern"] {
-  background-image: url('../assets/bg/frlg_cavern.png');
+.battle-field[data-terrain="fgbg-lightblue"] {
+  background-image: url('../assets/bg/fgbg_lightblue.png');
 }
-#battle-scene[data-terrain="frlg-water"] {
-  background-image: url('../assets/bg/frlg_water.png');
+.battle-field[data-terrain="fgbg-beige"] {
+  background-image: url('../assets/bg/fgbg_beige.png');
 }
-#battle-scene[data-terrain="frlg-beach"] {
-  background-image: url('../assets/bg/frlg_beach.png');
+.battle-field[data-terrain="fgbg-purple"] {
+  background-image: url('../assets/bg/fgbg_purple.png');
 }
-#battle-scene[data-terrain="frlg-sand"] {
-  background-image: url('../assets/bg/frlg_sand.png');
+.battle-field[data-terrain="fgbg-green"] {
+  background-image: url('../assets/bg/fgbg_green.png');
 }
-#battle-scene[data-terrain="frlg-snow"] {
-  background-image: url('../assets/bg/frlg_snow.png');
-}
-#battle-scene[data-terrain="frlg-rock"] {
-  background-image: url('../assets/bg/frlg_rock.png');
-}
-#battle-scene[data-terrain="frlg-lava"] {
-  background-image: url('../assets/bg/frlg_lava.png');
-}
-#battle-scene[data-terrain="frlg-volcano"] {
-  background-image: url('../assets/bg/frlg_volcano.png');
-}
-#battle-scene[data-terrain="frlg-gym"] {
-  background-image: url('../assets/bg/frlg_gym.png');
-}
-#battle-scene[data-terrain="frlg-stadium"] {
-  background-image: url('../assets/bg/frlg_stadium.png');
-}
-#battle-scene[data-terrain="frlg-night"] {
-  background-image: url('../assets/bg/frlg_night.png');
+.battle-field[data-terrain="fgbg-white"] {
+  background-image: url('../assets/bg/fgbg_white.png');
 }
 
 /* 备用渐变背景(图片加载失败时的回退) */
@@ -151,6 +106,8 @@
   padding: 10px 15px;
   min-width: 200px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 6;
 }
 
 .pokemon-info-header {
@@ -234,30 +191,37 @@
 
 /* 精灵图 */
 /* 左右面对面：P1 在左下朝右上，P2 在右上朝左下 */
+/* P2精灵 — 锚定到背景图右上圆形平台中心(cx=73.1%, cy=56%) */
+/* 用 --base-x/--base-y 承载居中位移，内联 transform(滑入/攻击动画) 在此基础上叠加 */
 .p2-sprite {
   position: absolute;
-  top: 30px;
-  right: 30px;
+  top: 58.5%;
+  left: 73.1%;
   width: 180px;
   height: 180px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  /* P2 使用精灵表方向2（朝左下），自然面向 P1 */
-  transform: translateX(80px);
+  --base-x: -50%;
+  --base-y: -100%;
+  transform: translate(var(--base-x), var(--base-y));
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  z-index: 2;
 }
 
+/* P1精灵 — 锚定到背景图左下圆形平台中心(cx=26.5%, cy=93%) */
 .p1-sprite {
   position: absolute;
-  bottom: 60px;
-  left: 30px;
+  top: 96.5%;
+  left: 26.5%;
   width: 200px;
   height: 200px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  /* P1 使用精灵表方向5（朝右上），自然面向 P2 */
-  transform: translateX(-80px);
+  --base-x: -50%;
+  --base-y: -100%;
+  transform: translate(var(--base-x), var(--base-y));
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  z-index: 2;
 }
 
 /* 对话框 + 控制栏合并容器 */
@@ -308,6 +272,8 @@
   padding: 10px 15px;
   min-width: 200px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 6;
 }
 
 /* 控制栏 */
@@ -364,7 +330,7 @@
 
 /* 战斗日志 */
 .battle-log {
-  height: 140px;
+  height: var(--battle-log-h, 140px);
   flex-shrink: 0;
   background: rgba(0, 0, 0, 0.75);
   overflow-y: auto;
@@ -387,15 +353,15 @@
 /* 攻击前冲 */
 /* 多方向精灵表已自带朝向，keyframes 只需平移 */
 @keyframes attackLungeP1 {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(60px) scale(1.05); }
-  100% { transform: translateX(0); }
+  0% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)); }
+  50% { transform: translate(calc(var(--base-x, -50%) + 60px), var(--base-y, -100%)) scale(1.05); }
+  100% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)); }
 }
 
 @keyframes attackLungeP2 {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(-60px) scale(1.05); }
-  100% { transform: translateX(0); }
+  0% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)); }
+  50% { transform: translate(calc(var(--base-x, -50%) - 60px), var(--base-y, -100%)) scale(1.05); }
+  100% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)); }
 }
 
 .p1-sprite.attack-lunge {
@@ -409,16 +375,16 @@
 /* 受击抖动 */
 /* 多方向精灵表已自带朝向，keyframes 只需平移 */
 @keyframes hitShake {
-  0%, 100% { transform: translateX(0); }
-  10% { transform: translateX(-10px); }
-  20% { transform: translateX(10px); }
-  30% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  50% { transform: translateX(-6px); }
-  60% { transform: translateX(6px); }
-  70% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
-  90% { transform: translateX(-2px); }
+  0%, 100% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)); }
+  10% { transform: translate(calc(var(--base-x, -50%) - 10px), var(--base-y, -100%)); }
+  20% { transform: translate(calc(var(--base-x, -50%) + 10px), var(--base-y, -100%)); }
+  30% { transform: translate(calc(var(--base-x, -50%) - 8px), var(--base-y, -100%)); }
+  40% { transform: translate(calc(var(--base-x, -50%) + 8px), var(--base-y, -100%)); }
+  50% { transform: translate(calc(var(--base-x, -50%) - 6px), var(--base-y, -100%)); }
+  60% { transform: translate(calc(var(--base-x, -50%) + 6px), var(--base-y, -100%)); }
+  70% { transform: translate(calc(var(--base-x, -50%) - 4px), var(--base-y, -100%)); }
+  80% { transform: translate(calc(var(--base-x, -50%) + 4px), var(--base-y, -100%)); }
+  90% { transform: translate(calc(var(--base-x, -50%) - 2px), var(--base-y, -100%)); }
 }
 
 .p1-sprite.hit-shake {
@@ -451,8 +417,8 @@
 /* 倒下动画 */
 /* 多方向精灵表已自带朝向，keyframes 只需平移+旋转 */
 @keyframes faintAnim {
-  0% { transform: translateY(0) rotate(0); opacity: 1; }
-  100% { transform: translateY(80px) rotate(90deg); opacity: 0; }
+  0% { transform: translate(var(--base-x, -50%), var(--base-y, -100%)) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--base-x, -50%), calc(var(--base-y, -100%) + 80px)) rotate(90deg); opacity: 0; }
 }
 
 .p1-sprite.faint-animation, .p2-sprite.faint-animation {
@@ -693,18 +659,24 @@
   100% { opacity: 0; transform: scale(1.5); }
 }
 
-/* 结果遮罩 */
+/* 结果遮罩 — 只覆盖战场区域(不含底部日志/控制栏)，按钮落在战场内不被压住 */
 #result-overlay {
   display: none;
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0; left: 0; right: 0;
+  bottom: var(--battle-bottom-h, 178px); /* 战场区底部 = 视口底部 - 日志/控制栏 */
   background: rgba(0, 0, 0, 0.7);
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   z-index: 100;
   opacity: 0;
   transition: opacity 0.5s;
   flex-direction: column;
+  /* 顶部留白，让内容整体上移，为底部固定按钮腾出空间 */
+  padding-top: 3vh;
+  padding-bottom: 92px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 #result-overlay.show {
@@ -723,9 +695,10 @@
 .result-portrait-section {
   display: flex;
   gap: 40px;
-  margin-top: 20px;
+  margin-top: 12px;
   justify-content: center;
   align-items: flex-start;
+  flex-shrink: 0;
 }
 
 .result-pokemon {
@@ -751,8 +724,8 @@
 
 /* 胜者正面特写精灵表动画 */
 .result-winner-sprite {
-  width: 192px;
-  height: 240px;
+  width: 150px;
+  height: 188px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
   margin-bottom: 5px;
@@ -767,8 +740,8 @@
 }
 
 .result-portrait {
-  width: 100px;
-  height: 100px;
+  width: 86px;
+  height: 86px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -827,9 +800,14 @@
   border: 1px solid #f44336;
 }
 
-/* 结算画面继续按钮 */
+/* 结算画面继续按钮 — 绝对定位固定在底部，避免内容过高时溢出屏幕 */
 .result-continue-btn {
-  margin-top: 25px;
+  /* 相对 overlay(战场区) 定位，固定在战场区底部内侧，不被日志/控制栏遮挡 */
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  margin-top: 0;
+  transform: translateX(-50%);
   padding: 10px 30px;
   font-size: 18px;
   font-weight: bold;
@@ -839,17 +817,24 @@
   border-radius: 25px;
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(66, 165, 245, 0.4);
-  transition: all 0.3s;
-  animation: resultPop 0.5s ease-out 0.6s backwards;
+  transition: background 0.3s, box-shadow 0.3s;
+  animation: resultBtnIn 0.5s ease-out 0.6s backwards;
+  z-index: 2;
 }
 
 .result-continue-btn:hover {
-  transform: scale(1.08);
+  background: linear-gradient(135deg, #64b5f6, #2196f3);
   box-shadow: 0 6px 20px rgba(66, 165, 245, 0.6);
 }
 
 .result-continue-btn:active {
-  transform: scale(0.95);
+  background: linear-gradient(135deg, #1a73e8, #1557b0);
+}
+
+@keyframes resultBtnIn {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+  60% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
 }
 
 @keyframes resultPop {

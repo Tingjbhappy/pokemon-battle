@@ -28,6 +28,29 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 启动时从云端同步徽章数据到本地
+  if (window.TeamSync && TeamSync.downloadBadges) {
+    try {
+      const result = await TeamSync.downloadBadges();
+      if (result.success && result.badgeData) {
+        const localRaw = localStorage.getItem('pokemon_badges') || '{}';
+        const localBadges = JSON.parse(localRaw);
+        // 合并：云端和本地的徽章取并集
+        const merged = {};
+        const allPlayers = new Set([...Object.keys(result.badgeData), ...Object.keys(localBadges)]);
+        allPlayers.forEach(pn => {
+          const cloud = result.badgeData[pn] || [];
+          const local = localBadges[pn] || [];
+          merged[pn] = [...new Set([...cloud, ...local])];
+        });
+        localStorage.setItem('pokemon_badges', JSON.stringify(merged));
+        console.log('[SYNC] 徽章数据已从云端同步', merged);
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步徽章数据失败:', e);
+    }
+  }
+
   // === 一次性迁移：将玩家二所有队伍中的火恐龙(id:5)替换为小火龙(id:4)，经验清零 ===
   if (window.SelectUI && window.GameData && window.TeamSync) {
     const CHARMANDER_ID = 4;

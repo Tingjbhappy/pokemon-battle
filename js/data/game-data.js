@@ -237,6 +237,10 @@ const GameData = {
     if (!all[playerNum].includes(badgeName)) {
       all[playerNum].push(badgeName);
       localStorage.setItem(this.BADGE_KEY, JSON.stringify(all));
+      // 同步上传到云端
+      if (window.TeamSync && TeamSync.uploadBadges) {
+        TeamSync.uploadBadges(all);
+      }
     }
   },
 

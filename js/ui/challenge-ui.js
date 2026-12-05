@@ -10,6 +10,7 @@ const ChallengeUI = {
     this.betweenScreen = document.getElementById('between-screen');
     this.battleScreen = document.getElementById('battle-scene');
     this.selectScreen = document.getElementById('select-screen');
+    this.gymVictoryScreen = document.getElementById('gym-victory-screen');
   },
 
   // 预生成NPC供选机界面展示（含完整队伍）
@@ -407,6 +408,11 @@ const ChallengeUI = {
             </div>
           `;
           specialTitle = `击败了 ${npc.trainer.name}！`;
+          // 道馆胜利 → 先展示馆主+徽章页面并播放胜利BGM，点击继续后再显示最终结果
+          this.showGymVictoryScreen(npc.trainer, () => {
+            this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
+          });
+          return;
         }
       } else if (state.mode === 'elitefour') {
         const npc = state.npcs[0];
@@ -454,8 +460,79 @@ const ChallengeUI = {
       }
     }
 
+    this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
+  },
+
+  // === 道馆胜利徽章展示页 ===
+  // trainer: 馆主数据 { sprite, name, badge, typePref }
+  // onContinue: 点击"继续"后的回调（显示最终结果页）
+  showGymVictoryScreen(trainer, onContinue) {
+    const badgeNames = {
+      boulder: '灰色徽章', cascade: '华蓝徽章', thunder: '橙色徽章',
+      rainbow: '彩虹徽章', soul: '粉红徽章', marsh: '黄金徽章',
+      volcano: '深红徽章', earth: '绿色徽章',
+    };
+    const badgeName = trainer.badge;
+    const leaderSprite = `assets/gym-leaders/${trainer.sprite}.png`;
+
+    // 隐藏战斗场景和结算遮罩，并清除其他屏幕的 active 状态
+    this.battleScreen.style.display = 'none';
+    this.betweenScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    document.querySelectorAll('.screen').forEach(s => {
+      if (s !== this.gymVictoryScreen) s.classList.remove('active');
+    });
+
+    // 填充馆主立绘与徽章
+    const portraitEl = document.getElementById('gym-leader-portrait');
+    portraitEl.style.backgroundImage = `url('${leaderSprite}')`;
+    document.getElementById('gym-leader-name').textContent = `${trainer.name} 馆主`;
+    document.getElementById('gym-victory-title').textContent = '恭喜挑战成功！';
+    const badgeImg = document.getElementById('gym-badge-img');
+    badgeImg.src = `assets/badges/${badgeName}.png`;
+    badgeImg.alt = badgeName;
+    document.getElementById('gym-badge-name').textContent = badgeNames[badgeName] || badgeName;
+
+    // 显示页面（添加 active 类触发动画）
+    this.gymVictoryScreen.style.display = 'flex';
+    this.gymVictoryScreen.classList.add('active');
+
+    // 播放道馆胜利 BGM（不循环，40秒片段）
+    if (window.AudioManager) {
+      AudioManager.stopBGM();
+      setTimeout(() => {
+        if (AudioManager.playFileBGM) {
+          AudioManager.playFileBGM('assets/audio/gym_victory.m4a', false, () => {
+            // BGM 结束后自动淡出，不自动跳转（等用户点击继续）
+          });
+        }
+      }, 600);
+    }
+
+    // 绑定继续按钮（一次性）
+    const continueBtn = document.getElementById('gym-victory-continue-btn');
+    // 先移除旧监听器避免重复绑定
+    const newBtn = continueBtn.cloneNode(true);
+    continueBtn.parentNode.replaceChild(newBtn, continueBtn);
+    newBtn.addEventListener('click', () => {
+      // 停止 BGM
+      if (window.AudioManager) AudioManager.stopBGM();
+      // 隐藏展示页，恢复最终结果页显示
+      this.gymVictoryScreen.style.display = 'none';
+      this.gymVictoryScreen.classList.remove('active');
+      this.battleScreen.style.display = 'none';
+      document.getElementById('result-overlay').style.display = 'none';
+      this.betweenScreen.style.display = 'flex';
+      // 回调渲染最终结果页内容
+      if (onContinue) onContinue();
+    });
+  },
+
+  // 渲染挑战最终结果页（从 showChallengeFinalResult 拆出，供道馆胜利页继续按钮回调）
+  _renderChallengeFinalResult(result, state, specialTitle, specialBanner) {
     // 收集已展示进化提示的精灵ID（同一只精灵只保留一个进化提示）
     const evoShownIds = new Set();
+    const cm = window.ChallengeMode;
 
     this.betweenScreen.innerHTML = `
       <div class="final-result challenge-final">
@@ -478,8 +555,6 @@ const ChallengeUI = {
                 const tier = window.GameData.getTier(p);
                 const exp = window.GameData.getExp(state.playerNum, p.id);
                 const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
-                const expDisplay = exp.toFixed(1);
-                const evoInfo = evoData ? `进化门槛: ${evoData.expLevel}` : '已最终形态';
                 const canEvolve = evoData && exp >= evoData.expLevel;
                 // 同一只精灵只在第一次出现时显示进化提示
                 const showEvoBadge = canEvolve && !evoShownIds.has(p.id);
@@ -488,11 +563,44 @@ const ChallengeUI = {
                 const evoBadge = showEvoBadge && targetData
                   ? `<span class="evo-sparkle-badge">⚡ 可进化为 ${targetData.name}!</span>`
                   : '';
+                // 从 _expResults 中获取经验变化
+                const expResult = (this._expResults || []).find(r => r.pokemonId === p.id);
+                const expBefore = expResult ? expResult.expBefore : exp;
+                const expGain = expResult ? (expResult.expAfter - expResult.expBefore) : 0;
+                // 经验条计算
+                let expBarHtml;
+                if (evoData) {
+                  const pct = Math.min(100, (exp / evoData.expLevel) * 100);
+                  const beforePct = Math.min(100, (expBefore / evoData.expLevel) * 100);
+                  expBarHtml = `
+                    <div class="exp-bar-container">
+                      <div class="exp-bar-track">
+                        <div class="exp-bar-before" style="width: ${beforePct}%"></div>
+                        <div class="exp-bar-after" style="width: ${pct}%"></div>
+                      </div>
+                      <span class="exp-bar-text">${exp.toFixed(1)} / ${evoData.expLevel}</span>
+                      ${expGain > 0 ? `<span class="exp-gain-tag">+${expGain.toFixed(1)}</span>` : ''}
+                    </div>
+                  `;
+                } else {
+                  expBarHtml = `
+                    <div class="exp-bar-container">
+                      <div class="exp-bar-track">
+                        <div class="exp-bar-final" style="width: 100%"></div>
+                      </div>
+                      <span class="exp-bar-text">MAX</span>
+                    </div>
+                  `;
+                }
                 return `
                   <div class="final-pokemon ${p.currentHP <= 0 ? 'fainted' : 'survived'} ${showEvoBadge ? 'evo-ready-pokemon' : ''}">
-                    ${p.name} <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
-                    <span class="exp-info ${showEvoBadge ? 'can-evolve' : ''}">经验: ${expDisplay} | ${evoInfo}${showEvoBadge ? ' ⬆可进化!' : ''}</span>
-                    ${evoBadge}
+                    <div class="final-pokemon-header">
+                      <span class="final-pokemon-name">${p.name}</span> <span class="tier-badge tier-${tier}">${tier}</span> — HP ${p.currentHP}/${p.stats.maxHP} ${p.status ? '(' + p.status + ')' : ''}
+                      ${evoBadge}
+                    </div>
+                    <div class="final-pokemon-exp ${showEvoBadge ? 'can-evolve' : ''}">
+                      ${expBarHtml}
+                    </div>
                   </div>
                 `;
               }).join('')}
