@@ -304,6 +304,14 @@ const ChallengeUI = {
         );
       }
 
+      // 普通训练师模式：击败后玩家全部精灵回满血
+      if (state.mode === 'trainer') {
+        state.playerAlive.forEach(p => {
+          p.currentHP = p.stats.maxHP;
+          if (p.status) p.status = null;
+        });
+      }
+
       if (state.currentNPCIndex + 1 >= state.npcs.length) {
         this.showChallengeFinalResult();
         return;

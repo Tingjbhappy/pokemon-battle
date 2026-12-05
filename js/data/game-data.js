@@ -501,9 +501,9 @@ const GameData = {
     const tiers = this.getAllTiers();
 
     // 难度→档位映射（不足时由下一级补充，均向更低档位补充）
-    // easy:   D、C级精灵，等级-5；C不足时由D补充
-    // normal: C、B级精灵，等级持平；C/B不足时由D或C补充
-    // hard:   B、A级精灵，等级+5；B/A不足时由C或B补充
+    // easy:   D、C级精灵，等级-10（60级）；C不足时由D补充
+    // normal: C、B级精灵，等级持平（70级）；C/B不足时由D或C补充
+    // hard:   B、A级精灵，等级+5（75级）；B/A不足时由C或B补充
     // S级在普通挑战中不出现
     let primaryTiers, fallbackTiers, levelAdjust;
 
@@ -511,7 +511,7 @@ const GameData = {
       case 'easy':
         primaryTiers = ['D', 'C'];
         fallbackTiers = ['D'];     // D/C不足时仅由D级补充，不出现B级以上
-        levelAdjust = -5;
+        levelAdjust = -10;
         break;
       case 'normal':
         primaryTiers = ['C', 'B'];
