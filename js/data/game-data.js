@@ -401,24 +401,24 @@ const GameData = {
     typePref: null,
   },
 
-  // 道馆馆主固定队伍（火红叶绿原版配置，补全到5只）
+  // 道馆馆主固定队伍（火红叶绿原版配置，补全到6只）
   GYM_LEADER_TEAMS: {
-    brock:    [74, 95, 41, 76, 108],         // 小刚: 小拳石, 大岩蛇, 超音蝠, 隆隆岩, 大舌头
-    misty:    [120, 121, 73, 72, 119],       // 小霞: 海星星, 宝石海星, 毒刺水母, 玛瑙水母, 金鱼王
-    lt_surge: [26, 100, 25, 101, 82],        // 马志士: 雷丘, 霹雳电球, 皮卡丘, 顽皮雷弹, 三合一磁怪
-    erika:    [71, 114, 69, 47, 46],         // 莉佳: 大食花, 蔓藤怪, 喇叭芽, 派拉斯特, 派拉斯
-    koga:     [89, 110, 109, 88, 42],        // 阿桔: 臭臭泥, 双弹瓦斯, 瓦斯弹, 臭泥, 大嘴蝠
-    sabrina:  [64, 65, 122, 97, 80],         // 娜姿: 勇基拉, 胡地, 魔墙人偶, 引梦貘人, 呆壳兽
-    blaine:   [38, 59, 58, 78, 77],          // 夏伯: 九尾, 风速狗, 卡蒂狗, 烈焰马, 小火马
-    giovanni: [51, 34, 31, 112, 105],        // 坂木: 三地鼠, 尼多王, 尼多后, 钻角犀兽, 嘎啦嘎啦
+    brock:    [74, 95, 41, 76, 108, 111],       // 小刚: 小拳石, 大岩蛇, 超音蝠, 隆隆岩, 大舌头, 铁甲犀牛
+    misty:    [120, 121, 73, 72, 119, 61],      // 小霞: 海星星, 宝石海星, 毒刺水母, 玛瑙水母, 金鱼王, 墨海马
+    lt_surge: [26, 100, 25, 101, 82, 81],       // 马志士: 雷丘, 霹雳电球, 皮卡丘, 顽皮雷弹, 三合一磁怪, 小磁怪
+    erika:    [71, 114, 69, 47, 46, 102],       // 莉佳: 大食花, 蔓藤怪, 喇叭芽, 派拉斯特, 派拉斯, 蛋蛋
+    koga:     [89, 110, 109, 88, 42, 48],       // 阿桔: 臭臭泥, 双弹瓦斯, 瓦斯弹, 臭泥, 大嘴蝠, 毛球
+    sabrina:  [64, 65, 122, 97, 80, 63],        // 娜姿: 勇基拉, 胡地, 魔墙人偶, 引梦貘人, 呆壳兽, 凯西
+    blaine:   [38, 59, 58, 78, 77, 136],        // 夏伯: 九尾, 风速狗, 卡蒂狗, 烈焰马, 小火马, 火暴兽
+    giovanni: [51, 34, 31, 112, 105, 111],      // 坂木: 三地鼠, 尼多王, 尼多后, 钻角犀兽, 嘎啦嘎啦, 铁甲犀牛
   },
 
-  // 四天王固定队伍
+  // 四天王固定队伍（补全到6只）
   ELITE_FOUR_TEAMS: {
-    lorelei:  [87, 91, 80, 124, 131],    // 科拿: 白海狮, 刺甲贝, 呆壳兽, 迷唇姐, 拉普拉斯
-    bruno:    [68, 95, 57, 106],         // 希巴: 怪力, 大岩蛇, 火暴猴, 飞腿郎
-    agatha:   [94, 42, 93, 24],          // 菊子: 耿鬼, 大嘴蝠, 鬼斯通, 阿柏怪
-    lance:    [149, 148, 147, 130],      // 阿渡: 快龙, 哈克龙, 迷你龙, 暴鲤龙
+    lorelei:  [87, 91, 80, 124, 131, 124],      // 科拿: 白海狮, 刺甲贝, 呆壳兽, 迷唇姐, 拉普拉斯, 迷唇姐
+    bruno:    [68, 95, 57, 106, 95, 107],       // 希巴: 怪力, 大岩蛇, 火暴猴, 飞腿郎, 大岩蛇, 快拳郎
+    agatha:   [94, 42, 93, 24, 94, 93],         // 菊子: 耿鬼, 大嘴蝠, 鬼斯通, 阿柏怪, 耿鬼, 鬼斯通
+    lance:    [149, 148, 147, 130, 148, 142],   // 阿渡: 快龙, 哈克龙, 迷你龙, 暴鲤龙, 哈克龙, 化石翼龙
   },
 
   // 小茂固定队伍
@@ -544,8 +544,8 @@ const GameData = {
         })
         .map(p => p.id);
 
-      // 优先档位+属性偏好不足5只，用fallback档位+属性偏好补充
-      if (candidateIds.length < 5) {
+      // 优先档位+属性偏好不足6只，用fallback档位+属性偏好补充
+      if (candidateIds.length < 6) {
         const extra = window.PokemonData.POKEMON_DATA
           .filter(p => {
             const tier = this.getTier(p);
@@ -555,8 +555,8 @@ const GameData = {
         candidateIds = candidateIds.concat(extra);
       }
 
-      // 属性偏好仍不足5只，用优先档位全属性补充
-      if (candidateIds.length < 5) {
+      // 属性偏好仍不足6只，用优先档位全属性补充
+      if (candidateIds.length < 6) {
         const extra = window.PokemonData.POKEMON_DATA
           .filter(p => {
             const tier = this.getTier(p);
@@ -567,7 +567,7 @@ const GameData = {
       }
 
       // 仍不足，用fallback档位全属性补充
-      if (candidateIds.length < 5) {
+      if (candidateIds.length < 6) {
         const extra = window.PokemonData.POKEMON_DATA
           .filter(p => {
             const tier = this.getTier(p);
@@ -582,7 +582,7 @@ const GameData = {
         .filter(p => primaryTiers.includes(this.getTier(p)))
         .map(p => p.id);
 
-      if (candidateIds.length < 5) {
+      if (candidateIds.length < 6) {
         const extra = window.PokemonData.POKEMON_DATA
           .filter(p => fallbackTiers.includes(this.getTier(p)) && !candidateIds.includes(p.id))
           .map(p => p.id);
@@ -590,8 +590,8 @@ const GameData = {
       }
     }
 
-    // 随机选5只
-    const selectedIds = this.pickRandom(candidateIds, 5);
+    // 随机选6只
+    const selectedIds = this.pickRandom(candidateIds, 6);
 
     // 创建宝可梦实例，应用等级调整
     const team = selectedIds.map(id => {

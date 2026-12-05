@@ -511,6 +511,7 @@ const ChallengeUI = {
     // 跳转图鉴
     document.getElementById('final-to-dex-btn').addEventListener('click', () => {
       this.betweenScreen.style.display = 'none';
+      document.getElementById('result-overlay').style.display = 'none';
       window.ChallengeMode.reset();
       if (window.AudioManager) AudioManager.stopBGM();
       window.ModeUI.selectMode('dex');
@@ -550,6 +551,7 @@ const ChallengeUI = {
         }).join('、');
         this.showConfirmDialog(`您的${names}小精灵即将进化为${targetNames}！是否现在进入图鉴及队伍编辑确认进化？`, () => {
           this.betweenScreen.style.display = 'none';
+          document.getElementById('result-overlay').style.display = 'none';
           window.ChallengeMode.reset();
           // 进入图鉴模式
           window.ModeUI.selectMode('dex');
@@ -600,8 +602,12 @@ const ChallengeUI = {
   backToModeSelect() {
     window.ChallengeMode.reset();
     this.betweenScreen.style.display = 'none';
-    // 隐藏所有动态创建的screen
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('result-overlay').style.display = 'none';
+    // 隐藏所有动态创建的screen（同时清除内联 display，避免遮挡黑屏）
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
     document.getElementById('mode-screen').classList.add('active');
     document.getElementById('mode-back-btn').style.display = 'none';
 

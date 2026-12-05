@@ -56,12 +56,27 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // === 一次性重置：将所有小精灵经验置为0 ===
-  if (window.GameData) {
-    localStorage.setItem('pokemon_exp_data', '{}');
-    if (window.TeamSync && TeamSync.uploadExpData) {
-      TeamSync.uploadExpData({});
+  // === 一次性设置：玩家二所有队伍精灵经验设为1.5 ===
+  if (window.SelectUI && window.GameData) {
+    const TARGET_EXP = 1.5;
+    let setIds = new Set();
+    for (let slot = 0; slot < 3; slot++) {
+      const key = SelectUI.getPresetKey(2, slot);
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        try {
+          const ids = JSON.parse(raw);
+          if (Array.isArray(ids)) {
+            ids.forEach(id => setIds.add(id));
+          }
+        } catch {}
+      }
     }
-    console.log('[RESET] 所有小精灵经验已重置为0');
+    if (setIds.size > 0) {
+      setIds.forEach(id => {
+        GameData.setExp(2, id, TARGET_EXP);
+      });
+      console.log(`[INIT] 玩家二 ${setIds.size} 只精灵经验已设置为 ${TARGET_EXP}`);
+    }
   }
 });

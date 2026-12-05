@@ -4,7 +4,7 @@ const SelectUI = {
   selectedP1: [],
   selectedP2: [],
   currentSelectingPlayer: 1,
-  maxTeamSize: 5,
+  maxTeamSize: 6,
   searchQuery: '',
   selectedDetailId: null,
   
@@ -409,7 +409,8 @@ const SelectUI = {
       'lock_on': '锁定必中', 'tri_attack': '随机异常',
       'stat_spa_up_confuse:1': '特攻+1+混乱',
       'stat_def_down:1_chance:20': '20%防-1',
-      'mirror_move': '模仿对方', 'spikes': '撒菱'
+      'mirror_move': '模仿对方', 'spikes': '撒菱',
+      'explosion': '自身倒下'
     };
     return map[eff] || '';
   },
@@ -775,7 +776,7 @@ const SelectUI = {
                 <div class="difficulty-tag difficulty-${npc.difficulty}">${diffLabel}</div>
               </div>
               <div class="npc-preview-pokemon">
-                <span class="npc-preview-hint">${npc.team ? npc.team.length : 5}只精灵 ▼</span>
+                <span class="npc-preview-hint">${npc.team ? npc.team.length : 6}只精灵 ▼</span>
               </div>
             </div>
             ${pokemonHtml}

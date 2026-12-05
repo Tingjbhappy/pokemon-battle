@@ -160,7 +160,7 @@ function processTurn(p1, p2) {
     // 执行技能
     executeMove(pokemon, opponent, side, opponentSide, move);
     
-    if (opponent.currentHP <= 0) break;
+    if (opponent.currentHP <= 0 || pokemon.currentHP <= 0) break;
   }
   
   // 回合末结算
@@ -458,6 +458,14 @@ function executeMove(attacker, defender, side, opponentSide, move) {
     BATTLE.events.push({ type: 'hp_update', side, current: attacker.currentHP, max: attacker.stats.maxHP });
   }
   
+  // 大爆炸：使用后自身必定倒下（HP归零）
+  if (move.effect === 'explosion') {
+    const selfDmg = attacker.currentHP;
+    attacker.currentHP = 0;
+    BATTLE.events.push({ type: 'recoil', side, damage: selfDmg });
+    BATTLE.events.push({ type: 'hp_update', side, current: 0, max: attacker.stats.maxHP });
+  }
+  
   // 攻击后需休息
   if (move.effect === 'recharge') {
     attacker.rechargeTurns = 1;
@@ -465,6 +473,9 @@ function executeMove(attacker, defender, side, opponentSide, move) {
   
   // 消耗锁定
   if (attacker.lockedOn) attacker.lockedOn = false;
+  
+  // 检查攻击者自身是否倒下（大爆炸等技能）
+  if (attacker.currentHP <= 0) return;
   
   // 检查对方是否倒下
   if (defender.currentHP <= 0) return;

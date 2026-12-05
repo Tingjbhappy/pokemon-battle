@@ -667,6 +667,11 @@ const ModeUI = {
 
   // === 图鉴模式入口：选玩家 → 选队伍 ===
   showDexEntry() {
+    // 隐藏所有其他 screen（避免从挑战结算页跳转时多屏叠加导致黑屏）
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
     this.modeScreen.classList.remove('active');
 
     const entryScreen = document.getElementById('dex-entry-screen');
@@ -1264,11 +1269,12 @@ const ModeUI = {
   },
 
   backToMode() {
+    // 隐藏所有其他 screen（清除内联 display，避免遮挡）
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
     this.selectScreen.classList.remove('active');
-    const dexEntry = document.getElementById('dex-entry-screen');
-    if (dexEntry) dexEntry.classList.remove('active');
-    const pvpOverview = document.getElementById('pvp-overview-screen');
-    if (pvpOverview) pvpOverview.classList.remove('active');
     this.modeScreen.classList.add('active');
     this.backBtn.style.display = 'none';
     this.currentMode = null;

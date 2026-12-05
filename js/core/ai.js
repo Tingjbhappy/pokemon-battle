@@ -104,6 +104,18 @@ function evaluateMove(move, attacker, defender, weather) {
   if (move.effect === 'recoil_percent:25') total -= 5;
   if (move.effect === 'recoil_percent:33') total -= 8;
   
+  // 大爆炸：自身必定倒下，仅在能击杀对方时才值得使用
+  if (move.effect === 'explosion') {
+    const expectedDmg = expectedDamageLabel(move, attacker, defender, weather);
+    if (expectedDmg >= defender.currentHP) {
+      // 能击杀对方时，视情况使用（仍有一定惩罚因为会损失后续回合）
+      total -= 10;
+    } else {
+      // 不能击杀对方时，自杀代价极大
+      total -= 60;
+    }
+  }
+  
   // 多段攻击加成(可以破保护/撒菱)
   if (move.effect === 'multi_hit') total += 5;
   
