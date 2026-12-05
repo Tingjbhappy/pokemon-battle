@@ -440,6 +440,20 @@ const ChallengeUI = {
       }
     }
 
+    // 普通训练师模式：胜利播放胜利BGM，失败播放战败BGM（循环播放）
+    if (state.mode === 'trainer') {
+      if (window.AudioManager) {
+        AudioManager.stopBGM();
+        setTimeout(() => {
+          if (result.victory) {
+            if (AudioManager.playVictoryTrainerBGM) AudioManager.playVictoryTrainerBGM();
+          } else {
+            if (AudioManager.playDefeatBGM) AudioManager.playDefeatBGM();
+          }
+        }, 500);
+      }
+    }
+
     // 收集已展示进化提示的精灵ID（同一只精灵只保留一个进化提示）
     const evoShownIds = new Set();
 

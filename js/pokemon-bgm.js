@@ -398,6 +398,32 @@ const PokemonBGM = {
       return;
     }
 
+    // 挑战普通训练师胜利 BGM：循环播放
+    if (trackName === 'victory-trainer') {
+      this.currentTrack = trackName;
+      if (this.audioFiles['victory-trainer'] && this.audioFiles['victory-trainer'].loaded) {
+        if (this.playAudioFile('victory-trainer')) return;
+      }
+      // 触发加载
+      if (!this.audioFiles['victory-trainer']) {
+        this.loadAudioFile('victory-trainer', 'assets/bgm/victory-trainer.m4a');
+      }
+      return;
+    }
+
+    // 挑战战败 BGM：循环播放
+    if (trackName === 'defeat-challenge') {
+      this.currentTrack = trackName;
+      if (this.audioFiles['defeat-challenge'] && this.audioFiles['defeat-challenge'].loaded) {
+        if (this.playAudioFile('defeat-challenge')) return;
+      }
+      // 触发加载
+      if (!this.audioFiles['defeat-challenge']) {
+        this.loadAudioFile('defeat-challenge', 'assets/bgm/defeat-challenge.m4a');
+      }
+      return;
+    }
+
     const track = this.tracks[trackName];
     if (!track) return;
 
@@ -513,6 +539,9 @@ if (typeof AudioManager !== 'undefined') {
     PokemonBGM.loadAudioFile('ending-gen1', 'assets/bgm/ending-gen1.m4a');
     // 预加载首页 Opening BGM
     PokemonBGM.loadAudioFile('opening-yellow', 'assets/bgm/opening-yellow.m4a');
+    // 预加载挑战胜利/战败 BGM
+    PokemonBGM.loadAudioFile('victory-trainer', 'assets/bgm/victory-trainer.m4a');
+    PokemonBGM.loadAudioFile('defeat-challenge', 'assets/bgm/defeat-challenge.m4a');
   };
   AudioManager.startBGM = function() { PokemonBGM.init(); PokemonBGM.startWildBGM(); };
   AudioManager.startSelectBGM = function() { PokemonBGM.init(); PokemonBGM.startSelectBGM(); };
@@ -520,6 +549,8 @@ if (typeof AudioManager !== 'undefined') {
   AudioManager.startVictoryBGM = function() { PokemonBGM.init(); PokemonBGM.startVictoryBGM(); };
   AudioManager.playEndingBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('ending'); };
   AudioManager.playOpeningBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('opening'); };
+  AudioManager.playVictoryTrainerBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('victory-trainer'); };
+  AudioManager.playDefeatBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('defeat-challenge'); };
   AudioManager.setBGMVolume = function(v) { PokemonBGM.setVolume(v); };
   AudioManager.toggleBGM = function() { 
     PokemonBGM.bgmEnabled = !PokemonBGM.bgmEnabled;
