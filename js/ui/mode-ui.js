@@ -29,19 +29,7 @@ const ModeUI = {
       this.backBtn.addEventListener('click', () => this.backToMode());
     }
 
-    // 首页播放 Opening BGM（浏览器要求用户交互后才能播放）
-    if (window.AudioManager) {
-      AudioManager.init();
-      const playOpening = () => {
-        if (AudioManager.bgmEnabled && AudioManager.playOpeningBGM) {
-          AudioManager.playOpeningBGM();
-        }
-        document.removeEventListener('click', playOpening);
-        document.removeEventListener('keydown', playOpening);
-      };
-      document.addEventListener('click', playOpening);
-      document.addEventListener('keydown', playOpening);
-    }
+    // 模式选择页面不播放音乐
   },
 
   selectMode(mode) {
@@ -1282,10 +1270,9 @@ const ModeUI = {
       SelectUI.switchToPlayer(1);
     }
 
-    // 返回首页时播放 Opening BGM
-    if (window.AudioManager && AudioManager.bgmEnabled) {
+    // 返回模式选择页：停止音乐但不播放新BGM
+    if (window.AudioManager) {
       AudioManager.stopBGM();
-      if (AudioManager.playOpeningBGM) AudioManager.playOpeningBGM();
     }
   },
 

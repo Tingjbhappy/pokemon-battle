@@ -741,6 +741,8 @@ const ChallengeUI = {
       SelectUI.switchToPlayer(1);
       SelectUI.hideNPCPreviewPanel();
     }
+    // 返回模式选择页：停止音乐
+    if (window.AudioManager) AudioManager.stopBGM();
   },
 
   showHistoryRecords() {

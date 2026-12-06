@@ -17,24 +17,14 @@ window.addEventListener('DOMContentLoaded', async () => {
       openingScreen.classList.add('hidden');
       // 停止开场BGM
       if (window.AudioManager) AudioManager.stopFileBGM();
-      // 800ms后移除开场页并初始化BGM
+      // 800ms后移除开场页（不启动模式选择BGM）
       setTimeout(() => {
         openingScreen.remove();
-        // 启动模式选择BGM
-        if (window.AudioManager && AudioManager.bgmEnabled) {
-          AudioManager.startSelectBGM();
-        }
         resolve();
       }, 800);
     };
 
-    // 点击/触摸任意位置进入
-    openingScreen.addEventListener('click', enterGame, { once: true });
-
-    // 30秒后自动进入
-    const autoTimer = setTimeout(enterGame, 30000);
-
-    // 播放开场BGM（循环）
+    // 播放开场BGM（循环）—— 浏览器要求用户交互，首次点击启动BGM
     if (window.AudioManager) {
       AudioManager.init();
       const startOpeningBGM = () => {
@@ -46,9 +36,19 @@ window.addEventListener('DOMContentLoaded', async () => {
       };
       // 尝试立即播放（部分浏览器允许）
       setTimeout(startOpeningBGM, 200);
-      // 如果立即播放被阻止，首次点击时补播
+      // 如果立即播放被阻止，首次点击时补播BGM（不进入游戏，让用户听BGM）
       openingScreen.addEventListener('click', startOpeningBGM, { once: true });
     }
+
+    // 点击进入游戏：用第二次点击（或首次点击如果BGM已启动）
+    openingScreen.addEventListener('click', () => {
+      // 如果BGM还没启动，第一次点击只启动BGM不进入
+      if (!bgmStarted) return;
+      enterGame();
+    });
+
+    // 30秒后自动进入
+    const autoTimer = setTimeout(enterGame, 30000);
   });
 
   if (window.ModeUI) ModeUI.init();
