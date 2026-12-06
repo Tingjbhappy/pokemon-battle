@@ -1,6 +1,56 @@
 // === 入口文件 ===
 
 window.addEventListener('DOMContentLoaded', async () => {
+  // === 开场页面 ===
+  await new Promise(resolve => {
+    const openingScreen = document.getElementById('opening-screen');
+    if (!openingScreen) { resolve(); return; }
+
+    let entered = false;
+    let bgmStarted = false;
+
+    const enterGame = () => {
+      if (entered) return;
+      entered = true;
+      clearTimeout(autoTimer);
+      // 淡出
+      openingScreen.classList.add('hidden');
+      // 停止开场BGM
+      if (window.AudioManager) AudioManager.stopFileBGM();
+      // 800ms后移除开场页并初始化BGM
+      setTimeout(() => {
+        openingScreen.remove();
+        // 启动模式选择BGM
+        if (window.AudioManager && AudioManager.bgmEnabled) {
+          AudioManager.startSelectBGM();
+        }
+        resolve();
+      }, 800);
+    };
+
+    // 点击/触摸任意位置进入
+    openingScreen.addEventListener('click', enterGame, { once: true });
+
+    // 30秒后自动进入
+    const autoTimer = setTimeout(enterGame, 30000);
+
+    // 播放开场BGM（循环）
+    if (window.AudioManager) {
+      AudioManager.init();
+      const startOpeningBGM = () => {
+        if (bgmStarted) return;
+        bgmStarted = true;
+        if (AudioManager.playFileBGM) {
+          AudioManager.playFileBGM('assets/opening/opening-bgm.m4a', true);
+        }
+      };
+      // 尝试立即播放（部分浏览器允许）
+      setTimeout(startOpeningBGM, 200);
+      // 如果立即播放被阻止，首次点击时补播
+      openingScreen.addEventListener('click', startOpeningBGM, { once: true });
+    }
+  });
+
   if (window.ModeUI) ModeUI.init();
   if (window.SelectUI) SelectUI.init();
   if (window.ChallengeUI) ChallengeUI.init();
