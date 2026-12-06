@@ -559,6 +559,33 @@ if (typeof AudioManager !== 'undefined') {
   };
   AudioManager.playTrack = function(name) { PokemonBGM.init(); PokemonBGM.playTrack(name); };
   AudioManager.getCurrentTrack = function() { return PokemonBGM.currentTrack; };
+  // 播放外部音频文件（.m4a/.mp3）—— 不经过预加载机制，直接用 <audio> 元素播放
+  AudioManager.playFileBGM = function(fileUrl, loop, onEnded) {
+    if (!PokemonBGM.bgmEnabled) return;
+    PokemonBGM.init();
+    PokemonBGM.resume();
+    // 停止当前所有 BGM（合成 + 文件）
+    PokemonBGM.stopBGM();
+    if (AudioManager._fileBgmEl) {
+      try { AudioManager._fileBgmEl.pause(); AudioManager._fileBgmEl.src = ''; } catch {}
+    }
+    const audio = new Audio(fileUrl);
+    audio.loop = !!loop;
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
+    if (onEnded) audio.addEventListener('ended', onEnded, { once: true });
+    AudioManager._fileBgmEl = audio;
+  };
+  AudioManager.stopFileBGM = function() {
+    if (AudioManager._fileBgmEl) {
+      try {
+        AudioManager._fileBgmEl.pause();
+        AudioManager._fileBgmEl.currentTime = 0;
+        AudioManager._fileBgmEl.src = '';
+      } catch {}
+      AudioManager._fileBgmEl = null;
+    }
+  };
 }
 
 window.PokemonBGM = PokemonBGM;
