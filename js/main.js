@@ -102,4 +102,39 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.log(`[INIT] 玩家二 ${setIds.size} 只精灵经验已设置为 ${TARGET_EXP}`);
     }
   }
+
+  // === 一次性操作：删除玩家一所有徽章 ===
+  if (window.GameData) {
+    const badges = GameData.getAllBadges();
+    if (badges['1'] && badges['1'].length > 0) {
+      badges['1'] = [];
+      localStorage.setItem(GameData.BADGE_KEY, JSON.stringify(badges));
+      if (window.TeamSync && TeamSync.uploadBadges) TeamSync.uploadBadges(badges);
+      console.log('[INIT] 玩家一所有徽章已删除');
+    }
+  }
+
+  // === 一次性操作：玩家二所有队伍精灵经验设为3 ===
+  if (window.SelectUI && window.GameData) {
+    const TARGET_EXP_P2 = 3;
+    let p2Ids = new Set();
+    for (let slot = 0; slot < 3; slot++) {
+      const key = SelectUI.getPresetKey(2, slot);
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        try {
+          const ids = JSON.parse(raw);
+          if (Array.isArray(ids)) {
+            ids.forEach(id => p2Ids.add(id));
+          }
+        } catch {}
+      }
+    }
+    if (p2Ids.size > 0) {
+      p2Ids.forEach(id => {
+        GameData.setExp(2, id, TARGET_EXP_P2);
+      });
+      console.log(`[INIT] 玩家二 ${p2Ids.size} 只精灵经验已设置为 ${TARGET_EXP_P2}`);
+    }
+  }
 });

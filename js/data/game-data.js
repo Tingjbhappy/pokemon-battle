@@ -48,7 +48,7 @@ const GameData = {
   // 返回 [{ pokemonId, name, expBefore, expAfter, canEvolve, evolution }] 
   grantBattleExp(playerNum, team, mode, difficulty) {
     const expTable = {
-      trainer: { easy: 0.3, normal: 0.5, hard: 0.7 },
+      trainer: { easy: 0.6, normal: 1.0, hard: 1.4 },
       gym: 1,
       elitefour: 2,
       rival: 5,

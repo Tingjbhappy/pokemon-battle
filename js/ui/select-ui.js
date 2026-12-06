@@ -945,7 +945,7 @@ const SelectUI = {
     this.betweenScreen.innerHTML = `
       <div class="between-content">
         <div class="between-header">
-          <button class="back-btn" id="back-to-select-from-between">← 返回选机</button>
+          <button class="back-btn" id="back-to-select-from-between">← 返回队伍选择</button>
           <h2>第${gs.battleCount + 1}场战斗 — 选派宝可梦</h2>
         </div>
         <p class="between-hint">双方各选择一只宝可梦派出，HP和异常状态会继承上一场战斗</p>
@@ -970,7 +970,7 @@ const SelectUI = {
     `;
     
     document.getElementById('start-round-btn').addEventListener('click', () => this.beginBattle());
-    document.getElementById('back-to-select-from-between').addEventListener('click', () => this.resetToSelectScreen());
+    document.getElementById('back-to-select-from-between').addEventListener('click', () => this.backToPvpTeamOverview());
   },
   
   renderBetweenPokemon(p, i, playerNum) {
@@ -1148,6 +1148,40 @@ const SelectUI = {
       if (window.AudioManager) AudioManager.stopBGM();
       if (window.ModeUI) ModeUI.backToMode();
     });
+  },
+
+  // PvP模式：从场间界面返回队伍选择页
+  backToPvpTeamOverview() {
+    // 隐藏战斗和场间界面
+    this.battleScreen.style.display = 'none';
+    this.betweenScreen.style.display = 'none';
+    const overlay = document.getElementById('result-overlay');
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.classList.remove('show');
+    }
+    // 重置游戏状态
+    const gs = window.gameState;
+    if (gs) {
+      gs.p1Team = [];
+      gs.p2Team = [];
+      gs.p1Alive = [];
+      gs.p2Alive = [];
+      gs.activeP1 = null;
+      gs.activeP2 = null;
+      gs.battleCount = 0;
+      gs.weather = null;
+    }
+    // 清空日志
+    const logEl = document.getElementById('battle-log-content');
+    if (logEl) logEl.innerHTML = '';
+    // 恢复BGM
+    if (window.AudioManager && AudioManager.bgmEnabled) {
+      AudioManager.stopBGM();
+      AudioManager.startSelectBGM();
+    }
+    // 返回队伍选择页
+    if (window.ModeUI) ModeUI.showPvpTeamOverview();
   },
 
   resetToSelectScreen() {
