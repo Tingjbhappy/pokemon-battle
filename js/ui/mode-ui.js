@@ -214,17 +214,8 @@ const ModeUI = {
     this.pendingGymLeader = gymLeader;
     this.challengePlayer = playerNum;
 
-    // 检查是否有已存储队伍
-    const hasTeam = this.checkHasPreset(playerNum);
-    if (hasTeam) {
-      // 有预设队伍 → 弹出"选择队伍"对话框
-      this.showModifyTeamDialog('gym', playerNum);
-    } else {
-      // 没有预设队伍 → 直接进入小精灵选择界面编辑
-      this.dexSelectedSlot = 0;
-      this.editReturnTarget = 'showcase';
-      this.enterSelectScreen('gym');
-    }
+    // 始终弹出"选择队伍"对话框（无论是否有预设队伍）
+    this.showModifyTeamDialog('gym', playerNum);
     } catch (err) {
       alert('道馆挑战启动错误: ' + err.message + '\n' + err.stack);
     }
@@ -338,17 +329,8 @@ const ModeUI = {
     this.challengePlayer = playerNum;
     this.currentMode = 'elitefour';
 
-    // 检查是否有已存储队伍
-    const hasTeam = this.checkHasPreset(playerNum);
-    if (hasTeam) {
-      // 有预设队伍 → 弹出"选择队伍"对话框
-      this.showModifyTeamDialog('elitefour', playerNum);
-    } else {
-      // 没有预设队伍 → 直接进入小精灵选择界面编辑
-      this.dexSelectedSlot = 0;
-      this.editReturnTarget = 'showcase';
-      this.enterSelectScreen('elitefour');
-    }
+    // 始终弹出"选择队伍"对话框（无论是否有预设队伍）
+    this.showModifyTeamDialog('elitefour', playerNum);
   },
   async showPvpTeamOverview() {
     this.modeScreen.classList.remove('active');
@@ -934,17 +916,8 @@ const ModeUI = {
       ChallengeUI.preGenerateNPCs(mode);
     }
 
-    // 检查是否有已存储队伍
-    const hasTeam = this.checkHasPreset(playerNum);
-
-    if (hasTeam) {
-      // 有预设队伍 — 弹出"是否修改队伍"对话框
-      this.showModifyTeamDialog(mode, playerNum);
-    } else {
-      // 没有预设队伍 — 直接进入小精灵选择界面编辑
-      this.editReturnTarget = 'showcase';
-      this.enterSelectScreen(mode);
-    }
+    // 始终弹出"选择队伍"对话框（无论是否有预设队伍）
+    this.showModifyTeamDialog(mode, playerNum);
   },
 
   // PvP模式：选完一个玩家后检查另一个玩家是否有队伍
