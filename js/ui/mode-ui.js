@@ -220,7 +220,7 @@ const ModeUI = {
       // 有预设队伍 → 弹出"选择队伍"对话框
       this.showModifyTeamDialog('gym', playerNum);
     } else {
-      // 没有预设队伍 → 直接进入选机界面编辑
+      // 没有预设队伍 → 直接进入小精灵选择界面编辑
       this.dexSelectedSlot = 0;
       this.editReturnTarget = 'showcase';
       this.enterSelectScreen('gym');
@@ -963,7 +963,7 @@ const ModeUI = {
       // 有预设队伍 — 弹出"是否修改队伍"对话框
       this.showModifyTeamDialog(mode, playerNum);
     } else {
-      // 没有预设队伍 — 直接进入选机界面编辑
+      // 没有预设队伍 — 直接进入小精灵选择界面编辑
       this.editReturnTarget = 'showcase';
       this.enterSelectScreen(mode);
     }
@@ -1042,7 +1042,7 @@ const ModeUI = {
     document.body.appendChild(dialog);
     requestAnimationFrame(() => dialog.classList.add('show'));
 
-    // "使用预设N并修改" — 加载预设后进入选机界面，编辑完返回队伍展示
+    // "使用预设N并修改" — 加载预设后进入小精灵选择界面，编辑完返回队伍展示
     presets.forEach(p => {
       const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
       if (btn) {
@@ -1057,7 +1057,7 @@ const ModeUI = {
       }
     });
 
-    // "重新编辑队伍" — 进入选机界面，编辑完返回队伍展示
+    // "重新编辑队伍" — 进入小精灵选择界面，编辑完返回队伍展示
     document.getElementById('preset-choice-edit-btn').addEventListener('click', () => {
       this.closePresetDialog();
       this.challengePlayer = playerNum;
@@ -1096,19 +1096,15 @@ const ModeUI = {
     }
   },
 
-  // 进入选机界面（通用）
+  // 进入小精灵选择界面（通用）
   enterSelectScreen(mode) {
     this.modeScreen.classList.remove('active');
     this.selectScreen.classList.add('active');
     this.backBtn.style.display = 'inline-block';
     this.configureSelectScreen(mode);
-
-    if (window.AudioManager && AudioManager.bgmEnabled) {
-      AudioManager.startSelectBGM();
-    }
   },
 
-  // 根据模式配置选机界面
+  // 根据模式配置小精灵选择界面
   configureSelectScreen(mode) {
     const p2SwitchBtn = document.getElementById('switch-to-p2');
     const startBtn = document.getElementById('start-battle-btn');

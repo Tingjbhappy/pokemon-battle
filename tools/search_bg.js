@@ -61,8 +61,8 @@ function downloadFile(url, dest) {
     {url: 'https://raw.githubusercontent.com/AntonioVdlR/Pixel-Battle-Backgrounds/main/backgrounds/1-grassland.png', dest: outDir + '\\battle-bg-grassland.png', desc: '战斗背景-草地'},
     {url: 'https://raw.githubusercontent.com/AntonioVdlR/Pixel-Battle-Backgrounds/main/backgrounds/2-cave.png', dest: outDir + '\\battle-bg-cave.png', desc: '战斗背景-洞穴'},
     {url: 'https://raw.githubusercontent.com/AntonioVdlR/Pixel-Battle-Backgrounds/main/backgrounds/3-forest.png', dest: outDir + '\\battle-bg-forest.png', desc: '战斗背景-森林'},
-    // 选机界面背景
-    {url: 'https://raw.githubusercontent.com/AntonioVdlR/Pixel-Battle-Backgrounds/main/backgrounds/4-indoor.png', dest: outDir + '\\select-bg-indoor.png', desc: '选机背景-室内'},
+    // 小精灵选择界面背景
+    {url: 'https://raw.githubusercontent.com/AntonioVdlR/Pixel-Battle-Backgrounds/main/backgrounds/4-indoor.png', dest: outDir + '\\select-bg-indoor.png', desc: '小精灵选择背景-室内'},
   ];
 
   let success = 0;
@@ -135,7 +135,7 @@ function downloadFile(url, dest) {
     fs.writeFileSync(outDir + '\\battle-bg-grassland.png', buf1);
     console.log('OK: battle-bg-grassland.png', Math.round(buf1.length/1024) + 'KB');
 
-    // 选机背景：实验室/室内
+    // 小精灵选择背景：实验室/室内
     const canvas2 = createCanvas(480, 240);
     const ctx2 = canvas2.getContext('2d');
     // 墙壁

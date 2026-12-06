@@ -160,7 +160,7 @@ function genBattleGrassland() {
   console.log('OK: battle-bg-grassland.png', Math.round(png.length/1024) + 'KB');
 }
 
-// === 2. 选机背景：实验室室内（480x240）===
+// === 2. 小精灵选择背景：实验室室内（480x240）===
 function genSelectLab() {
   const w = 480, h = 240;
   const px = new Uint8Array(w * h * 4);

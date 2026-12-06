@@ -1,4 +1,4 @@
-/* === 选机界面样式 === */
+/* === 小精灵选择界面样式 === */
 #select-screen {
   flex-direction: column;
   padding: 20px;
@@ -423,7 +423,7 @@
   display: none;
 }
 
-/* 详情视图激活时：浮层覆盖整个选机界面（含完成编辑按钮） */
+/* 详情视图激活时：浮层覆盖整个小精灵选择界面（含完成编辑按钮） */
 .pokemon-detail.view-active {
   display: flex;
   flex-direction: column;

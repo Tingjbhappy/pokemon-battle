@@ -17,5 +17,5 @@ BGM 文件下载说明
   - battle-wild.mp3   (野生战斗)
   - battle-trainer.mp3 (训练师战斗)
   - battle-gym.mp3    (道馆战斗)
-  - select-screen.mp3 (选机界面)
+  - select-screen.mp3 (小精灵选择界面)
   - victory.mp3       (胜利)

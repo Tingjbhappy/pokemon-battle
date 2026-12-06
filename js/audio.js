@@ -267,7 +267,7 @@ const AudioManager = {
     this.resume();
     this.stopBGM();
 
-    // 轻快的选机旋律（C大调）
+    // 轻快的小精灵选择旋律（C大调）
     const melody = [
       {note: 523.25, dur: 0.3},
       {note: 587.33, dur: 0.3},

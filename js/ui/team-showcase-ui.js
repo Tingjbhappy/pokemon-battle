@@ -21,7 +21,7 @@ const TeamShowcaseUI = {
     const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
 
     if (team.length === 0) {
-      // 没有队伍，回选机界面
+      // 没有队伍，回小精灵选择界面
       window.ModeUI.enterSelectScreen(mode);
       return;
     }

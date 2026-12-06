@@ -1,4 +1,4 @@
-// === 选机界面 ===
+// === 小精灵选择界面 ===
 
 const SelectUI = {
   selectedP1: [],
@@ -49,7 +49,7 @@ const SelectUI = {
         const on = AudioManager.toggleCry();
         cryBtn.classList.toggle('muted', !on);
       });
-      // 用户首次点击时恢复音频上下文（不立即播放BGM，等进入选机页面再播放）
+      // 用户首次点击时恢复音频上下文（不立即播放BGM，等进入小精灵选择页面再播放）
       document.addEventListener('click', function startAudio() {
         AudioManager.resume();
         document.removeEventListener('click', startAudio);
@@ -701,7 +701,7 @@ const SelectUI = {
     this.startBtn.disabled = team.length < 1;
   },
 
-  // === NPC预览面板（挑战模式选机时展示3个NPC） ===
+  // === NPC预览面板（挑战模式小精灵选择时展示3个NPC） ===
   showNPCPreviewPanel() {
     let panel = document.getElementById('npc-preview-panel');
     if (!panel) {
@@ -1175,11 +1175,6 @@ const SelectUI = {
     // 清空日志
     const logEl = document.getElementById('battle-log-content');
     if (logEl) logEl.innerHTML = '';
-    // 恢复BGM
-    if (window.AudioManager && AudioManager.bgmEnabled) {
-      AudioManager.stopBGM();
-      AudioManager.startSelectBGM();
-    }
     // 返回队伍选择页
     if (window.ModeUI) ModeUI.showPvpTeamOverview();
   },
@@ -1200,7 +1195,7 @@ const SelectUI = {
     const logEl = document.getElementById('battle-log-content');
     if (logEl) logEl.innerHTML = '';
 
-    // 隐藏战斗和场间界面, 显示选机界面
+    // 隐藏战斗和场间界面, 显示小精灵选择界面
     this.battleScreen.style.display = 'none';
     this.betweenScreen.style.display = 'none';
     this.selectScreen.style.display = 'flex';
@@ -1210,7 +1205,7 @@ const SelectUI = {
       overlay.classList.remove('show');
     }
 
-    // 重置选机状态
+    // 重置小精灵选择状态
     this.currentSelectingPlayer = 1;
     this.selectedP1 = [];
     this.selectedP2 = [];
@@ -1226,12 +1221,6 @@ const SelectUI = {
     this.switchToPlayer(1);
 
     this.checkReady();
-
-    // 恢复选机BGM
-    if (window.AudioManager && AudioManager.bgmEnabled) {
-      AudioManager.stopBGM();
-      AudioManager.startSelectBGM();
-    }
 
     // 清空详情面板，回到列表视图
     this.backToList();

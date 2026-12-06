@@ -6,7 +6,7 @@
  * - 野生战斗 BGM（仿绿宝石 Wild Pokemon Battle）
  * - 训练师战斗 BGM（仿红蓝 Trainer Battle）
  * - 道馆战斗 BGM（仿金银 Gym Leader Battle）
- * - 选机界面 BGM（仿绿宝石 Route 110 风格）
+ * - 小精灵选择界面 BGM（仿绿宝石 Route 110 风格）
  * - 胜利 BGM（仿 Victory 主题）
  */
 
@@ -166,7 +166,7 @@ const PokemonBGM = {
       bassWave: 'sawtooth',
     },
 
-    // 选机界面 - 仿绿宝石 Route 110 风格（轻快、探索感）
+    // 小精灵选择界面 - 仿绿宝石 Route 110 风格（轻快、探索感）
     'select': {
       tempo: 112,
       lead: [
@@ -358,7 +358,7 @@ const PokemonBGM = {
       // 合成 BGM 作为过渡（加载完成后下次播放会切换）
     }
 
-    // 选机/图鉴编辑 BGM：播放华蓝市背景音乐
+    // 小精灵选择/图鉴编辑 BGM：播放华蓝市背景音乐
     if (trackName === 'select') {
       this.currentTrack = trackName;
       if (this.audioFiles['select-cerulean'] && this.audioFiles['select-cerulean'].loaded) {
@@ -533,7 +533,7 @@ if (typeof AudioManager !== 'undefined') {
     PokemonBGM.loadAudioFile('battle-gsc', 'assets/bgm/battle-gsc.m4a');
     PokemonBGM.loadAudioFile('battle-wild-frlg', 'assets/bgm/battle-wild-frlg.m4a');
     PokemonBGM.loadAudioFile('battle-trainer-frlg', 'assets/bgm/battle-trainer-frlg.m4a');
-    // 预加载选机/图鉴编辑 BGM
+    // 预加载小精灵选择/图鉴编辑 BGM
     PokemonBGM.loadAudioFile('select-cerulean', 'assets/bgm/select-cerulean.m4a');
     // 预加载通关 Ending BGM
     PokemonBGM.loadAudioFile('ending-gen1', 'assets/bgm/ending-gen1.m4a');

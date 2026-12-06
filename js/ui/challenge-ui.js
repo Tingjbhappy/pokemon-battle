@@ -2,7 +2,7 @@
 // 管理「挑战普通训练家」模式的界面显示
 
 const ChallengeUI = {
-  // 预生成的NPC列表（供选机界面展示）
+  // 预生成的NPC列表（供小精灵选择界面展示）
   previewNPCs: null,
   previewMode: null,
 
@@ -13,7 +13,7 @@ const ChallengeUI = {
     this.gymVictoryScreen = document.getElementById('gym-victory-screen');
   },
 
-  // 预生成NPC供选机界面展示（含完整队伍）
+  // 预生成NPC供小精灵选择界面展示（含完整队伍）
   preGenerateNPCs(mode) {
     this.previewMode = mode;
     const trainers = window.GameData.pickRandomTrainers(3);
