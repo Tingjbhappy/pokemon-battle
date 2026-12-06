@@ -1025,8 +1025,8 @@ const ModeUI = {
         <h2>玩家${playerNum} · ${modeLabel}</h2>
         <div class="preset-choice-options">
           ${presets.map(p => `
-            <button class="preset-choice-yes" data-slot="${p.slot}">
-              <span>使用预设${p.slot + 1}并修改</span>
+            <button class="preset-choice-use" data-slot="${p.slot}">
+              <span>使用预设${p.slot + 1}出战</span>
               <div class="preset-choice-preview">
                 ${p.ids.slice(0, 5).map(id => {
                   const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
@@ -1042,7 +1042,7 @@ const ModeUI = {
     document.body.appendChild(dialog);
     requestAnimationFrame(() => dialog.classList.add('show'));
 
-    // "使用预设N并修改" — 加载预设后进入小精灵选择界面，编辑完返回队伍展示
+    // "使用预设N出战" — 直接加载预设队伍进入队伍展示页，不进入编辑
     presets.forEach(p => {
       const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
       if (btn) {
@@ -1050,9 +1050,9 @@ const ModeUI = {
           await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
           this.closePresetDialog();
           this.challengePlayer = playerNum;
-          this.dexSelectedSlot = p.slot;  // 记住选中的队伍槽位，保存时写回正确的slot
-          this.editReturnTarget = 'showcase';
-          this.enterSelectScreen(mode);
+          this.dexSelectedSlot = p.slot;
+          // 直接进入队伍展示页面
+          this.enterTeamShowcase();
         });
       }
     });

@@ -121,7 +121,7 @@
 }
 
 .preset-choice-no,
-.preset-choice-yes {
+.preset-choice-use, .preset-choice-yes {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
@@ -140,7 +140,7 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-.preset-choice-yes:hover {
+.preset-choice-use:hover, .preset-choice-yes:hover {
   background: rgba(233, 69, 96, 0.15);
   border-color: rgba(233, 69, 96, 0.4);
 }
