@@ -79,6 +79,46 @@ const TeamShowcaseUI = {
             </div>
           </div>
         `;
+      } else if (mode === 'elitefour' && window.ModeUI.pendingEliteFour) {
+        // 四天王/小茂模式: 显示挑战目标信息
+        const pending = window.ModeUI.pendingEliteFour;
+        const isRival = pending.isRival;
+        let member, teamIds;
+        if (isRival) {
+          member = window.GameData.RIVAL;
+          teamIds = window.GameData.generateRivalTeam(0).map(p => p.id);
+        } else {
+          member = window.GameData.ELITE_FOUR.find(e => e.sprite === pending.sprite);
+          teamIds = window.GameData.ELITE_FOUR_TEAMS[pending.sprite] || [];
+        }
+        opponentTitle = pending.name + (isRival ? '（最终BOSS）' : '');
+        const spriteUrl = window.GameData.getNpcSprite(pending.sprite);
+        opponentHtml = `
+          <div class="showcase-npc-block">
+            <div class="showcase-npc-header">
+              <div class="showcase-npc-portrait" style="background-image: url('${spriteUrl}')"></div>
+              <div>
+                <div class="showcase-npc-name">${pending.name}</div>
+                <span class="difficulty-tag difficulty-hard">困难</span>
+              </div>
+            </div>
+            <div class="showcase-npc-team">
+              ${teamIds.map(id => {
+                const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+                if (!data) return '';
+                return `
+                  <div class="showcase-pokemon npc-pokemon">
+                    <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>
+                    <div class="showcase-pokemon-info">
+                      <div class="showcase-pokemon-name">${data.name}</div>
+                      <div class="showcase-pokemon-level">Lv.??</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
       } else {
         // 普通训练家挑战: 对手是预生成的NPC
         const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
@@ -94,7 +134,7 @@ const TeamShowcaseUI = {
       ? "url('assets/trainers/trainer-male.png?v=2')"
       : "url('assets/trainers/trainer-female.png?v=2')";
 
-    const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elite: '挑战四天王' };
+    const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elitefour: '挑战四天王', elite: '挑战四天王' };
     const modeLabel = modeLabels[mode] || '';
 
     this.screen.innerHTML = `
@@ -297,6 +337,37 @@ const TeamShowcaseUI = {
       };
 
       window.ChallengeMode._buildChallengeState('gym', team, [npc]);
+      window.ChallengeUI.showChallengeBetweenScreen();
+      return;
+    }
+
+    // 四天王/小茂模式: 生成对手队伍后进入挑战
+    if (mode === 'elitefour' && window.ModeUI.pendingEliteFour) {
+      const pending = window.ModeUI.pendingEliteFour;
+      window.ModeUI.pendingEliteFour = null; // 清理临时变量
+
+      const playerPower = window.GameData.getPlayerPowerTotal(team);
+      let npcTeam, trainerDef;
+
+      if (pending.isRival) {
+        npcTeam = window.GameData.generateRivalTeam(playerPower);
+        trainerDef = window.GameData.RIVAL;
+      } else {
+        const eliteMember = window.GameData.ELITE_FOUR.find(e => e.sprite === pending.sprite);
+        npcTeam = window.GameData.generateEliteFourTeam(eliteMember, playerPower);
+        trainerDef = eliteMember;
+      }
+
+      const npc = {
+        trainer: trainerDef,
+        difficulty: 'hard',
+        team: npcTeam,
+        alive: npcTeam.map(p => JSON.parse(JSON.stringify(p))),
+        currentNPC: null,
+        defeated: false,
+      };
+
+      window.ChallengeMode._buildChallengeState(pending.isRival ? 'rival' : 'elitefour', team, [npc]);
       window.ChallengeUI.showChallengeBetweenScreen();
       return;
     }

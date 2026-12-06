@@ -333,44 +333,22 @@ const ModeUI = {
 
   // 开始四天王/小茂挑战
   startEliteFourChallenge(playerNum, name, sprite, isRival) {
-    // 加载玩家队伍
-    let playerTeam = null;
-    for (let slot = 0; slot < 3; slot++) {
-      const team = this.loadTeamFromStorage(playerNum, slot);
-      if (team.length > 0) { playerTeam = team; break; }
-    }
-    if (!playerTeam || playerTeam.length === 0) {
-      if (window.SelectUI) SelectUI.showToast('请先在图鉴模式中编辑队伍');
-      return;
-    }
+    // 保存挑战目标信息到临时变量
+    this.pendingEliteFour = { name, sprite, isRival };
+    this.challengePlayer = playerNum;
+    this.currentMode = 'elitefour';
 
-    const playerPower = window.GameData.getPlayerPowerTotal(playerTeam);
-    let npcTeam;
-    let trainerDef;
-
-    if (isRival) {
-      npcTeam = window.GameData.generateRivalTeam(playerPower);
-      trainerDef = window.GameData.RIVAL;
+    // 检查是否有已存储队伍
+    const hasTeam = this.checkHasPreset(playerNum);
+    if (hasTeam) {
+      // 有预设队伍 → 弹出"选择队伍"对话框
+      this.showModifyTeamDialog('elitefour', playerNum);
     } else {
-      const eliteMember = window.GameData.ELITE_FOUR.find(e => e.sprite === sprite);
-      npcTeam = window.GameData.generateEliteFourTeam(eliteMember, playerPower);
-      trainerDef = eliteMember;
+      // 没有预设队伍 → 直接进入小精灵选择界面编辑
+      this.dexSelectedSlot = 0;
+      this.editReturnTarget = 'showcase';
+      this.enterSelectScreen('elitefour');
     }
-
-    // 关闭选择页
-    document.getElementById('elite-four-select-screen').classList.remove('active');
-
-    const npc = {
-      trainer: trainerDef,
-      difficulty: 'hard',
-      team: npcTeam,
-      alive: npcTeam.map(p => JSON.parse(JSON.stringify(p))),
-      currentNPC: null,
-      defeated: false,
-    };
-
-    window.ChallengeMode._buildChallengeState(isRival ? 'rival' : 'elitefour', playerTeam, [npc]);
-    window.ChallengeUI.showChallengeBetweenScreen();
   },
   async showPvpTeamOverview() {
     this.modeScreen.classList.remove('active');
@@ -1145,7 +1123,7 @@ const ModeUI = {
       return;
     }
 
-    if (mode === 'trainer' || mode === 'elite') {
+    if (mode === 'trainer' || mode === 'elite' || mode === 'elitefour') {
       // 挑战模式：隐藏玩家切换，显示NPC预览
       if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
       if (startBtn) startBtn.textContent = '确认队伍';
