@@ -35,8 +35,14 @@ const ModeUI = {
   selectMode(mode) {
     this.currentMode = mode;
 
+    if (mode === 'dex-hub') {
+      // 小精灵图鉴一级菜单 → 展示二级菜单
+      this.showDexHub();
+      return;
+    }
+
     if (mode === 'dex') {
-      // 小精灵图鉴：浏览精灵、查看详情、设置归属
+      // 图鉴浏览：浏览精灵、查看详情、设置归属
       this.editReturnTarget = 'mode';
       this.challengePlayer = null;
       this.dexSelectedPlayer = null;
@@ -69,6 +75,53 @@ const ModeUI = {
         this.showPlayerSelect(mode);
       }
       return;
+    }
+  },
+
+  // === 小精灵图鉴二级菜单 ===
+  showDexHub() {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
+    this.modeScreen.classList.remove('active');
+
+    const hubScreen = document.getElementById('dex-hub-screen');
+    hubScreen.classList.add('active');
+
+    // 返回模式选择
+    const backBtn = document.getElementById('dex-hub-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        hubScreen.classList.remove('active');
+        this.modeScreen.classList.add('active');
+      };
+    }
+
+    // 图鉴浏览
+    const browseCard = document.getElementById('dex-hub-browse');
+    if (browseCard) {
+      browseCard.onclick = () => {
+        hubScreen.classList.remove('active');
+        this.editReturnTarget = 'mode';
+        this.challengePlayer = null;
+        this.dexSelectedPlayer = null;
+        this.dexSelectedSlot = null;
+        this.showDexEntry();
+      };
+    }
+
+    // 队伍编辑
+    const teamCard = document.getElementById('dex-hub-team');
+    if (teamCard) {
+      teamCard.onclick = () => {
+        hubScreen.classList.remove('active');
+        this.editReturnTarget = 'mode';
+        this.challengePlayer = null;
+        this.dexSelectedPlayer = null;
+        this.dexSelectedSlot = null;
+        this.showTeamEditEntry();
+      };
     }
   },
 
@@ -614,11 +667,11 @@ const ModeUI = {
     const entryScreen = document.getElementById('dex-entry-screen');
     entryScreen.classList.add('active');
 
-    // 返回模式选择按钮
+    // 返回二级菜单按钮
     entryScreen.querySelectorAll('.dex-entry-back-btn').forEach(btn => {
       btn.onclick = () => {
         entryScreen.classList.remove('active');
-        this.modeScreen.classList.add('active');
+        this.showDexHub();
       };
     });
 
@@ -665,11 +718,11 @@ const ModeUI = {
     document.getElementById('team-edit-step-player').classList.remove('dex-step-hidden');
     document.getElementById('team-edit-step-team').classList.add('dex-step-hidden');
 
-    // 返回模式选择按钮
+    // 返回二级菜单按钮
     entryScreen.querySelectorAll('.team-edit-back-btn').forEach(btn => {
       btn.onclick = () => {
         entryScreen.classList.remove('active');
-        this.modeScreen.classList.add('active');
+        this.showDexHub();
       };
     });
 
@@ -1203,6 +1256,7 @@ const ModeUI = {
 
   // 进入小精灵选择界面（通用）
   enterSelectScreen(mode) {
+    this.currentMode = mode;
     this.modeScreen.classList.remove('active');
     this.selectScreen.classList.add('active');
     this.backBtn.style.display = 'inline-block';
@@ -1216,23 +1270,24 @@ const ModeUI = {
     const currentPlayerEl = document.getElementById('current-player');
 
     if (mode === 'dex') {
-      // 图鉴浏览模式：只浏览精灵、查看详情、设置归属，不编辑队伍
+      // 图鉴浏览模式：浏览精灵、查看详情、设置归属，显示已绑定精灵列表
       const playerNum = this.challengePlayer || 1;
-      if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
+      if (p2SwitchBtn) p2SwitchBtn.style.display = '';
       if (currentPlayerEl) currentPlayerEl.textContent = `玩家${playerNum} · 图鉴浏览`;
       if (startBtn) {
-        startBtn.textContent = '返回';
+        startBtn.textContent = '编辑完成';
         startBtn.disabled = false;
       }
       SelectUI.hideNPCPreviewPanel();
-      // 隐藏队伍面板（图鉴浏览不需要）
+      // 显示队伍面板（用于展示已绑定精灵列表）
       const teamPanel = document.getElementById('team-panel-active');
-      if (teamPanel) teamPanel.style.display = 'none';
+      if (teamPanel) teamPanel.style.display = '';
       if (window.SelectUI) {
         SelectUI.selectedP1.length = 0;
         SelectUI.selectedP2.length = 0;
         SelectUI.switchToPlayer(playerNum);
         SelectUI.setDexBrowseMode(true);
+        SelectUI.renderOwnedPokemonList();
       }
       return;
     }
@@ -1376,7 +1431,10 @@ const ModeUI = {
       s.style.display = '';
     });
     this.selectScreen.classList.remove('active');
-    this.modeScreen.classList.add('active');
+
+    // 如果是从图鉴浏览或队伍编辑返回，回到二级菜单而非模式选择
+    const returnToHub = (this.currentMode === 'dex' || this.currentMode === 'team-edit');
+
     this.backBtn.style.display = 'none';
     this.currentMode = null;
     this.challengePlayer = null;
@@ -1407,9 +1465,15 @@ const ModeUI = {
     const teamPanel = document.getElementById('team-panel-active');
     if (teamPanel) teamPanel.style.display = '';
 
-    // 返回模式选择页：停止音乐但不播放新BGM
-    if (window.AudioManager) {
-      AudioManager.stopBGM();
+    if (returnToHub) {
+      // 返回二级菜单
+      this.showDexHub();
+    } else {
+      // 返回模式选择页：停止音乐但不播放新BGM
+      this.modeScreen.classList.add('active');
+      if (window.AudioManager) {
+        AudioManager.stopBGM();
+      }
     }
   },
 

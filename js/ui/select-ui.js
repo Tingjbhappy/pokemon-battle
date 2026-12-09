@@ -94,9 +94,17 @@ const SelectUI = {
   
   // === 搜索过滤 ===
   getFilteredPokemon() {
-    if (!this.searchQuery) return window.PokemonData.POKEMON_DATA;
+    let baseList = window.PokemonData.POKEMON_DATA;
+
+    // 队伍编辑模式：只显示归属当前玩家的精灵
+    if (!this.dexBrowseMode && window.ModeUI && ModeUI.getMode() === 'team-edit') {
+      const player = this.currentSelectingPlayer;
+      baseList = baseList.filter(p => this.getPokemonOwner(p.id) === player);
+    }
+
+    if (!this.searchQuery) return baseList;
     const q = this.searchQuery.toLowerCase();
-    return window.PokemonData.POKEMON_DATA.filter(p => 
+    return baseList.filter(p =>
       p.name.toLowerCase().includes(q) ||
       p.enName.toLowerCase().includes(q) ||
       String(p.id).padStart(3, '0').includes(q) ||
@@ -125,15 +133,10 @@ const SelectUI = {
         if (owner === 1) card.classList.add('owned-p1');
         else if (owner === 2) card.classList.add('owned-p2');
       } else {
-        // 队伍编辑模式：高亮已选中、标记对方选中
+        // 队伍编辑模式：高亮已选中精灵
         const currentTeam = this.currentSelectingPlayer === 1 ? this.selectedP1 : this.selectedP2;
         if (currentTeam.some(p => p.id === data.id)) {
           card.classList.add('selected');
-        }
-        const otherTeam = this.currentSelectingPlayer === 1 ? this.selectedP2 : this.selectedP1;
-        const takenByOther = otherTeam.some(p => p.id === data.id);
-        if (takenByOther) {
-          card.classList.add('taken-by-other');
         }
       }
 
@@ -147,17 +150,8 @@ const SelectUI = {
       if (this.dexBrowseMode) {
         card.addEventListener('click', () => this.showDetail(data));
       } else {
-        const otherTeam = this.currentSelectingPlayer === 1 ? this.selectedP2 : this.selectedP1;
-        const takenByOther = otherTeam.some(p => p.id === data.id);
-        if (!takenByOther) {
-          card.addEventListener('click', () => this.showDetail(data));
-        } else {
-          card.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.showToast(`${data.name} 已被对方选中，不可选择`);
-          });
-        }
+        // 队伍编辑模式：列表已只显示归属自己的精灵，直接可点击
+        card.addEventListener('click', () => this.showDetail(data));
       }
       this.gridEl.appendChild(card);
     }
@@ -226,18 +220,11 @@ const SelectUI = {
       }
     } else if (inCurrent) {
       actionBtn = `<button class="select-btn remove-from-team" onclick="SelectUI.removePokemonById(${data.id})">从队伍中移除</button>`;
-    } else if ((this.currentSelectingPlayer === 1 ? inP2 : inP1)) {
-      actionBtn = `<button class="select-btn disabled" disabled>已被对方选中</button>`;
     } else if (currentTeam.length >= this.maxTeamSize) {
       actionBtn = `<button class="select-btn disabled" disabled>队伍已满</button>`;
     } else {
-      // 队伍编辑模式：检查精灵是否归属当前玩家
-      const owner = this.getPokemonOwner(data.id);
-      if (owner !== 0 && owner !== this.currentSelectingPlayer) {
-        actionBtn = `<button class="select-btn disabled" disabled>该精灵归属玩家${owner}，无法选择</button>`;
-      } else {
-        actionBtn = `<button class="select-btn" onclick="SelectUI.selectPokemon(${data.id})">加入${this.currentSelectingPlayer === 1 ? '玩家1' : '玩家2'}队伍</button>`;
-      }
+      // 队伍编辑模式：列表已只显示归属当前玩家的精灵，直接可加入
+      actionBtn = `<button class="select-btn" onclick="SelectUI.selectPokemon(${data.id})">加入${this.currentSelectingPlayer === 1 ? '玩家1' : '玩家2'}队伍</button>`;
     }
     
     this.detailContentEl.innerHTML = `
@@ -528,13 +515,13 @@ const SelectUI = {
       data[String(pokemonId)] = owner;
     }
     localStorage.setItem('pokemon_ownership', JSON.stringify(data));
-    // 同步到云端
-    if (window.TeamSync && TeamSync.uploadOwnership) {
-      TeamSync.uploadOwnership(data);
-    }
-    // 刷新详情页
+    // 刷新详情页和已绑定列表
     const pokemonData = window.PokemonData.POKEMON_DATA.find(p => p.id === pokemonId);
     if (pokemonData) this.showDetail(pokemonData);
+    if (this.dexBrowseMode) {
+      this.renderOwnedPokemonList();
+      this.renderGrid();
+    }
   },
   
   // === 队伍槽位上移/下移(调整出战队列顺序) ===
@@ -579,10 +566,59 @@ const SelectUI = {
   
   // === 更新队伍槽位显示 ===
   updateSlots() {
+    // 图鉴浏览模式：渲染已绑定精灵列表
+    if (this.dexBrowseMode) {
+      this.renderOwnedPokemonList();
+      return;
+    }
     const team = this.currentSelectingPlayer === 1 ? this.selectedP1 : this.selectedP2;
     this.renderSlots(this.activeSlotsEl, team, this.currentSelectingPlayer);
     this.activeCountEl.textContent = team.length;
     this.checkReady();
+  },
+
+  // === 渲染已绑定精灵列表（图鉴浏览模式） ===
+  renderOwnedPokemonList() {
+    if (!this.dexBrowseMode) return;
+    const playerNum = this.currentSelectingPlayer;
+    const owned = window.PokemonData.POKEMON_DATA.filter(p => this.getPokemonOwner(p.id) === playerNum);
+
+    // 更新标题和计数
+    const panel = document.getElementById('team-panel-active');
+    if (panel) panel.className = `team-panel player-${playerNum}`;
+    if (this.activeCountEl) this.activeCountEl.textContent = owned.length;
+
+    if (!this.activeSlotsEl) return;
+    this.activeSlotsEl.innerHTML = '';
+
+    if (owned.length === 0) {
+      this.activeSlotsEl.innerHTML = '<div class="owned-empty">暂无绑定精灵<br>请在右侧列表中设置归属</div>';
+      return;
+    }
+
+    for (const data of owned) {
+      const slot = document.createElement('div');
+      slot.className = 'team-slot filled owned-slot';
+      slot.innerHTML = `
+        <div class="slot-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>
+        <div class="slot-info">
+          <div class="slot-name">${data.name}</div>
+          <div class="slot-types">${data.types.map(t => `<span class="type-badge type-${t.toLowerCase()}" style="font-size:9px;padding:1px 4px">${this.typeName(t)}</span>`).join('')}</div>
+        </div>
+        <div class="slot-actions">
+          <button class="slot-remove" onclick="SelectUI.unbindPokemon(${data.id})">×</button>
+        </div>
+      `;
+      slot.addEventListener('click', () => this.showDetail(data));
+      this.activeSlotsEl.appendChild(slot);
+    }
+  },
+
+  // 取消精灵归属（图鉴浏览模式）
+  unbindPokemon(pokemonId) {
+    this.setPokemonOwner(pokemonId, 0);
+    this.renderOwnedPokemonList();
+    this.renderGrid();
   },
   
   renderSlots(container, team, playerNum) {
@@ -759,7 +795,14 @@ const SelectUI = {
       this.startBtn.disabled = false;
       return;
     }
-    
+
+    // 队伍编辑模式：至少1只精灵即可保存
+    if (mode === 'team-edit') {
+      const team = this.currentSelectingPlayer === 1 ? this.selectedP1 : this.selectedP2;
+      this.startBtn.disabled = team.length < 1;
+      return;
+    }
+
     if (mode === 'trainer' || mode === 'elite') {
       const playerNum = window.ModeUI.getChallengePlayer();
       const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
@@ -905,16 +948,33 @@ const SelectUI = {
     const mode = window.ModeUI ? ModeUI.getMode() : null;
     const returnTarget = window.ModeUI ? ModeUI.editReturnTarget : 'mode';
 
-    // 图鉴浏览模式：直接返回图鉴入口
+    // 图鉴浏览模式：上传归属数据后返回
     if (this.dexBrowseMode) {
+      const raw = localStorage.getItem('pokemon_ownership');
+      let ownershipData = {};
+      if (raw) { try { ownershipData = JSON.parse(raw); } catch {} }
+      if (window.TeamSync && TeamSync.uploadOwnership) {
+        this.showToast('正在上传归属数据…');
+        TeamSync.uploadOwnership(ownershipData).then(result => {
+          if (result && result.success) {
+            this.showToast('归属数据已同步到云端');
+          } else {
+            this.showToast('归属数据已保存（云端同步失败）');
+          }
+        });
+      } else {
+        this.showToast('归属数据已保存');
+      }
       this.dexBrowseMode = false;
       this.selectScreen.classList.remove('active');
-      if (window.ModeUI) ModeUI.backToMode();
+      setTimeout(() => {
+        if (window.ModeUI) ModeUI.backToMode();
+      }, 600);
       return;
     }
 
-    // 队伍编辑模式（独立入口）：保存队伍后返回
-    if (mode === 'team-edit' || (mode === 'dex' && returnTarget === 'mode')) {
+    // 队伍编辑模式：保存队伍后返回
+    if (mode === 'team-edit') {
       const playerNum = window.ModeUI.challengePlayer || 1;
       const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
       const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;

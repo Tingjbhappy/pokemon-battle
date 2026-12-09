@@ -402,6 +402,20 @@
   width: 100%;
 }
 
+/* === 图鉴浏览模式：已绑定精灵列表 === */
+.owned-slot {
+  cursor: pointer;
+}
+
+.owned-empty {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 12px;
+  text-align: center;
+  padding: 20px 8px;
+  line-height: 1.8;
+  width: 100%;
+}
+
 /* 中间宝可梦列表+详情（递进替换容器） */
 .content-area {
   flex: 1;

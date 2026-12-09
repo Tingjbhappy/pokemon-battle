@@ -31,18 +31,11 @@
       <h1 class="mode-title">宝可梦对战模拟器</h1>
       <p class="mode-subtitle">选择你的对战模式</p>
       <div class="mode-cards">
-        <div class="mode-card" data-mode="dex">
+        <div class="mode-card" data-mode="dex-hub">
           <div class="mode-icon mode-icon-dex"></div>
           <div class="mode-card-body">
             <h2>小精灵图鉴</h2>
-            <p>浏览精灵图鉴、查看详情、设置精灵归属</p>
-          </div>
-        </div>
-        <div class="mode-card" data-mode="team-edit">
-          <div class="mode-icon mode-icon-team"></div>
-          <div class="mode-card-body">
-            <h2>队伍编辑</h2>
-            <p>选择玩家与队伍，编辑属于自己的小精灵</p>
+            <p>浏览精灵图鉴、设置归属、编辑队伍</p>
           </div>
         </div>
         <div class="mode-card" data-mode="pvp">
@@ -73,7 +66,34 @@
     </div>
   </div>
 
-  <!-- === 小精灵图鉴入口：选玩家 → 浏览精灵列表 === -->
+  <!-- === 小精灵图鉴二级菜单 === -->
+  <div id="dex-hub-screen" class="screen">
+    <div class="dex-hub-container">
+      <div class="dex-hub-header">
+        <button class="back-btn" id="dex-hub-back-btn">← 返回模式选择</button>
+        <h1 class="entry-title">小精灵图鉴</h1>
+      </div>
+      <p class="entry-subtitle">选择功能</p>
+      <div class="dex-hub-cards">
+        <div class="dex-hub-card" id="dex-hub-browse">
+          <div class="mode-icon mode-icon-dex"></div>
+          <div class="dex-hub-card-body">
+            <h2>图鉴浏览</h2>
+            <p>浏览所有精灵详情、设置精灵归属玩家</p>
+          </div>
+        </div>
+        <div class="dex-hub-card" id="dex-hub-team">
+          <div class="mode-icon mode-icon-team"></div>
+          <div class="dex-hub-card-body">
+            <h2>队伍编辑</h2>
+            <p>选择玩家与队伍，编辑属于自己的小精灵</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === 图鉴浏览入口：选玩家 → 浏览精灵列表 === -->
   <div id="dex-entry-screen" class="screen">
     <div class="dex-entry-content">
       <h1 class="entry-title">小精灵图鉴</h1>
@@ -94,7 +114,7 @@
             <div class="player-badges" id="dex-badges-2"></div>
           </div>
         </div>
-        <button class="back-btn dex-entry-back-btn">← 返回模式选择</button>
+        <button class="back-btn dex-entry-back-btn">← 返回</button>
       </div>
     </div>
   </div>
@@ -120,7 +140,7 @@
             <div class="player-badges" id="team-edit-badges-2"></div>
           </div>
         </div>
-        <button class="back-btn team-edit-back-btn">← 返回模式选择</button>
+        <button class="back-btn team-edit-back-btn">← 返回</button>
       </div>
       <!-- 步骤2：选队伍 -->
       <div class="dex-step dex-step-hidden" id="team-edit-step-team">
@@ -144,7 +164,7 @@
         </div>
         <div class="dex-back-buttons">
           <button class="back-btn" id="team-edit-team-back-btn">← 返回选玩家</button>
-          <button class="back-btn team-edit-back-btn">← 返回模式选择</button>
+          <button class="back-btn team-edit-back-btn">← 返回</button>
         </div>
       </div>
     </div>
