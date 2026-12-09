@@ -599,6 +599,67 @@
   white-space: nowrap;
 }
 
+/* === 图鉴浏览模式：归属标记 === */
+.pokemon-card.owned-p1 {
+  border-color: rgba(100, 180, 255, 0.6);
+  box-shadow: 0 0 8px rgba(100, 180, 255, 0.3);
+}
+.pokemon-card.owned-p1::before {
+  content: 'P1';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: rgba(100, 180, 255, 0.9);
+  color: #fff;
+  font-size: 9px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 4px;
+  z-index: 2;
+}
+.pokemon-card.owned-p2 {
+  border-color: rgba(255, 150, 200, 0.6);
+  box-shadow: 0 0 8px rgba(255, 150, 200, 0.3);
+}
+.pokemon-card.owned-p2::before {
+  content: 'P2';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: rgba(255, 150, 200, 0.9);
+  color: #fff;
+  font-size: 9px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+/* 归属设置按钮区域 */
+.detail-owner-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+.owner-info {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  color: #a0aec0;
+  margin-bottom: 4px;
+}
+.owner-btn {
+  background: rgba(100, 180, 255, 0.2);
+  border-color: rgba(100, 180, 255, 0.5);
+}
+.owner-btn.owner-remove {
+  background: rgba(200, 80, 80, 0.2);
+  border-color: rgba(200, 80, 80, 0.5);
+}
+
 .sprite-container {
   width: 42px;
   height: 42px;

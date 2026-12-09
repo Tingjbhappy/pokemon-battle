@@ -36,12 +36,22 @@ const ModeUI = {
     this.currentMode = mode;
 
     if (mode === 'dex') {
-      // 图鉴/队伍编辑：先选玩家→选队伍→编辑
+      // 小精灵图鉴：浏览精灵、查看详情、设置归属
       this.editReturnTarget = 'mode';
       this.challengePlayer = null;
       this.dexSelectedPlayer = null;
       this.dexSelectedSlot = null;
       this.showDexEntry();
+      return;
+    }
+
+    if (mode === 'team-edit') {
+      // 队伍编辑：选玩家→选队伍→编辑（只能选归属自己的精灵）
+      this.editReturnTarget = 'mode';
+      this.challengePlayer = null;
+      this.dexSelectedPlayer = null;
+      this.dexSelectedSlot = null;
+      this.showTeamEditEntry();
       return;
     }
 
@@ -593,9 +603,8 @@ const ModeUI = {
     this.enterSelectScreen('pvp');
   },
 
-  // === 图鉴模式入口：选玩家 → 选队伍 ===
+  // === 图鉴模式入口：选玩家 → 直接进入精灵列表浏览 ===
   showDexEntry() {
-    // 隐藏所有其他 screen（避免从挑战结算页跳转时多屏叠加导致黑屏）
     document.querySelectorAll('.screen').forEach(s => {
       s.classList.remove('active');
       s.style.display = '';
@@ -605,15 +614,7 @@ const ModeUI = {
     const entryScreen = document.getElementById('dex-entry-screen');
     entryScreen.classList.add('active');
 
-    // 步骤1显示，步骤2隐藏
-    document.getElementById('dex-step-player').classList.remove('dex-step-hidden');
-    document.getElementById('dex-step-team').classList.add('dex-step-hidden');
-
-    // 恢复"返回选玩家"按钮显示（PvP模式可能隐藏了它）
-    const teamBackBtn = document.getElementById('dex-team-back-btn');
-    if (teamBackBtn) teamBackBtn.style.display = '';
-
-    // 返回模式选择按钮（可能有两个，分别位于不同步骤底部）
+    // 返回模式选择按钮
     entryScreen.querySelectorAll('.dex-entry-back-btn').forEach(btn => {
       btn.onclick = () => {
         entryScreen.classList.remove('active');
@@ -621,20 +622,169 @@ const ModeUI = {
       };
     });
 
-    // 选玩家1
+    // 选玩家1 → 直接进入精灵列表（图鉴浏览模式）
     document.getElementById('dex-select-player-1').onclick = () => {
       this.dexSelectedPlayer = 1;
-      this.showDexTeamSelect(1);
+      this.challengePlayer = 1;
+      this.dexSelectedSlot = null;
+      this.enterDexBrowse(1);
     };
 
     // 选玩家2
     document.getElementById('dex-select-player-2').onclick = () => {
       this.dexSelectedPlayer = 2;
-      this.showDexTeamSelect(2);
+      this.challengePlayer = 2;
+      this.dexSelectedSlot = null;
+      this.enterDexBrowse(2);
     };
 
     // 渲染玩家徽章
     this.renderDexBadges();
+  },
+
+  // 进入图鉴浏览（精灵列表，可查看详情和设置归属）
+  enterDexBrowse(playerNum) {
+    const entryScreen = document.getElementById('dex-entry-screen');
+    if (entryScreen) entryScreen.classList.remove('active');
+    this.editReturnTarget = 'dex-browse';
+    this.enterSelectScreen('dex');
+  },
+
+  // === 队伍编辑入口：选玩家 → 选队伍 → 编辑 ===
+  showTeamEditEntry() {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
+    this.modeScreen.classList.remove('active');
+
+    const entryScreen = document.getElementById('team-edit-entry-screen');
+    entryScreen.classList.add('active');
+
+    // 步骤1显示，步骤2隐藏
+    document.getElementById('team-edit-step-player').classList.remove('dex-step-hidden');
+    document.getElementById('team-edit-step-team').classList.add('dex-step-hidden');
+
+    // 返回模式选择按钮
+    entryScreen.querySelectorAll('.team-edit-back-btn').forEach(btn => {
+      btn.onclick = () => {
+        entryScreen.classList.remove('active');
+        this.modeScreen.classList.add('active');
+      };
+    });
+
+    // 选玩家1
+    document.getElementById('team-edit-select-player-1').onclick = () => {
+      this.dexSelectedPlayer = 1;
+      this.showTeamEditTeamSelect(1);
+    };
+
+    // 选玩家2
+    document.getElementById('team-edit-select-player-2').onclick = () => {
+      this.dexSelectedPlayer = 2;
+      this.showTeamEditTeamSelect(2);
+    };
+
+    // 渲染徽章
+    this.renderTeamEditBadges();
+  },
+
+  // 渲染队伍编辑页面的玩家徽章
+  renderTeamEditBadges() {
+    for (let playerNum = 1; playerNum <= 2; playerNum++) {
+      const container = document.getElementById(`team-edit-badges-${playerNum}`);
+      if (!container) continue;
+      const badges = window.GameData.getBadges(playerNum);
+      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
+      const progress = window.GameData.getChallengeProgress(playerNum);
+      let html = '<div class="badges-row">';
+      for (const badgeName of allBadges) {
+        const obtained = badges.includes(badgeName);
+        if (obtained) {
+          html += `<img class="badge-icon badge-obtained" src="assets/badges/${badgeName}.png" alt="${badgeName}">`;
+        } else {
+          html += `<div class="badge-icon badge-locked"></div>`;
+        }
+      }
+      html += '</div>';
+      const eliteProgress = window.GameData.isAllEliteFourDefeated(playerNum) ? '✓ 四天王全胜' : `${progress.elite4Defeated.length}/4 四天王`;
+      const rivalProgress = progress.rivalDefeated ? '✓ 最强训练师' : '未通关';
+      html += `<div class="challenge-progress-info"><span>${eliteProgress}</span> · <span>${rivalProgress}</span></div>`;
+      container.innerHTML = html;
+    }
+  },
+
+  // 队伍编辑：选队伍步骤
+  async showTeamEditTeamSelect(playerNum) {
+    document.getElementById('team-edit-step-player').classList.add('dex-step-hidden');
+    document.getElementById('team-edit-step-team').classList.remove('dex-step-hidden');
+
+    const subtitle = document.querySelector('#team-edit-step-team .entry-subtitle');
+    if (subtitle) subtitle.textContent = `玩家${playerNum} — 选择要编辑的队伍`;
+
+    const teamBackBtn = document.getElementById('team-edit-team-back-btn');
+    if (teamBackBtn) {
+      teamBackBtn.onclick = () => {
+        document.getElementById('team-edit-step-team').classList.add('dex-step-hidden');
+        document.getElementById('team-edit-step-player').classList.remove('dex-step-hidden');
+      };
+    }
+
+    const entryScreen = document.getElementById('team-edit-entry-screen');
+
+    // 从云端拉取该玩家所有队伍数据
+    if (window.TeamSync) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(playerNum, slot);
+          if (result.success && Array.isArray(result.ids)) {
+            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+          }
+        } catch {}
+      }
+    }
+
+    // 渲染每个队伍卡片预览
+    for (let slot = 0; slot < 3; slot++) {
+      const key = SelectUI.getPresetKey(playerNum, slot);
+      const raw = localStorage.getItem(key);
+      let ids = [];
+      if (raw) { try { ids = JSON.parse(raw); } catch {} }
+
+      const previewEl = document.getElementById(`team-edit-preview-${slot}`);
+      if (previewEl) {
+        if (ids.length > 0) {
+          previewEl.innerHTML = ids.slice(0, 5).map(id => {
+            const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+            return data
+              ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
+              : '';
+          }).join('') + (ids.length > 5 ? `<span class="dex-preview-more">+${ids.length - 5}</span>` : '');
+        } else {
+          previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
+        }
+      }
+
+      const cardEl = document.getElementById(`team-edit-select-team-${slot}`);
+      if (cardEl) {
+        cardEl.onclick = () => {
+          this.dexSelectedSlot = slot;
+          if (entryScreen) entryScreen.classList.remove('active');
+          this.enterTeamEdit(playerNum, slot);
+        };
+      }
+    }
+
+    // 检测可进化精灵
+    this.showEvolutionBanner(playerNum);
+  },
+
+  // 进入队伍编辑
+  enterTeamEdit(playerNum, slot) {
+    this.editReturnTarget = 'mode';
+    this.challengePlayer = playerNum;
+    this.dexSelectedSlot = slot;
+    this.enterSelectScreen('team-edit');
   },
 
   // 渲染图鉴页面的玩家徽章
@@ -746,8 +896,8 @@ const ModeUI = {
     const evolvable = window.GameData.getEvolvablePokemon(playerNum);
     if (evolvable.length === 0) return;
 
-    // 创建banner
-    const entryScreen = document.getElementById('dex-entry-screen');
+    // 创建banner（优先插入队伍编辑页面，回退到图鉴页面）
+    const entryScreen = document.getElementById('team-edit-entry-screen') || document.getElementById('dex-entry-screen');
     if (!entryScreen) return;
 
     const banner = document.createElement('div');
@@ -780,8 +930,12 @@ const ModeUI = {
     `;
 
     // 插入到队伍选择步骤之前
-    const dexStepTeam = document.getElementById('dex-step-team');
-    entryScreen.querySelector('.dex-entry-content').insertBefore(banner, dexStepTeam);
+    const stepTeam = document.getElementById('team-edit-step-team') || document.getElementById('dex-step-team');
+    if (stepTeam) {
+      entryScreen.querySelector('.dex-entry-content').insertBefore(banner, stepTeam);
+    } else {
+      entryScreen.querySelector('.dex-entry-content').appendChild(banner);
+    }
 
     // 绑定按钮事件
     banner.querySelectorAll('.evo-confirm-btn').forEach(btn => {
@@ -809,7 +963,7 @@ const ModeUI = {
               itemEl.classList.add('evo-done');
               itemEl.innerHTML = `<span class="evo-success">✓ ${evo.newName} 进化成功！</span>`;
               // 刷新队伍预览
-              this.showDexTeamSelect(playerNum);
+              this.showTeamEditTeamSelect(playerNum);
             }
           }
         });
@@ -1062,7 +1216,29 @@ const ModeUI = {
     const currentPlayerEl = document.getElementById('current-player');
 
     if (mode === 'dex') {
-      // 图鉴/队伍编辑模式：加载选定玩家+队伍的已有数据
+      // 图鉴浏览模式：只浏览精灵、查看详情、设置归属，不编辑队伍
+      const playerNum = this.challengePlayer || 1;
+      if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
+      if (currentPlayerEl) currentPlayerEl.textContent = `玩家${playerNum} · 图鉴浏览`;
+      if (startBtn) {
+        startBtn.textContent = '返回';
+        startBtn.disabled = false;
+      }
+      SelectUI.hideNPCPreviewPanel();
+      // 隐藏队伍面板（图鉴浏览不需要）
+      const teamPanel = document.getElementById('team-panel-active');
+      if (teamPanel) teamPanel.style.display = 'none';
+      if (window.SelectUI) {
+        SelectUI.selectedP1.length = 0;
+        SelectUI.selectedP2.length = 0;
+        SelectUI.switchToPlayer(playerNum);
+        SelectUI.setDexBrowseMode(true);
+      }
+      return;
+    }
+
+    if (mode === 'team-edit') {
+      // 队伍编辑模式：加载选定玩家+队伍的已有数据，只能编辑归属自己的精灵
       const playerNum = this.challengePlayer || 1;
       const slot = this.dexSelectedSlot != null ? this.dexSelectedSlot : 0;
       if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
@@ -1072,8 +1248,11 @@ const ModeUI = {
         startBtn.disabled = false;
       }
       SelectUI.hideNPCPreviewPanel();
+      // 显示队伍面板
+      const teamPanel = document.getElementById('team-panel-active');
+      if (teamPanel) teamPanel.style.display = '';
       if (window.SelectUI) {
-        // 从 localStorage 加载该队伍已有精灵
+        SelectUI.setDexBrowseMode(false);
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
         const key = SelectUI.getPresetKey(playerNum, slot);
@@ -1089,7 +1268,6 @@ const ModeUI = {
             }
           } catch {}
         }
-        // 切换到目标玩家，同步更新左侧训练师立绘/名称
         SelectUI.switchToPlayer(playerNum);
         startBtn.disabled = false;
       }
@@ -1106,8 +1284,12 @@ const ModeUI = {
         currentPlayerEl.textContent = `玩家${playerNum} 编辑队伍${slot + 1}`;
       }
       if (startBtn) startBtn.disabled = false;
+      // 显示队伍面板
+      const teamPanel = document.getElementById('team-panel-active');
+      if (teamPanel) teamPanel.style.display = '';
 
       if (window.SelectUI) {
+        SelectUI.setDexBrowseMode(false);
         // 加载用户在弹窗中选定的预设队伍
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1142,8 +1324,12 @@ const ModeUI = {
       if (p2SwitchBtn) p2SwitchBtn.style.display = 'none';
       if (currentPlayerEl) currentPlayerEl.textContent = `玩家${playerNum} · 队伍${slot + 1}`;
       if (startBtn) startBtn.textContent = '完成编辑';
+      // 显示队伍面板
+      const teamPanel = document.getElementById('team-panel-active');
+      if (teamPanel) teamPanel.style.display = '';
 
       if (window.SelectUI) {
+        SelectUI.setDexBrowseMode(false);
         // 从 localStorage 加载该队伍已有精灵
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1213,9 +1399,13 @@ const ModeUI = {
       SelectUI.selectedP1 = [];
       SelectUI.selectedP2 = [];
       SelectUI.currentSelectingPlayer = 1;
+      SelectUI.setDexBrowseMode(false);
       SelectUI.updateSlots();
       SelectUI.switchToPlayer(1);
     }
+    // 恢复队伍面板显示
+    const teamPanel = document.getElementById('team-panel-active');
+    if (teamPanel) teamPanel.style.display = '';
 
     // 返回模式选择页：停止音乐但不播放新BGM
     if (window.AudioManager) {

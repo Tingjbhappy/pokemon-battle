@@ -42,7 +42,7 @@
 
 .mode-cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 20px;
 }
 
@@ -113,12 +113,14 @@
 .mode-icon-gym::after { content: '🏆'; }
 .mode-icon-elite::after { content: '👑'; }
 .mode-icon-dex::after { content: '📖'; }
+.mode-icon-team::after { content: '📝'; }
 
 .mode-icon-pvp { background: rgba(233, 69, 96, 0.15); }
 .mode-icon-trainer { background: rgba(100, 180, 255, 0.15); }
 .mode-icon-gym { background: rgba(255, 200, 50, 0.15); }
 .mode-icon-elite { background: rgba(180, 100, 255, 0.15); }
 .mode-icon-dex { background: rgba(100, 200, 150, 0.15); }
+.mode-icon-team { background: rgba(255, 165, 0, 0.15); }
 
 /* 图鉴卡片与其他卡片一致 */
 

@@ -35,7 +35,14 @@
           <div class="mode-icon mode-icon-dex"></div>
           <div class="mode-card-body">
             <h2>小精灵图鉴</h2>
-            <p>浏览精灵图鉴、编辑队伍、查看胜场记录</p>
+            <p>浏览精灵图鉴、查看详情、设置精灵归属</p>
+          </div>
+        </div>
+        <div class="mode-card" data-mode="team-edit">
+          <div class="mode-icon mode-icon-team"></div>
+          <div class="mode-card-body">
+            <h2>队伍编辑</h2>
+            <p>选择玩家与队伍，编辑属于自己的小精灵</p>
           </div>
         </div>
         <div class="mode-card" data-mode="pvp">
@@ -66,13 +73,13 @@
     </div>
   </div>
 
-  <!-- === 图鉴模式入口：选玩家+选队伍 === -->
+  <!-- === 小精灵图鉴入口：选玩家 → 浏览精灵列表 === -->
   <div id="dex-entry-screen" class="screen">
     <div class="dex-entry-content">
       <h1 class="entry-title">小精灵图鉴</h1>
       <!-- 步骤1：选玩家 -->
       <div class="dex-step" id="dex-step-player">
-        <p class="entry-subtitle">选择要编辑的玩家</p>
+        <p class="entry-subtitle">选择要查看的玩家</p>
         <div class="player-select-cards">
           <div class="player-select-card" id="dex-select-player-1">
             <div class="player-select-sprite" style="background-image: url('assets/trainers/trainer-male.png?v=54')"></div>
@@ -89,29 +96,55 @@
         </div>
         <button class="back-btn dex-entry-back-btn">← 返回模式选择</button>
       </div>
+    </div>
+  </div>
+
+  <!-- === 队伍编辑入口：选玩家 → 选队伍 → 编辑 === -->
+  <div id="team-edit-entry-screen" class="screen">
+    <div class="dex-entry-content">
+      <h1 class="entry-title">队伍编辑</h1>
+      <!-- 步骤1：选玩家 -->
+      <div class="dex-step" id="team-edit-step-player">
+        <p class="entry-subtitle">选择要编辑的玩家</p>
+        <div class="player-select-cards">
+          <div class="player-select-card" id="team-edit-select-player-1">
+            <div class="player-select-sprite" style="background-image: url('assets/trainers/trainer-male.png?v=54')"></div>
+            <h2>玩家1 · 超</h2>
+            <p>宠物小精灵训练师</p>
+            <div class="player-badges" id="team-edit-badges-1"></div>
+          </div>
+          <div class="player-select-card" id="team-edit-select-player-2">
+            <div class="player-select-sprite" style="background-image: url('assets/trainers/trainer-female.png?v=54')"></div>
+            <h2>玩家2 · 图南</h2>
+            <p>宠物小精灵训练师</p>
+            <div class="player-badges" id="team-edit-badges-2"></div>
+          </div>
+        </div>
+        <button class="back-btn team-edit-back-btn">← 返回模式选择</button>
+      </div>
       <!-- 步骤2：选队伍 -->
-      <div class="dex-step dex-step-hidden" id="dex-step-team">
+      <div class="dex-step dex-step-hidden" id="team-edit-step-team">
         <p class="entry-subtitle">选择要编辑的队伍</p>
         <div class="team-select-cards">
-          <div class="team-select-card" id="dex-select-team-0">
+          <div class="team-select-card" id="team-edit-select-team-0">
             <div class="team-select-icon">1</div>
-            <div class="team-select-preview" id="dex-team-preview-0"></div>
+            <div class="team-select-preview" id="team-edit-preview-0"></div>
             <span class="team-select-label">队伍1</span>
           </div>
-          <div class="team-select-card" id="dex-select-team-1">
+          <div class="team-select-card" id="team-edit-select-team-1">
             <div class="team-select-icon">2</div>
-            <div class="team-select-preview" id="dex-team-preview-1"></div>
+            <div class="team-select-preview" id="team-edit-preview-1"></div>
             <span class="team-select-label">队伍2</span>
           </div>
-          <div class="team-select-card" id="dex-select-team-2">
+          <div class="team-select-card" id="team-edit-select-team-2">
             <div class="team-select-icon">3</div>
-            <div class="team-select-preview" id="dex-team-preview-2"></div>
+            <div class="team-select-preview" id="team-edit-preview-2"></div>
             <span class="team-select-label">队伍3</span>
           </div>
         </div>
         <div class="dex-back-buttons">
-          <button class="back-btn" id="dex-team-back-btn">← 返回选玩家</button>
-          <button class="back-btn dex-entry-back-btn">← 返回模式选择</button>
+          <button class="back-btn" id="team-edit-team-back-btn">← 返回选玩家</button>
+          <button class="back-btn team-edit-back-btn">← 返回模式选择</button>
         </div>
       </div>
     </div>

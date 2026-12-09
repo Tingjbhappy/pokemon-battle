@@ -101,6 +101,19 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 启动时从云端同步精灵归属数据到本地
+  if (window.TeamSync && TeamSync.downloadOwnership) {
+    try {
+      const result = await TeamSync.downloadOwnership();
+      if (result.success && result.ownershipData) {
+        localStorage.setItem('pokemon_ownership', JSON.stringify(result.ownershipData));
+        console.log('[SYNC] 精灵归属数据已从云端同步', result.ownershipData);
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步精灵归属数据失败:', e);
+    }
+  }
+
   // === 一次性迁移：将玩家二所有队伍中的火恐龙(id:5)替换为小火龙(id:4)，经验清零 ===
   if (window.SelectUI && window.GameData && window.TeamSync) {
     const CHARMANDER_ID = 4;

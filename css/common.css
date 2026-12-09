@@ -76,12 +76,6 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: 1;
-  animation: openingZoom 30s ease-out forwards;
-}
-
-@keyframes openingZoom {
-  from { transform: scale(1.0); }
-  to { transform: scale(1.15); }
 }
 
 .opening-overlay {
