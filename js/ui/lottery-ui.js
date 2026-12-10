@@ -206,58 +206,96 @@ const LotteryUI = {
     setTimeout(() => this._transitionToBalls(), totalTime);
   },
 
-  // 从展示精灵过渡到精灵球选择
+  // 从展示精灵过渡到精灵球选择 + 洗牌
+  _ballPositions: [], // _ballPositions[visualPos] = ballIndex
+  _BALL_GAP: 116,     // 100px球宽 + 16px间距
+
   _transitionToBalls() {
     if (this._phase !== 'intro') return;
-    this._phase = 'balls';
+    this._phase = 'shuffling';
 
     const overlay = document.getElementById('lottery-overlay');
     const introStage = document.getElementById('lottery-intro-stage');
     const ballsEl = document.getElementById('lottery-balls');
     if (!introStage || !ballsEl) return;
 
-    // 每只精灵依次"飞入"精灵球
-    const introPokemon = introStage.querySelectorAll('.intro-pokemon');
-    introPokemon.forEach((el, i) => {
-      setTimeout(() => {
-        el.classList.add('fly-into-ball');
-      }, i * 200);
+    // 隐藏展示区域，显示精灵球
+    introStage.style.display = 'none';
+    ballsEl.style.display = 'flex';
+
+    const ballWrappers = Array.from(ballsEl.querySelectorAll('.lottery-ball-wrapper'));
+    const count = ballWrappers.length;
+
+    // 初始化位置映射
+    this._ballPositions = Array.from({ length: count }, (_, i) => i);
+
+    // 精灵球依次弹入
+    ballWrappers.forEach((wrapper, i) => {
+      wrapper.classList.add('shuffling');
+      setTimeout(() => { wrapper.classList.add('ball-pop-in'); }, i * 120);
     });
 
-    // 所有精灵飞入后，显示精灵球
-    setTimeout(() => {
-      introStage.style.display = 'none';
-      ballsEl.style.display = 'flex';
-      // 精灵球依次弹入
-      const balls = ballsEl.querySelectorAll('.lottery-ball-wrapper');
-      balls.forEach((wrapper, i) => {
-        setTimeout(() => {
-          wrapper.classList.add('ball-pop-in');
-        }, i * 120);
-      });
+    // 弹入完成后开始洗牌
+    const popInTotal = count * 120 + 400;
+    setTimeout(() => this._startShuffle(ballWrappers, count), popInTotal);
+  },
 
+  // 精灵球互换洗牌
+  _startShuffle(ballWrappers, count) {
+    const SWAP_COUNT = 10;
+    const SWAP_DURATION = 350;
+
+    for (let step = 0; step < SWAP_COUNT; step++) {
+      setTimeout(() => {
+        const posA = Math.floor(Math.random() * count);
+        let posB = Math.floor(Math.random() * count);
+        while (posB === posA) posB = Math.floor(Math.random() * count);
+
+        const tmp = this._ballPositions[posA];
+        this._ballPositions[posA] = this._ballPositions[posB];
+        this._ballPositions[posB] = tmp;
+
+        this._applyBallPositions(ballWrappers);
+      }, step * SWAP_DURATION);
+    }
+
+    const totalTime = SWAP_COUNT * SWAP_DURATION + 400;
+    setTimeout(() => {
+      ballWrappers.forEach(w => w.classList.remove('shuffling'));
+      this._phase = 'balls';
       // 绑定点击
-      ballsEl.querySelectorAll('.lottery-ball').forEach(ball => {
-        ball.addEventListener('click', () => {
-          this._onBallClick(parseInt(ball.dataset.index));
+      ballWrappers.forEach((wrapper) => {
+        wrapper.querySelector('.lottery-ball').addEventListener('click', () => {
+          const ballIndex = parseInt(wrapper.dataset.index);
+          this._onBallClick(ballIndex);
         });
       });
-    }, introPokemon.length * 200 + 400);
+    }, totalTime);
+  },
+
+  // 根据当前位置数组设置每个球的 translateX
+  _applyBallPositions(ballWrappers) {
+    for (let visualPos = 0; visualPos < this._ballPositions.length; visualPos++) {
+      const ballIdx = this._ballPositions[visualPos];
+      const wrapper = ballWrappers[ballIdx];
+      const offset = (visualPos - ballIdx) * this._BALL_GAP;
+      wrapper.style.transform = 'translateX(' + offset + 'px)';
+    }
   },
 
   // 精灵球点击
-  _onBallClick(index) {
+  _onBallClick(ballIndex) {
     if (this._phase !== 'balls') return;
     this._phase = 'done';
 
     const overlay = document.getElementById('lottery-overlay');
-    const balls = overlay.querySelectorAll('.lottery-ball-wrapper');
+    const ballWrappers = Array.from(overlay.querySelectorAll('.lottery-ball-wrapper'));
     const messageEl = document.getElementById('lottery-message');
     const actionsEl = document.getElementById('lottery-actions');
 
-    const clickedBall = balls[index];
-    const clickedPrize = this._ballPrizes[index];
-    const isWin = this._drawResult.won && index === this._winningBallIndex;
+    const clickedBall = ballWrappers[ballIndex];
+    const clickedPrize = this._ballPrizes[ballIndex];
+    const isWin = this._drawResult.won && ballIndex === this._winningBallIndex;
 
     // 球抖动
     clickedBall.querySelector('.lottery-ball').classList.add('ball-shaking');
@@ -266,24 +304,24 @@ const LotteryUI = {
       clickedBall.querySelector('.lottery-ball').classList.add('ball-opened');
 
       if (isWin) {
-        // === 中奖：精灵跳出动画 + 资料卡 ===
+        // === 中奖：金光闪光 + 烟花 + 精灵跳出 + 资料卡 ===
         clickedBall.classList.add('ball-win');
+        this._showWinFlash();
+        this._launchFireworks();
         this._showWinResult(clickedBall, clickedPrize, messageEl, actionsEl);
         this._bindWonPokemon(clickedPrize);
-        // 延迟揭晓其余球
-        setTimeout(() => this._revealOtherBalls(index), 1200);
+        // 延迟揭晓其余球（不显示立绘）
+        setTimeout(() => this._revealOtherBalls(ballIndex), 1200);
       } else {
-        // === 未中奖：普通揭晓 ===
-        const prize = clickedBall.querySelector('.ball-prize');
-        prize.classList.remove('hidden');
-        prize.classList.add('reveal');
+        // === 未中奖：不展示精灵立绘，只显示文字 ===
         messageEl.innerHTML = `
           <div class="lottery-lose-message">
             <h2>很遗憾，没有中奖</h2>
-            <p class="lose-subtitle">这只 ${clickedPrize.name} 不是奖品精灵</p>
+            <p class="lose-subtitle">再来一次试试运气吧</p>
           </div>
         `;
-        setTimeout(() => this._revealOtherBalls(-1), 600);
+        // 延迟打开其他球（不显示立绘）
+        setTimeout(() => this._revealOtherBalls(ballIndex), 600);
 
         actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">继续 ▶</button>`;
         document.getElementById('lottery-continue-btn').addEventListener('click', () => {
@@ -353,18 +391,16 @@ const LotteryUI = {
     });
   },
 
-  // 揭晓其他精灵球
-  _revealOtherBalls(excludeIndex) {
+  // 揭晓其他精灵球（只打开球，不显示立绘）
+  _revealOtherBalls(excludeBallIndex) {
     const overlay = document.getElementById('lottery-overlay');
     const balls = overlay.querySelectorAll('.lottery-ball-wrapper');
     balls.forEach((wrapper, i) => {
-      if (i === excludeIndex) return;
+      if (i === excludeBallIndex) return;
       setTimeout(() => {
         const ball = wrapper.querySelector('.lottery-ball');
         ball.classList.add('ball-opened');
-        const prize = wrapper.querySelector('.ball-prize');
-        prize.classList.remove('hidden');
-        prize.classList.add('reveal');
+        // 不再显示 .ball-prize 立绘
       }, i * 150);
     });
   },
@@ -387,9 +423,127 @@ const LotteryUI = {
     }
   },
 
+  // 全屏闪光
+  _showWinFlash() {
+    const flash = document.createElement('div');
+    flash.className = 'win-flash-overlay';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 1500);
+  },
+
+  // 烟花爆炸效果
+  _fireworkCanvas: null,
+  _fireworkCtx: null,
+  _fireworkParticles: [],
+  _fireworkRunning: false,
+  _fireworkAnimating: false,
+
+  _launchFireworks() {
+    if (!this._fireworkCanvas) {
+      this._fireworkCanvas = document.createElement('canvas');
+      this._fireworkCanvas.className = 'fireworks-canvas';
+      this._fireworkCtx = this._fireworkCanvas.getContext('2d');
+    }
+    this._fireworkCanvas.width = window.innerWidth;
+    this._fireworkCanvas.height = window.innerHeight;
+    document.body.appendChild(this._fireworkCanvas);
+    this._fireworkParticles = [];
+    this._fireworkRunning = true;
+
+    const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6ab04c', '#a29bfe', '#fd79a8'];
+    const fireworkCount = 8;
+    const interval = 400;
+
+    for (let i = 0; i < fireworkCount; i++) {
+      setTimeout(() => {
+        const cx = window.innerWidth * (0.15 + Math.random() * 0.7);
+        const cy = window.innerHeight * (0.15 + Math.random() * 0.4);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const particleCount = 60 + Math.floor(Math.random() * 40);
+        this._createExplosion(cx, cy, color, particleCount);
+      }, i * interval);
+    }
+
+    if (!this._fireworkAnimating) {
+      this._fireworkAnimating = true;
+      this._animateFireworks();
+    }
+
+    const totalTime = fireworkCount * interval + 2000;
+    setTimeout(() => { this._fireworkRunning = false; }, totalTime);
+  },
+
+  _createExplosion(cx, cy, color, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const speed = 2 + Math.random() * 4;
+      this._fireworkParticles.push({
+        x: cx, y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color: color,
+        size: 2 + Math.random() * 3,
+        life: 1.0,
+        decay: 0.01 + Math.random() * 0.02,
+      });
+    }
+  },
+
+  _animateFireworks() {
+    if (!this._fireworkCanvas) { this._fireworkAnimating = false; return; }
+
+    const ctx = this._fireworkCtx;
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillRect(0, 0, this._fireworkCanvas.width, this._fireworkCanvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = this._fireworkParticles.length - 1; i >= 0; i--) {
+      const p = this._fireworkParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.vx *= 0.99;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        this._fireworkParticles.splice(i, 1);
+        continue;
+      }
+
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = p.life * 0.3;
+      ctx.beginPath();
+      ctx.arc(p.x - p.vx, p.y - p.vy, p.size * p.life * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    const self = this;
+    if (this._fireworkParticles.length > 0 || this._fireworkRunning) {
+      requestAnimationFrame(() => self._animateFireworks());
+    } else {
+      this._fireworkAnimating = false;
+      if (this._fireworkCanvas.parentNode) this._fireworkCanvas.remove();
+    }
+  },
+
   // 关闭
   _close() {
     const overlay = document.getElementById('lottery-overlay');
+    // 停止烟花
+    this._fireworkRunning = false;
+    this._fireworkParticles = [];
+    if (this._fireworkCanvas && this._fireworkCanvas.parentNode) this._fireworkCanvas.remove();
+    // 清理闪光
+    document.querySelectorAll('.win-flash-overlay').forEach(el => el.remove());
+
     if (overlay) {
       overlay.classList.remove('active');
       setTimeout(() => {

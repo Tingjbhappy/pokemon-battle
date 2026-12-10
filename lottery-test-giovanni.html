@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>地系道馆抽奖测试（装球动画版 v2）</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Microsoft YaHei', sans-serif;
+  background: #0a0e27;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* === 测试控制条 === */
+.test-bar {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 10000;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+  padding: 8px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px;
+}
+.test-bar .bar-title { color: #ffd700; font-weight: bold; margin-right: auto; }
+.test-bar button { padding: 6px 14px; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.test-bar .btn-go { background: linear-gradient(135deg,#f39c12,#e67e22); color: #fff; box-shadow: 0 0 10px rgba(243,156,18,0.4); }
+.test-bar .btn-go:hover { transform: translateY(-1px); box-shadow: 0 0 15px rgba(243,156,18,0.6); }
+.test-bar .btn-sm { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+.test-bar .btn-sm:hover { background: rgba(255,255,255,0.2); }
+.test-bar .bar-info { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+/* === 队伍预览 === */
+.team-preview { max-width: 680px; margin: 60px auto 20px; padding: 16px; text-align: center; }
+.team-preview h2 { color: #ffd700; font-size: 18px; margin-bottom: 12px; }
+.team-preview .tp-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.team-preview .tp-card { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.06); border-radius: 12px; min-width: 90px; }
+.team-preview .tp-sprite { width: 48px; height: 48px; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.team-preview .tp-name { font-size: 12px; margin-top: 4px; }
+.team-preview .tp-stats { font-size: 10px; color: rgba(255,255,255,0.3); }
+.team-preview .tp-rate { font-size: 10px; color: #ffd700; }
+
+/* === 日志 === */
+.test-log { max-width: 680px; margin: 0 auto 20px; max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 8px 12px; font-size: 11px; font-family: monospace; color: rgba(255,255,255,0.4); }
+
+/* ================================================
+ * 抽奖覆盖层
+ * ================================================ */
+.lottery-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(180deg, #0a0e27 0%, #1a1f4e 40%, #2a1f5e 70%, #1e1450 100%);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+.lottery-overlay.active {
+  display: flex;
+  animation: lottery-fadein 0.4s ease;
+}
+@keyframes lottery-fadein { from{opacity:0} to{opacity:1} }
+
+.lottery-container { width: 100%; max-width: 680px; padding: 20px; text-align: center; }
+
+/* === 头部 === */
+.lottery-header { margin-bottom: 10px; }
+.lottery-trainer-portrait {
+  width: 80px; height: 80px; margin: 0 auto 8px;
+  border-radius: 50%; border: 3px solid rgba(255,215,0,0.6);
+  box-shadow: 0 0 20px rgba(255,215,0,0.3);
+  display: flex; align-items: center; justify-content: center; font-size: 36px;
+}
+.lottery-title { color: #ffd700; font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); margin: 0 0 4px; }
+.lottery-subtitle { color: rgba(255,255,255,0.6); font-size: 13px; margin: 0; }
+
+/* === 保底信息 === */
+.lottery-pity-info { margin-bottom: 16px; }
+.pity-count { color: rgba(255,255,255,0.4); font-size: 12px; }
+.pity-guaranteed { color: #ffd700; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px rgba(255,215,0,0.5); animation: pity-glow 1s ease-in-out infinite alternate; }
+@keyframes pity-glow { from{text-shadow:0 0 5px rgba(255,215,0,0.3)} to{text-shadow:0 0 15px rgba(255,215,0,0.7)} }
+
+/* ================================================
+ * 阶段1：精灵展示 + 装入精灵球
+ * ================================================ */
+.lottery-intro-stage { margin-bottom: 16px; min-height: 160px; }
+
+.intro-pokemon-row {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;
+}
+
+/* 每个槽位：精灵立绘在上，迷你精灵球在下 */
+.intro-slot {
+  width: 80px; height: 140px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  position: relative;
+  opacity: 0;
+  animation: intro-slot-appear 0.5s ease forwards;
+}
+@keyframes intro-slot-appear {
+  0% { opacity: 0; transform: translateY(30px) scale(0.3); }
+  60% { opacity: 1; transform: translateY(-5px) scale(1.15); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 精灵立绘 */
+.intro-pokemon {
+  width: 64px; height: 64px;
+  background-size: contain; background-position: center; background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  transform-origin: center bottom;
+  /* fallback: 图片找不到时也可见 */
+  background-color: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  border: 1px dashed rgba(255,255,255,0.2);
+}
+
+/* 精灵飞入球动画 — 向下缩小消失 */
+.intro-pokemon.fly-into-ball {
+  animation: fly-into-ball 0.5s ease-in forwards;
+}
+@keyframes fly-into-ball {
+  0% { transform: scale(1) translateY(0); opacity: 1; }
+  50% { transform: scale(0.6) translateY(10px); opacity: 0.8; }
+  100% { transform: scale(0) translateY(25px); opacity: 0; }
+}
+
+/* 迷你精灵球 */
+.intro-ball {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  margin-top: 4px;
+}
+.intro-ball.show { opacity: 1; }
+
+/* 迷你球：上半红色 */
+.intro-ball .ball-top-mini {
+  position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+  background: linear-gradient(180deg, #ee3b3b, #cc2222, #aa1111);
+  border-radius: 48px 48px 0 0;
+  box-shadow: inset -4px -2px 8px rgba(0,0,0,0.2);
+}
+/* 迷你球：下半白色 */
+.intro-ball .ball-bottom-mini {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 50%;
+  background: linear-gradient(180deg, #f5f5f5, #e0e0e0, #ccc);
+  border-radius: 0 0 48px 48px;
+  box-shadow: inset -4px 2px 8px rgba(0,0,0,0.15);
+}
+/* 迷你球：中央带 */
+.intro-ball .ball-band-mini {
+  position: absolute; top: 50%; left: 0; width: 100%; height: 4px;
+  background: #333; transform: translateY(-50%);
+}
+/* 迷你球：中央按钮 */
+.intro-ball .ball-button-mini {
+  position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+  background: radial-gradient(circle at 35% 35%, #fff, #e0e0e0 40%, #999);
+  border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid #333; z-index: 2;
+}
+/* 迷你球：高光 */
+.intro-ball .ball-shine-mini {
+  position: absolute; top: 4px; left: 8px; width: 14px; height: 10px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.6) 0%, transparent 70%);
+  border-radius: 50%; z-index: 3; pointer-events: none;
+}
+
+/* 球接住精灵后弹一下 */
+.intro-ball.ball-ready { animation: ball-ready-bounce 0.3s ease; }
+@keyframes ball-ready-bounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.2, 0.8); }
+  70% { transform: scale(0.95, 1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ================================================
+ * 阶段2：精灵球选择区域
+ * ================================================ */
+.lottery-balls {
+  display: none; flex-wrap: wrap; justify-content: center; gap: 16px;
+  margin-bottom: 16px; min-height: 130px;
+}
+
+/* 精灵球弹入 */
+.lottery-ball-wrapper {
+  width: 100px; height: 130px;
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; position: relative; opacity: 0;
+  /* 洗牌动画：transform 过渡 */
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.lottery-ball-wrapper.ball-pop-in {
+  animation: ball-pop-in 0.4s ease forwards;
+}
+@keyframes ball-pop-in {
+  0% { opacity: 0; transform: scale(0.3) translateY(-20px); }
+  60% { opacity: 1; transform: scale(1.15) translateY(5px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 洗牌中：禁用hover效果 */
+.lottery-ball-wrapper.shuffling {
+  cursor: default;
+}
+.lottery-ball-wrapper.shuffling:hover .lottery-ball {
+  transform: none !important;
+}
+
+.lottery-ball {
+  width: 80px; height: 80px; border-radius: 50%; position: relative;
+  transition: transform 0.3s ease; cursor: pointer;
+}
+.lottery-ball-wrapper:hover .lottery-ball:not(.ball-opened):not(.ball-shaking) {
+  transform: scale(1.12) translateY(-4px);
+}
+
+/* 精灵球上半（红色） */
+.ball-top {
+  position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+  background: linear-gradient(180deg, #ee3b3b 0%, #cc2222 70%, #aa1111 100%);
+  border-radius: 80px 80px 0 0; box-shadow: inset -8px -4px 12px rgba(0,0,0,0.2);
+}
+/* 精灵球下半（白色） */
+.ball-bottom {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 50%;
+  background: linear-gradient(180deg, #f5f5f5 0%, #e0e0e0 70%, #cccccc 100%);
+  border-radius: 0 0 80px 80px; box-shadow: inset -8px 4px 12px rgba(0,0,0,0.15);
+}
+/* 中央分隔带 */
+.ball-band {
+  position: absolute; top: 50%; left: 0; width: 100%; height: 6px;
+  background: #333; transform: translateY(-50%);
+  border-top: 1px solid #222; border-bottom: 1px solid #222;
+}
+/* 中央按钮 */
+.ball-button {
+  position: absolute; top: 50%; left: 50%; width: 24px; height: 24px;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #e0e0e0 40%, #999 100%);
+  border-radius: 50%; transform: translate(-50%, -50%); border: 3px solid #333;
+  z-index: 2; box-shadow: 0 0 0 2px rgba(255,255,255,0.1);
+}
+/* 高光 */
+.ball-shine {
+  position: absolute; top: 8px; left: 14px; width: 24px; height: 16px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.6) 0%, transparent 70%);
+  border-radius: 50%; z-index: 3; pointer-events: none;
+}
+
+/* 球抖动 */
+.lottery-ball.ball-shaking { animation: ball-shake 0.8s ease-in-out; }
+@keyframes ball-shake {
+  0%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-18deg); }
+  25% { transform: rotate(15deg); }
+  40% { transform: rotate(-12deg); }
+  55% { transform: rotate(8deg); }
+  70% { transform: rotate(-5deg); }
+  85% { transform: rotate(3deg); }
+}
+
+/* 球打开后消失 */
+.lottery-ball.ball-opened { animation: ball-open 0.4s ease forwards; }
+@keyframes ball-open {
+  0% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(1.3); opacity: 0.8; filter: brightness(2); }
+  70% { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* 中奖球闪光 */
+.ball-win .lottery-ball { animation: ball-win-flash 0.6s ease; }
+@keyframes ball-win-flash {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.4); filter: brightness(2) drop-shadow(0 0 20px gold); }
+  60% { transform: scale(1.1); filter: brightness(1.5) drop-shadow(0 0 15px gold); }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* === 中奖精灵跳出动画 === */
+.win-pokemon-jump {
+  position: absolute; top: 0; left: 50%; width: 72px; height: 72px;
+  background-size: contain; background-position: center; background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: translateX(-50%) scale(0); opacity: 0; pointer-events: none; z-index: 10;
+  filter: drop-shadow(0 4px 8px rgba(255,215,0,0.6));
+}
+.win-pokemon-jump.jump-out { animation: pokemon-jump-out 0.8s cubic-bezier(0.25, 1.5, 0.5, 1) forwards; }
+@keyframes pokemon-jump-out {
+  0% { transform: translateX(-50%) scale(0) translateY(0); opacity: 0; }
+  30% { transform: translateX(-50%) scale(1.4) translateY(-30px); opacity: 1; filter: drop-shadow(0 8px 16px rgba(255,215,0,0.8)) brightness(1.5); }
+  50% { transform: translateX(-50%) scale(1) translateY(-50px); opacity: 1; }
+  70% { transform: translateX(-50%) scale(1) translateY(-45px); }
+  100% { transform: translateX(-50%) scale(1) translateY(-40px); opacity: 1; filter: drop-shadow(0 4px 8px rgba(255,215,0,0.5)); }
+}
+
+/* === 奖品展示（未中奖揭晓） === */
+.ball-prize {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 100px; text-align: center; opacity: 0; pointer-events: none;
+}
+.ball-prize.hidden { display: none; }
+.ball-prize.reveal { animation: prize-reveal 0.5s ease forwards; }
+@keyframes prize-reveal {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.3) translateY(20px); }
+  60% { opacity: 1; transform: translateX(-50%) scale(1.15) translateY(-5px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+.ball-prize-sprite {
+  width: 72px; height: 72px; margin: 0 auto;
+  background-size: contain; background-position: center; background-repeat: no-repeat;
+  image-rendering: pixelated; filter: grayscale(0.5) opacity(0.7);
+}
+.ball-prize-name { color: #fff; font-size: 11px; margin-top: 2px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); white-space: nowrap; }
+
+/* === 消息区域 === */
+.lottery-message { min-height: 40px; margin-bottom: 12px; }
+.lottery-lose-message h2 { color: rgba(255,255,255,0.7); font-size: 18px; margin: 0 0 4px; }
+.lose-subtitle { color: rgba(255,255,255,0.4); font-size: 12px; margin: 0; }
+
+/* === 中奖资料卡 === */
+.lottery-win-card {
+  background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,140,0,0.1));
+  border: 2px solid rgba(255,215,0,0.4); border-radius: 16px;
+  padding: 16px 20px; margin: 0 auto; max-width: 360px;
+  animation: win-card-appear 0.5s ease;
+}
+@keyframes win-card-appear { 0%{opacity:0;transform:translateY(20px) scale(0.9)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+.win-card-header h2 { color: #ffd700; font-size: 18px; margin: 0 0 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.win-card-name { color: #fff; font-size: 22px; font-weight: bold; margin-bottom: 6px; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+.win-card-types { margin-bottom: 10px; }
+.pokemon-type-badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.4); margin-right: 4px; }
+.win-card-stats { text-align: left; }
+.stat-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; font-size: 11px; }
+.stat-label { width: 36px; color: rgba(255,255,255,0.6); text-align: right; }
+.stat-bar { flex: 1; height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+.stat-val { width: 28px; color: #fff; font-weight: bold; text-align: right; }
+.win-card-total { margin-top: 8px; color: #ffd700; font-size: 13px; }
+.win-card-bind { margin-top: 4px; color: rgba(255,255,255,0.6); font-size: 12px; }
+
+/* === 烟花画布 === */
+.fireworks-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9500;
+}
+
+/* === 中奖全屏遮罩 === */
+.win-flash-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+  pointer-events: none; z-index: 9400;
+  animation: win-flash 1.5s ease-out forwards;
+}
+@keyframes win-flash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* === 继续按钮 === */
+.lottery-continue-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: #fff; border: none; padding: 12px 40px; font-size: 16px;
+  border-radius: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(231,76,60,0.4);
+  transition: all 0.2s;
+}
+.lottery-continue-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,76,60,0.5); }
+.lottery-continue-btn:active { transform: translateY(0); }
+
+/* === 响应式 === */
+@media (max-width: 600px) {
+  .intro-slot { width: 64px; height: 120px; }
+  .intro-pokemon { width: 52px; height: 52px; }
+  .intro-ball { width: 40px; height: 40px; }
+  .lottery-ball-wrapper { width: 80px; height: 110px; }
+  .lottery-ball { width: 64px; height: 64px; }
+  .ball-prize-sprite { width: 56px; height: 56px; }
+  .win-pokemon-jump { width: 56px; height: 56px; }
+  .lottery-balls { gap: 10px; }
+  .intro-pokemon-row { gap: 12px; }
+  .lottery-title { font-size: 18px; }
+  .win-card-name { font-size: 18px; }
+  .lottery-win-card { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="test-bar">
+  <span class="bar-title">🏔️ 地系道馆抽奖测试（装球动画版）</span>
+  <span class="bar-info" id="bar-pity">保底: 0/10</span>
+  <span class="bar-info" id="bar-owned">已绑: 0</span>
+  <button class="btn-go" onclick="startLottery()">🎁 去抽奖</button>
+  <button class="btn-sm" onclick="resetPity()">重置保底</button>
+  <button class="btn-sm" onclick="setPity9()">保底=9</button>
+  <button class="btn-sm" onclick="clearOwned()">清除绑定</button>
+  <button class="btn-sm" onclick="clearLog()">清空日志</button>
+</div>
+
+<div class="team-preview">
+  <h2>坂木队伍（地系道馆）</h2>
+  <div class="tp-row" id="team-display"></div>
+</div>
+
+<div class="test-log" id="test-log"></div>
+
+<div class="lottery-overlay" id="lottery-overlay"></div>
+
+<script>
+// ========================================
+// 坂木队伍数据
+// ========================================
+const GIOVANNI_TEAM = [
+  { id:51,  name:'三地鼠',   types:['Ground'],          baseStats:{hp:35,atk:100,def:50,spa:50,spd:70,spe:120}, spriteId:'051' },
+  { id:34,  name:'尼多王',   types:['Poison','Ground'],  baseStats:{hp:81,atk:102,def:77,spa:85,spd:75,spe:85},  spriteId:'034' },
+  { id:31,  name:'尼多后',   types:['Poison','Ground'],  baseStats:{hp:90,atk:92,def:87,spa:75,spd:85,spe:76},   spriteId:'031' },
+  { id:112, name:'钻角犀兽', types:['Ground','Rock'],    baseStats:{hp:105,atk:130,def:120,spa:45,spd:45,spe:40}, spriteId:'112' },
+  { id:105, name:'嘎啦嘎啦', types:['Ground'],           baseStats:{hp:60,atk:80,def:110,spa:50,spd:80,spe:45},  spriteId:'105' },
+  { id:111, name:'独角犀牛', types:['Ground','Rock'],    baseStats:{hp:80,atk:85,def:95,spa:30,spd:30,spe:25},   spriteId:'111' },
+];
+const TRAINER = { name:'坂木', sprite:'giovanni' };
+const PLAYER_NUM = 1;
+
+// 迷你精灵球 HTML
+const MINI_BALL_HTML = '<div class="ball-top-mini"></div><div class="ball-bottom-mini"></div><div class="ball-band-mini"></div><div class="ball-button-mini"></div><div class="ball-shine-mini"></div>';
+
+// ========================================
+// 抽奖逻辑
+// ========================================
+const PITY_KEY = 'lottery_pity_count';
+const PITY_THRESHOLD = 10;
+const BASE_WIN_RATE = 1/10;
+const MIN_WIN_RATE = 1/50;
+
+function getPityCount() { return parseInt(localStorage.getItem(PITY_KEY)||'0',10); }
+function incrementPityCount() { const c=getPityCount()+1; localStorage.setItem(PITY_KEY,String(c)); return c; }
+function resetPityCount() { localStorage.setItem(PITY_KEY,'0'); }
+function getTotalStats(p) { const s=p.baseStats; return s.hp+s.atk+s.def+s.spa+s.spd+s.spe; }
+function getWinRate(p) {
+  const total=getTotalStats(p), MIN_STATS=195, MAX_STATS=680;
+  const ratio=Math.max(0,Math.min(1,(total-MIN_STATS)/(MAX_STATS-MIN_STATS)));
+  return Math.exp((1-ratio)*Math.log(BASE_WIN_RATE)+ratio*Math.log(MIN_WIN_RATE));
+}
+function getPokemonOwner(id) {
+  const raw=localStorage.getItem('pokemon_ownership');
+  if(!raw) return 0;
+  try{ return JSON.parse(raw)[String(id)]||0; }catch{ return 0; }
+}
+function setPokemonOwner(id,owner) {
+  let d={}; const raw=localStorage.getItem('pokemon_ownership');
+  if(raw){try{d=JSON.parse(raw);}catch{}}
+  if(owner===0) delete d[String(id)]; else d[String(id)]=owner;
+  localStorage.setItem('pokemon_ownership',JSON.stringify(d));
+}
+function getOwnedCount() {
+  const raw=localStorage.getItem('pokemon_ownership');
+  if(!raw) return 0;
+  try{ return Object.keys(JSON.parse(raw)).length; }catch{ return 0; }
+}
+
+function drawLottery(npcTeam) {
+  const availableTeam = npcTeam.filter(p => getPokemonOwner(p.id) === 0);
+  if (availableTeam.length === 0) return { won:false, pokemon:null, reason:'all_owned' };
+  const pityCount = getPityCount();
+  const isGuaranteed = pityCount >= PITY_THRESHOLD;
+  if (isGuaranteed) {
+    const sorted = [...availableTeam].sort((a,b) => getTotalStats(a)-getTotalStats(b));
+    const pool = sorted.slice(0, Math.min(3, sorted.length));
+    return { won:true, pokemon:pool[Math.floor(Math.random()*pool.length)], guaranteed:true };
+  }
+  if (Math.random() > BASE_WIN_RATE) {
+    incrementPityCount();
+    return { won:false, pokemon:null };
+  }
+  const weighted = availableTeam.map(p => ({ pokemon:p, weight:getWinRate(p) }));
+  const totalWeight = weighted.reduce((s,w)=>s+w.weight, 0);
+  let r = Math.random()*totalWeight;
+  for (const w of weighted) {
+    r -= w.weight;
+    if (r <= 0) return { won:true, pokemon:w.pokemon, guaranteed:false };
+  }
+  return { won:true, pokemon:weighted[weighted.length-1].pokemon, guaranteed:false };
+}
+
+// ========================================
+// 状态
+// ========================================
+let _ballPrizes = [];
+let _winningBallIndex = -1;
+let _drawResult = null;
+let _phase = 'idle'; // idle -> intro -> balls -> done
+
+// ========================================
+// 开始抽奖
+// ========================================
+function startLottery() {
+  if (_phase !== 'idle') return;
+  _drawResult = drawLottery(GIOVANNI_TEAM);
+  _phase = 'intro';
+
+  let overlay = document.getElementById('lottery-overlay');
+  overlay.style.display = '';
+  renderIntro();
+}
+
+// ========================================
+// 阶段1：展示精灵 + 装入精灵球
+// ========================================
+function renderIntro() {
+  const overlay = document.getElementById('lottery-overlay');
+  const drawResult = _drawResult;
+  const npcTeam = GIOVANNI_TEAM;
+
+  // 准备5个精灵球奖品
+  let ballPrizes = [];
+  if (drawResult.won && drawResult.pokemon) {
+    const winnerId = drawResult.pokemon.id;
+    const others = npcTeam.filter(p => p.id !== winnerId);
+    const shuffled = [...others].sort(() => Math.random()-0.5);
+    ballPrizes = [drawResult.pokemon, ...shuffled.slice(0, 4)];
+    ballPrizes.sort(() => Math.random()-0.5);
+  } else {
+    const shuffled = [...npcTeam].sort(() => Math.random()-0.5);
+    ballPrizes = shuffled.slice(0, Math.min(5, shuffled.length));
+    while (ballPrizes.length < 5) {
+      ballPrizes.push(npcTeam[Math.floor(Math.random()*npcTeam.length)]);
+    }
+  }
+  _ballPrizes = ballPrizes;
+  _winningBallIndex = drawResult.won
+    ? ballPrizes.findIndex(p => p.id === drawResult.pokemon.id) : -1;
+
+  const pityCount = getPityCount();
+  const remaining = Math.max(0, PITY_THRESHOLD - pityCount);
+
+  overlay.innerHTML = `
+    <div class="lottery-container">
+      <div class="lottery-header">
+        <div class="lottery-trainer-portrait">🏔️</div>
+        <h1 class="lottery-title">击败了 ${TRAINER.name}！</h1>
+        <p class="lottery-subtitle">${TRAINER.name} 的精灵被装入了精灵球，选一个试试运气吧</p>
+      </div>
+      <div class="lottery-pity-info">
+        ${drawResult.won && drawResult.guaranteed
+          ? '<span class="pity-guaranteed">✨ 保底中奖！</span>'
+          : `<span class="pity-count">距保底中奖还需 ${remaining} 次</span>`}
+      </div>
+      <!-- 阶段1: 展示精灵 + 装入精灵球 -->
+      <div class="lottery-intro-stage" id="lottery-intro-stage">
+        <div class="intro-pokemon-row">
+          ${ballPrizes.map((p, i) => `
+            <div class="intro-slot" data-index="${i}" style="animation-delay:${i*0.15}s">
+              <div class="intro-pokemon" data-index="${i}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+              <div class="intro-ball" data-index="${i}">${MINI_BALL_HTML}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <!-- 阶段2: 精灵球选择（初始隐藏） -->
+      <div class="lottery-balls" id="lottery-balls" style="display:none">
+        ${ballPrizes.map((p, i) => `
+          <div class="lottery-ball-wrapper" data-index="${i}">
+            <div class="lottery-ball" data-index="${i}">
+              <div class="ball-top"></div>
+              <div class="ball-bottom"></div>
+              <div class="ball-band"></div>
+              <div class="ball-button"></div>
+              <div class="ball-shine"></div>
+            </div>
+            <div class="ball-prize hidden" data-index="${i}">
+              <div class="ball-prize-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+              <div class="ball-prize-name">${p.name}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="lottery-message" id="lottery-message"></div>
+      <div class="lottery-actions" id="lottery-actions"></div>
+    </div>
+  `;
+
+  overlay.classList.add('active');
+
+  // 1.5秒后开始装球动画
+  log('[renderIntro] 渲染完成，slots=' + ballPrizes.length + '，1.5秒后开始装球');
+  setTimeout(() => packIntoBalls(), 1500);
+}
+
+// ========================================
+// 装入精灵球动画
+// ========================================
+function packIntoBalls() {
+  if (_phase !== 'intro') { log('[packIntoBalls] ABORT: phase=' + _phase); return; }
+
+  const introStage = document.getElementById('lottery-intro-stage');
+  if (!introStage) { log('[packIntoBalls] ABORT: introStage not found'); return; }
+
+  const slots = introStage.querySelectorAll('.intro-slot');
+  log('[packIntoBalls] 开始装球，slots=' + slots.length);
+
+  // 依次：每个槽位的精灵球先出现，然后精灵飞入球中
+  slots.forEach((slot, i) => {
+    const ball = slot.querySelector('.intro-ball');
+    const pokemon = slot.querySelector('.intro-pokemon');
+
+    // 球出现（延迟 i*250ms）
+    setTimeout(() => {
+      ball.classList.add('show');
+    }, i * 250);
+
+    // 精灵飞入球（球出现后200ms开始）
+    setTimeout(() => {
+      pokemon.classList.add('fly-into-ball');
+      // 球弹一下表示接住了
+      setTimeout(() => {
+        ball.classList.add('ball-ready');
+      }, 400);
+    }, i * 250 + 200);
+  });
+
+  // 所有精灵装完后，过渡到选择阶段
+  const totalTime = slots.length * 250 + 800;
+  setTimeout(() => transitionToBalls(), totalTime);
+}
+
+// ========================================
+// 过渡到精灵球选择 + 洗牌
+// ========================================
+let _ballPositions = []; // _ballPositions[visualPos] = ballIndex
+const BALL_GAP = 116; // 100px球宽 + 16px间距
+
+function transitionToBalls() {
+  if (_phase !== 'intro') { log('[transitionToBalls] ABORT: phase=' + _phase); return; }
+  _phase = 'shuffling';
+  log('[transitionToBalls] 过渡到精灵球选择');
+
+  const introStage = document.getElementById('lottery-intro-stage');
+  const ballsEl = document.getElementById('lottery-balls');
+  if (!introStage || !ballsEl) return;
+
+  // 隐藏展示区域
+  introStage.style.display = 'none';
+  // 显示精灵球区域
+  ballsEl.style.display = 'flex';
+
+  const ballWrappers = Array.from(ballsEl.querySelectorAll('.lottery-ball-wrapper'));
+  const count = ballWrappers.length;
+
+  // 初始化位置映射：位置i上放着球i
+  _ballPositions = Array.from({ length: count }, (_, i) => i);
+
+  // 精灵球依次弹入
+  ballWrappers.forEach((wrapper, i) => {
+    wrapper.classList.add('shuffling');
+    setTimeout(() => { wrapper.classList.add('ball-pop-in'); }, i * 120);
+  });
+
+  // 弹入完成后开始洗牌
+  const popInTotal = count * 120 + 400;
+  setTimeout(() => startShuffle(ballWrappers, count), popInTotal);
+}
+
+// ========================================
+// 精灵球互换洗牌
+// ========================================
+function startShuffle(ballWrappers, count) {
+  log('[startShuffle] 开始洗牌，球数=' + count);
+  const SWAP_COUNT = 10; // 交换次数
+  const SWAP_DURATION = 350; // 每次交换间隔ms
+
+  for (let step = 0; step < SWAP_COUNT; step++) {
+    setTimeout(() => {
+      // 随机选两个不同的位置
+      const posA = Math.floor(Math.random() * count);
+      let posB = Math.floor(Math.random() * count);
+      while (posB === posA) posB = Math.floor(Math.random() * count);
+
+      // 交换 _ballPositions 中的球索引
+      const tmp = _ballPositions[posA];
+      _ballPositions[posA] = _ballPositions[posB];
+      _ballPositions[posB] = tmp;
+
+      // 根据当前位置数组，给每个球设置 translateX
+      applyBallPositions(ballWrappers);
+
+      log('[startShuffle] 交换 #' + step + ': 位置' + posA + '↔' + posB);
+    }, step * SWAP_DURATION);
+  }
+
+  // 洗牌结束后启用点击
+  const totalTime = SWAP_COUNT * SWAP_DURATION + 400;
+  setTimeout(() => {
+    ballWrappers.forEach(w => w.classList.remove('shuffling'));
+    _phase = 'balls';
+    // 绑定点击：点击的是视觉位置，需要通过 _ballPositions 找到真实球索引
+    ballWrappers.forEach((wrapper) => {
+      wrapper.querySelector('.lottery-ball').addEventListener('click', () => {
+        const ballIndex = parseInt(wrapper.dataset.index);
+        onBallClick(ballIndex);
+      });
+    });
+    log('[startShuffle] 洗牌结束，等待选择');
+  }, totalTime);
+}
+
+// 根据当前位置数组设置每个球的 translateX
+function applyBallPositions(ballWrappers) {
+  // _ballPositions[visualPos] = ballIndex
+  // 对每个球 wrapper，找到它当前的视觉位置
+  for (let visualPos = 0; visualPos < _ballPositions.length; visualPos++) {
+    const ballIdx = _ballPositions[visualPos];
+    const wrapper = ballWrappers[ballIdx];
+    // 原始位置是 ballIdx，现在移到 visualPos
+    const offset = (visualPos - ballIdx) * BALL_GAP;
+    wrapper.style.transform = 'translateX(' + offset + 'px)';
+  }
+}
+
+// ========================================
+// 精灵球点击
+// ========================================
+function onBallClick(ballIndex) {
+  if (_phase !== 'balls') return;
+  _phase = 'done';
+
+  const overlay = document.getElementById('lottery-overlay');
+  const ballWrappers = Array.from(overlay.querySelectorAll('.lottery-ball-wrapper'));
+  const messageEl = document.getElementById('lottery-message');
+  const actionsEl = document.getElementById('lottery-actions');
+
+  // ballIndex 是球的原始索引，_ballPrizes[ballIndex] 是该球装的奖品
+  const clickedBall = ballWrappers[ballIndex];
+  const clickedPrize = _ballPrizes[ballIndex];
+  const isWin = _drawResult.won && ballIndex === _winningBallIndex;
+
+  // 球抖动
+  clickedBall.querySelector('.lottery-ball').classList.add('ball-shaking');
+  setTimeout(() => {
+    // 球打开
+    clickedBall.querySelector('.lottery-ball').classList.add('ball-opened');
+
+    if (isWin) {
+      // === 中奖：金光闪光 + 烟花 + 精灵跳出 + 资料卡 ===
+      clickedBall.classList.add('ball-win');
+
+      // 全屏闪光
+      showWinFlash();
+
+      // 烟花爆炸
+      launchFireworks();
+
+      // 精灵跳出 + 资料卡
+      showWinResult(clickedBall, clickedPrize, messageEl, actionsEl);
+      bindWonPokemon(clickedPrize);
+
+      // 延迟揭晓其余球（不显示立绘）
+      setTimeout(() => revealOtherBalls(ballIndex), 1200);
+    } else {
+      // === 未中奖：不展示精灵立绘，只显示文字 ===
+      messageEl.innerHTML = `
+        <div class="lottery-lose-message">
+          <h2>很遗憾，没有中奖</h2>
+          <p class="lose-subtitle">再来一次试试运气吧</p>
+        </div>`;
+      // 延迟打开其他球（不显示立绘）
+      setTimeout(() => revealOtherBalls(ballIndex), 600);
+      actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">继续 ▶</button>`;
+      document.getElementById('lottery-continue-btn').addEventListener('click', () => { closeLottery(); });
+    }
+  }, 800);
+}
+
+// ========================================
+// 中奖：精灵跳出 + 资料卡
+// ========================================
+function showWinResult(ballWrapper, pokemon, messageEl, actionsEl) {
+  // 在球的位置上方生成跳出的精灵
+  const sprite = document.createElement('div');
+  sprite.className = 'win-pokemon-jump';
+  sprite.style.backgroundImage = `url('assets/sprites/front/${pokemon.spriteId}.png')`;
+  ballWrapper.appendChild(sprite);
+
+  // 触发跳出动画
+  requestAnimationFrame(() => { sprite.classList.add('jump-out'); });
+
+  // 显示资料卡
+  const total = getTotalStats(pokemon);
+  const s = pokemon.baseStats;
+  const types = pokemon.types.map(t => {
+    const typeColors = {
+      Normal:'#a8a878', Fire:'#f08030', Water:'#6890f0', Electric:'#f8d030',
+      Grass:'#78c850', Ice:'#98d8d8', Fighting:'#c03028', Poison:'#a040a0',
+      Ground:'#e0c068', Flying:'#a890f0', Psychic:'#f85888', Bug:'#a8b820',
+      Rock:'#b8a038', Ghost:'#705898', Dragon:'#7038f8',
+    };
+    const c = typeColors[t] || '#888';
+    return `<span class="pokemon-type-badge" style="background:${c}">${t}</span>`;
+  }).join(' ');
+
+  messageEl.innerHTML = `
+    <div class="lottery-win-card">
+      <div class="win-card-header">
+        <h2>🎉 恭喜获得！</h2>
+      </div>
+      <div class="win-card-body">
+        <div class="win-card-name">${pokemon.name}</div>
+        <div class="win-card-types">${types}</div>
+        <div class="win-card-stats">
+          <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.hp/2.55*1)}%;background:#78c850"></div></div><span class="stat-val">${s.hp}</span></div>
+          <div class="stat-row"><span class="stat-label">攻击</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.atk/1.85*1)}%;background:#f08030"></div></div><span class="stat-val">${s.atk}</span></div>
+          <div class="stat-row"><span class="stat-label">防御</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.def/2.3*1)}%;background:#f8d030"></div></div><span class="stat-val">${s.def}</span></div>
+          <div class="stat-row"><span class="stat-label">特攻</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spa/1.55*1)}%;background:#6890f0"></div></div><span class="stat-val">${s.spa}</span></div>
+          <div class="stat-row"><span class="stat-label">特防</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spd/1.55*1)}%;background:#f85888"></div></div><span class="stat-val">${s.spd}</span></div>
+          <div class="stat-row"><span class="stat-label">速度</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spe/2*1)}%;background:#f8d030"></div></div><span class="stat-val">${s.spe}</span></div>
+        </div>
+        <div class="win-card-total">总能力值: <b>${total}</b></div>
+        <div class="win-card-bind">已绑定到 玩家${PLAYER_NUM}</div>
+      </div>
+    </div>`;
+
+  actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">收下精灵 ▶</button>`;
+  document.getElementById('lottery-continue-btn').addEventListener('click', () => { closeLottery(); });
+}
+
+// ========================================
+// 揭晓其他精灵球（只打开球，不显示立绘）
+// ========================================
+function revealOtherBalls(excludeBallIndex) {
+  const overlay = document.getElementById('lottery-overlay');
+  const balls = overlay.querySelectorAll('.lottery-ball-wrapper');
+  balls.forEach((wrapper, i) => {
+    if (i === excludeBallIndex) return;
+    setTimeout(() => {
+      const ball = wrapper.querySelector('.lottery-ball');
+      ball.classList.add('ball-opened');
+      // 不再显示 .ball-prize 立绘
+    }, i * 150);
+  });
+}
+
+// ========================================
+// 绑定中奖精灵
+// ========================================
+function bindWonPokemon(pokemon) {
+  resetPityCount();
+  setPokemonOwner(pokemon.id, PLAYER_NUM);
+  log('中奖: ' + pokemon.name + (_drawResult.guaranteed ? ' (保底)' : ''));
+  updateBar();
+}
+
+// ========================================
+// 全屏闪光
+// ========================================
+function showWinFlash() {
+  const flash = document.createElement('div');
+  flash.className = 'win-flash-overlay';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 1500);
+}
+
+// ========================================
+// 烟花爆炸效果（Canvas粒子）
+// ========================================
+let _fireworkCanvas = null;
+let _fireworkCtx = null;
+let _fireworkParticles = [];
+let _fireworkRunning = false;
+
+function launchFireworks() {
+  // 创建canvas
+  if (!_fireworkCanvas) {
+    _fireworkCanvas = document.createElement('canvas');
+    _fireworkCanvas.className = 'fireworks-canvas';
+    _fireworkCtx = _fireworkCanvas.getContext('2d');
+  }
+  _fireworkCanvas.width = window.innerWidth;
+  _fireworkCanvas.height = window.innerHeight;
+  document.body.appendChild(_fireworkCanvas);
+  _fireworkParticles = [];
+  _fireworkRunning = true;
+
+  // 发射多波烟花
+  const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6ab04c', '#a29bfe', '#fd79a8'];
+  const fireworkCount = 8;
+  const interval = 400;
+
+  for (let i = 0; i < fireworkCount; i++) {
+    setTimeout(() => {
+      const cx = window.innerWidth * (0.15 + Math.random() * 0.7);
+      const cy = window.innerHeight * (0.15 + Math.random() * 0.4);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const particleCount = 60 + Math.floor(Math.random() * 40);
+      createExplosion(cx, cy, color, particleCount);
+    }, i * interval);
+  }
+
+  // 启动动画循环
+  if (!_fireworkAnimating) {
+    _fireworkAnimating = true;
+    animateFireworks();
+  }
+
+  // 烟花结束后清理
+  const totalTime = fireworkCount * interval + 2000;
+  setTimeout(() => {
+    _fireworkRunning = false;
+  }, totalTime);
+}
+
+let _fireworkAnimating = false;
+
+function createExplosion(cx, cy, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+    const speed = 2 + Math.random() * 4;
+    _fireworkParticles.push({
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: color,
+      size: 2 + Math.random() * 3,
+      life: 1.0,
+      decay: 0.01 + Math.random() * 0.02,
+    });
+  }
+}
+
+function animateFireworks() {
+  if (!_fireworkCanvas) { _fireworkAnimating = false; return; }
+
+  _fireworkCtx.fillStyle = 'rgba(0,0,0,0.15)';
+  _fireworkCtx.fillRect(0, 0, _fireworkCanvas.width, _fireworkCanvas.height);
+
+  _fireworkCtx.globalCompositeOperation = 'lighter';
+
+  for (let i = _fireworkParticles.length - 1; i >= 0; i--) {
+    const p = _fireworkParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08; // 重力
+    p.vx *= 0.99; // 阻力
+    p.life -= p.decay;
+
+    if (p.life <= 0) {
+      _fireworkParticles.splice(i, 1);
+      continue;
+    }
+
+    _fireworkCtx.globalAlpha = p.life;
+    _fireworkCtx.fillStyle = p.color;
+    _fireworkCtx.beginPath();
+    _fireworkCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    _fireworkCtx.fill();
+
+    // 拖尾
+    _fireworkCtx.globalAlpha = p.life * 0.3;
+    _fireworkCtx.beginPath();
+    _fireworkCtx.arc(p.x - p.vx, p.y - p.vy, p.size * p.life * 0.5, 0, Math.PI * 2);
+    _fireworkCtx.fill();
+  }
+
+  _fireworkCtx.globalCompositeOperation = 'source-over';
+  _fireworkCtx.globalAlpha = 1;
+
+  if (_fireworkParticles.length > 0 || _fireworkRunning) {
+    requestAnimationFrame(animateFireworks);
+  } else {
+    _fireworkAnimating = false;
+    if (_fireworkCanvas.parentNode) _fireworkCanvas.remove();
+  }
+}
+
+// ========================================
+// 关闭
+// ========================================
+function closeLottery() {
+  const overlay = document.getElementById('lottery-overlay');
+  // 停止烟花
+  _fireworkRunning = false;
+  _fireworkParticles = [];
+  if (_fireworkCanvas && _fireworkCanvas.parentNode) _fireworkCanvas.remove();
+  // 清理闪光
+  document.querySelectorAll('.win-flash-overlay').forEach(el => el.remove());
+
+  if (overlay) {
+    overlay.classList.remove('active');
+    setTimeout(() => {
+      overlay.innerHTML = '';
+      overlay.style.display = '';
+      _phase = 'idle';
+      updateBar();
+    }, 300);
+  }
+  if (!_drawResult.won) log('未中奖');
+}
+
+// ========================================
+// 测试控制按钮
+// ========================================
+function resetPity() { resetPityCount(); log('保底计数已重置为 0'); updateBar(); }
+function setPity9() { localStorage.setItem(PITY_KEY, '9'); log('保底计数已设为 9（下次必中）'); updateBar(); }
+function clearOwned() { localStorage.removeItem('pokemon_ownership'); log('已清除所有精灵绑定'); updateBar(); renderTeam(); }
+function clearLog() { document.getElementById('test-log').innerHTML = ''; }
+function log(msg) {
+  const el = document.getElementById('test-log');
+  const line = document.createElement('div');
+  line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  el.appendChild(line); el.scrollTop = el.scrollHeight;
+}
+function updateBar() {
+  document.getElementById('bar-pity').textContent = '保底: ' + getPityCount() + '/' + PITY_THRESHOLD;
+  document.getElementById('bar-owned').textContent = '已绑: ' + getOwnedCount();
+}
+
+// ========================================
+// 队伍预览
+// ========================================
+function renderTeam() {
+  document.getElementById('team-display').innerHTML = GIOVANNI_TEAM.map(p => {
+    const total = getTotalStats(p);
+    const rate = getWinRate(p);
+    const odds = rate >= 0.02 ? '1/' + Math.round(1/rate) : '1/50';
+    const owned = getPokemonOwner(p.id) !== 0 ? ' (已拥有)' : '';
+    return `<div class="tp-card">
+      <div class="tp-sprite" style="background-image:url('assets/sprites/front/${p.spriteId}.png')"></div>
+      <div class="tp-name">${p.name}${owned}</div>
+      <div class="tp-stats">总能力 ${total}</div>
+      <div class="tp-rate">权重 ${odds}</div>
+    </div>`;
+  }).join('');
+}
+
+// ========================================
+// 初始化
+// ========================================
+renderTeam();
+updateBar();
+log('地系道馆抽奖测试页面已加载（装球动画版）');
+log('动画流程：展示精灵 → 精灵球出现 → 精灵飞入球 → 球弹入 → 玩家选球 → 抖动 → 打开揭晓');
+log('点击"去抽奖"开始');
+</script>
+</body>
+</html>

@@ -202,6 +202,8 @@
   cursor: pointer;
   position: relative;
   opacity: 0;
+  /* 洗牌动画：transform 过渡 */
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
 /* 精灵球弹入 */
@@ -213,6 +215,14 @@
   0% { opacity: 0; transform: scale(0.3) translateY(-20px); }
   60% { opacity: 1; transform: scale(1.15) translateY(5px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 洗牌中：禁用hover效果 */
+.lottery-ball-wrapper.shuffling {
+  cursor: default;
+}
+.lottery-ball-wrapper.shuffling:hover .lottery-ball {
+  transform: none !important;
 }
 
 .lottery-ball {
@@ -562,4 +572,23 @@
   .lottery-title { font-size: 18px; }
   .win-card-name { font-size: 18px; }
   .lottery-win-card { padding: 12px 14px; }
+}
+
+/* === 烟花画布 === */
+.fireworks-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9500;
+}
+
+/* === 中奖全屏遮罩 === */
+.win-flash-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+  pointer-events: none; z-index: 9400;
+  animation: win-flash 1.5s ease-out forwards;
+}
+@keyframes win-flash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
 }
