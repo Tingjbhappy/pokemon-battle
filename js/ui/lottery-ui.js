@@ -134,18 +134,24 @@ const LotteryUI = {
             ? '<span class="pity-guaranteed">✨ 保底中奖！</span>'
             : `<span class="pity-count">距保底中奖还需 ${remaining} 次</span>`}
         </div>
-        <!-- 阶段1: 展示精灵 -->
+        <!-- 阶段1: 展示精灵 + 装入精灵球 -->
         <div class="lottery-intro-stage" id="lottery-intro-stage">
           <div class="intro-pokemon-row">
             ${ballPrizes.map((p, i) => `
-              <div class="intro-pokemon" data-index="${i}" style="animation-delay:${i*0.15}s">
-                <div class="intro-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+              <div class="intro-slot" data-index="${i}" style="animation-delay:${i*0.15}s">
+                <div class="intro-pokemon" data-index="${i}" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                <div class="intro-ball" data-index="${i}">
+                  <div class="ball-top-mini"></div>
+                  <div class="ball-bottom-mini"></div>
+                  <div class="ball-band-mini"></div>
+                  <div class="ball-button-mini"></div>
+                  <div class="ball-shine-mini"></div>
+                </div>
               </div>
             `).join('')}
           </div>
-          <p class="intro-hint">正在装入精灵球...</p>
         </div>
-        <!-- 阶段2: 精灵球（初始隐藏） -->
+        <!-- 阶段2: 精灵球选择（初始隐藏） -->
         <div class="lottery-balls" id="lottery-balls" style="display:none">
           ${ballPrizes.map((p, i) => `
             <div class="lottery-ball-wrapper" data-index="${i}">
@@ -170,11 +176,37 @@ const LotteryUI = {
 
     overlay.classList.add('active');
 
-    // 等待精灵展示动画完成后，执行"装入精灵球"动画
-    setTimeout(() => this._transitionToBalls(), 1800);
+    // 1.5秒后开始装球动画
+    setTimeout(() => this._packIntoBalls(), 1500);
   },
 
-  // 从展示精灵过渡到精灵球
+  // 装入精灵球动画
+  _packIntoBalls() {
+    if (this._phase !== 'intro') return;
+    const introStage = document.getElementById('lottery-intro-stage');
+    if (!introStage) return;
+    const slots = introStage.querySelectorAll('.intro-slot');
+
+    // 依次：每个槽位的精灵球先出现，然后精灵飞入球中
+    slots.forEach((slot, i) => {
+      const ball = slot.querySelector('.intro-ball');
+      const pokemon = slot.querySelector('.intro-pokemon');
+      // 球出现（延迟 i*250ms）
+      setTimeout(() => { ball.classList.add('show'); }, i * 250);
+      // 精灵飞入球（球出现后200ms开始）
+      setTimeout(() => {
+        pokemon.classList.add('fly-into-ball');
+        // 球弹一下表示接住了
+        setTimeout(() => { ball.classList.add('ball-ready'); }, 400);
+      }, i * 250 + 200);
+    });
+
+    // 所有精灵装完后，过渡到选择阶段
+    const totalTime = slots.length * 250 + 800;
+    setTimeout(() => this._transitionToBalls(), totalTime);
+  },
+
+  // 从展示精灵过渡到精灵球选择
   _transitionToBalls() {
     if (this._phase !== 'intro') return;
     this._phase = 'balls';
