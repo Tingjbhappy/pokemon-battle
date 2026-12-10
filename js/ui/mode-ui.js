@@ -807,12 +807,13 @@ const ModeUI = {
       const previewEl = document.getElementById(`team-edit-preview-${slot}`);
       if (previewEl) {
         if (ids.length > 0) {
-          previewEl.innerHTML = ids.slice(0, 5).map(id => {
+          const MAX_PREVIEW = 6;
+          previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
             const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
             return data
               ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
               : '';
-          }).join('') + (ids.length > 5 ? `<span class="dex-preview-more">+${ids.length - 5}</span>` : '');
+          }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
         } else {
           previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
         }
@@ -914,12 +915,13 @@ const ModeUI = {
       const previewEl = document.getElementById(`dex-team-preview-${slot}`);
       if (previewEl) {
         if (ids.length > 0) {
-          previewEl.innerHTML = ids.slice(0, 5).map(id => {
+          const MAX_PREVIEW = 6;
+          previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
             const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
             return data
               ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
               : '';
-          }).join('') + (ids.length > 5 ? `<span class="dex-preview-more">+${ids.length - 5}</span>` : '');
+          }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
         } else {
           previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
         }

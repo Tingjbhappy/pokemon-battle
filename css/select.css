@@ -1826,8 +1826,10 @@
   gap: 4px;
   justify-content: center;
   flex-wrap: wrap;
+  align-content: flex-start;
   min-height: 48px;
-  margin-bottom: 8px;
+  max-width: 148px;
+  margin: 0 auto 8px;
 }
 
 .dex-back-buttons {
