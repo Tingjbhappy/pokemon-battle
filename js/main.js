@@ -1,6 +1,11 @@
 // === 入口文件 ===
 
 window.addEventListener('DOMContentLoaded', async () => {
+  // === 注册 Service Worker（加速二次加载） ===
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   // === 开场页面 ===
   await new Promise(resolve => {
     const openingScreen = document.getElementById('opening-screen');

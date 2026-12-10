@@ -10,7 +10,7 @@ const SpriteAnimator = {
   // 当前活跃的动画实例
   activeAnims: {},
 
-  // 初始化：加载 sprites.json
+  // 初始化：加载 sprites.json（不预加载PNG，改为按需加载）
   async init() {
     if (this.spriteData) return;
     try {
@@ -18,22 +18,26 @@ const SpriteAnimator = {
       if (!resp.ok) return;
       this.spriteData = await resp.json();
       console.log('[SpriteAnimator] sprites.json loaded:', Object.keys(this.spriteData).length, 'entries');
-      // 预加载精灵表 PNG 到浏览器缓存
-      this._preloadImages();
     } catch(e) {
       console.log('[SpriteAnimator] sprites.json not available, using static sprites');
     }
   },
 
-  // 预加载前151只宝可梦的精灵表 PNG 到浏览器缓存
-  _preloadImages() {
-    for (let i = 1; i <= 151; i++) {
-      const numId = String(i);
-      if (!this.spriteData[numId]) continue;
-      const spriteId = String(i).padStart(3, '0');
-      const url = this.getSpriteSheetUrl(spriteId);
-      const img = new Image();
-      img.src = url;
+  // 按需加载单个精灵表 PNG（加载后自动缓存到浏览器）
+  _loadedSheets: {},
+  ensureSheetLoaded(spriteId) {
+    if (this._loadedSheets[spriteId]) return this._loadedSheets[spriteId];
+    const url = this.getSpriteSheetUrl(spriteId);
+    const img = new Image();
+    img.src = url;
+    this._loadedSheets[spriteId] = img;
+    return img;
+  },
+
+  // 批量预加载指定精灵列表（进入选择界面时调用）
+  preloadSheets(spriteIds) {
+    for (const spriteId of spriteIds) {
+      this.ensureSheetLoaded(spriteId);
     }
   },
 

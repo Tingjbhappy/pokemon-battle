@@ -28,6 +28,14 @@ const BattleController = {
   },
   
   startBattle(p1, p2, weather) {
+    // 按需预加载参战精灵的精灵表
+    if (window.SpriteAnimator && SpriteAnimator.preloadSheets) {
+      const ids = [];
+      if (p1 && p1.spriteId) ids.push(p1.spriteId);
+      if (p2 && p2.spriteId) ids.push(p2.spriteId);
+      SpriteAnimator.preloadSheets(ids);
+    }
+
     // 演算战斗
     const events = window.BattleEngine.simulateBattle(p1, p2, weather);
     this.currentEvents = events;
