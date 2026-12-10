@@ -1004,10 +1004,6 @@ const SelectUI = {
       const playerNum = window.ModeUI.challengePlayer || 1;
       const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
       const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
-      if (team.length < 1) {
-        this.showToast('请至少选择1只精灵');
-        return;
-      }
       const ids = team.map(p => p.id);
       const key = this.getPresetKey(playerNum, slot);
       try {
@@ -1031,12 +1027,8 @@ const SelectUI = {
         ? this.currentSelectingPlayer
         : window.ModeUI.getChallengePlayer();
       const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
-      if (team.length < 1) {
-        this.showToast('请至少选择1只精灵');
-        return;
-      }
 
-      // 保存队伍到 localStorage（用当前选定的 slot）
+      // 保存队伍到 localStorage（用当前选定的 slot，允许空列表）
       const slot = window.ModeUI.dexSelectedSlot != null ? window.ModeUI.dexSelectedSlot : 0;
       const ids = team.map(p => p.id);
       const key = this.getPresetKey(playerNum, slot);
