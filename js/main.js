@@ -1,9 +1,27 @@
 // === 入口文件 ===
 
 window.addEventListener('DOMContentLoaded', async () => {
-  // === 注册 Service Worker（加速二次加载） ===
+  // === 注册 Service Worker + 离线缓存 ===
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      // 监听 SW 消息
+      navigator.serviceWorker.addEventListener('message', (e) => {
+        const msg = e.data;
+        if (!msg) return;
+        if (msg.type === 'sw-core-cached') {
+          // 核心文件已缓存，开始缓存图片/音频
+          startResourceCaching();
+        } else if (msg.type === 'sw-cache-progress') {
+          updateCacheProgress(msg.cached, msg.total);
+        } else if (msg.type === 'sw-cache-done') {
+          showCacheComplete(msg.cached, msg.total);
+        }
+      });
+      // 如果 SW 已激活，直接开始缓存
+      if (reg.active) {
+        startResourceCaching();
+      }
+    }).catch(() => {});
   }
 
   // === 开场页面 ===
@@ -206,3 +224,104 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+
+// === 离线缓存：收集所有资源URL并通知SW批量缓存 ===
+let _cacheBar = null;
+let _cacheDismissed = false;
+
+function startResourceCaching() {
+  if (_cacheDismissed) return;
+  const urls = collectAllResourceUrls();
+  if (urls.length === 0) return;
+
+  // 检查是否已缓存过
+  if (localStorage.getItem('offline_cache_done') === '1') return;
+
+  showCacheBar();
+  navigator.serviceWorker.ready.then(reg => {
+    reg.active.postMessage({ type: 'cache-resources', urls });
+  });
+}
+
+function collectAllResourceUrls() {
+  const urls = [];
+  // 精灵立绘 front/back
+  for (let i = 1; i <= 151; i++) {
+    const id = String(i).padStart(3, '0');
+    urls.push(`assets/sprites/front/${id}.png`);
+    urls.push(`assets/sprites/back/${id}.png`);
+  }
+  // 精灵头像
+  for (let i = 1; i <= 151; i++) {
+    const id = String(i).padStart(3, '0');
+    urls.push(`assets/portraits/${id}.png`);
+  }
+  // 精灵叫声
+  for (let i = 1; i <= 151; i++) {
+    const id = String(i).padStart(3, '0');
+    urls.push(`assets/cries/${id}.ogg`);
+  }
+  // BGM
+  urls.push('assets/bgm/battle.m4a');
+  urls.push('assets/bgm/victory.m4a');
+  // 开场
+  urls.push('assets/opening/opening-bgm.m4a');
+  // 战斗背景
+  const bgs = ['beige','grass','green','lightblue','plain','pool','purple','sand','water','white'];
+  bgs.forEach(b => urls.push(`assets/bg/fgbg_${b}.png`));
+  // 招式特效（部分常用的）
+  // NPC portraits
+  for (let i = 1; i <= 65; i++) {
+    urls.push(`assets/npc-portraits/${i}.png`);
+  }
+  return urls;
+}
+
+function showCacheBar() {
+  if (_cacheBar || _cacheDismissed) return;
+  _cacheBar = document.createElement('div');
+  _cacheBar.id = 'offline-cache-bar';
+  _cacheBar.style.cssText = `
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(30,30,50,0.95); color: #fff;
+    padding: 10px 16px; z-index: 99999;
+    font-size: 13px; display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  `;
+  _cacheBar.innerHTML = `
+    <span style="white-space:nowrap">📦 离线缓存</span>
+    <div style="flex:1;height:18px;background:rgba(255,255,255,0.15);border-radius:9px;overflow:hidden;position:relative">
+      <div id="offline-cache-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#4ecdc4,#45b7d1);border-radius:9px;transition:width 0.3s ease"></div>
+      <div id="offline-cache-text" style="position:absolute;top:0;left:0;right:0;text-align:center;line-height:18px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.5)">准备中...</div>
+    </div>
+    <button id="offline-cache-skip" style="background:none;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.6);border-radius:4px;padding:2px 10px;font-size:12px;cursor:pointer;white-space:nowrap">跳过</button>
+  `;
+  document.body.appendChild(_cacheBar);
+  document.getElementById('offline-cache-skip').addEventListener('click', () => {
+    _cacheDismissed = true;
+    if (_cacheBar) { _cacheBar.remove(); _cacheBar = null; }
+  });
+}
+
+function updateCacheProgress(cached, total) {
+  const fill = document.getElementById('offline-cache-fill');
+  const text = document.getElementById('offline-cache-text');
+  if (!fill || !text) return;
+  const pct = Math.round((cached / total) * 100);
+  fill.style.width = pct + '%';
+  text.textContent = `${cached} / ${total} (${pct}%)`;
+}
+
+function showCacheComplete(cached, total) {
+  localStorage.setItem('offline_cache_done', '1');
+  const fill = document.getElementById('offline-cache-fill');
+  const text = document.getElementById('offline-cache-text');
+  if (fill) fill.style.width = '100%';
+  if (text) text.textContent = `✓ 完成 (${cached}/${total})`;
+  setTimeout(() => {
+    if (_cacheBar) { _cacheBar.style.transition = 'opacity 0.5s'; _cacheBar.style.opacity = '0'; }
+    setTimeout(() => { if (_cacheBar) { _cacheBar.remove(); _cacheBar = null; } }, 500);
+  }, 2000);
+}
+

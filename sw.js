@@ -1,8 +1,11 @@
-// Service Worker: 缓存所有静态资源，加速二次加载
-const CACHE_NAME = 'pokemon-battle-v6';
-const ASSETS_TO_CACHE = [
+// Service Worker: 预缓存所有资源，支持完全离线运行
+const CACHE_NAME = 'pokemon-battle-v7';
+
+// 核心 JS/CSS（必须先缓存）
+const CORE_ASSETS = [
   './',
   './index.html',
+  './manifest.json',
   './css/common.css',
   './css/mode.css',
   './css/select.css',
@@ -34,12 +37,22 @@ const ASSETS_TO_CACHE = [
   './js/ui/mode-ui.js',
   './js/main.js',
   './assets/pmd/sprites.json',
+  './assets/bg/pokeball-icon-192.png',
+  './assets/bg/pokeball-icon-512.png',
 ];
 
-// install: 预缓存核心文件
+// install: 预缓存核心文件 + 通知客户端缓存进度
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then(async cache => {
+      // 核心文件逐个缓存（addAll 一旦有一个失败就全部回滚）
+      for (const url of CORE_ASSETS) {
+        try { await cache.add(url); } catch {}
+      }
+      // 通知客户端可以开始缓存图片/音频了
+      const clients = await self.clients.matchAll();
+      clients.forEach(c => c.postMessage({ type: 'sw-core-cached' }));
+    })
   );
   self.skipWaiting();
 });
@@ -72,4 +85,26 @@ self.addEventListener('fetch', e => {
       }).catch(() => cached);
     })
   );
+});
+
+// 接收客户端消息：批量缓存指定URL列表
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'cache-resources' && Array.isArray(e.data.urls)) {
+    caches.open(CACHE_NAME).then(async cache => {
+      let cached = 0;
+      const total = e.data.urls.length;
+      const client = e.source;
+      for (const url of e.data.urls) {
+        try {
+          await cache.add(url);
+          cached++;
+        } catch {}
+        // 每缓存5个发一次进度
+        if (cached % 5 === 0 || cached === total) {
+          if (client) client.postMessage({ type: 'sw-cache-progress', cached, total });
+        }
+      }
+      if (client) client.postMessage({ type: 'sw-cache-done', cached, total });
+    });
+  }
 });
