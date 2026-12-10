@@ -251,17 +251,106 @@ async function downloadOwnership() {
   }
 }
 
+// === 离线上传队列：上传失败时暂存，联网后自动补传 ===
+const OFFLINE_QUEUE_KEY = 'offline_sync_queue';
+
+// 取队列
+function getOfflineQueue() {
+  try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+// 存队列
+function setOfflineQueue(queue) {
+  localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+}
+
+// 包装上传函数：失败时加入离线队列
+async function uploadWithRetry(type, data) {
+  let result;
+  switch (type) {
+    case 'preset':
+      result = await uploadPreset(data.player, data.slot, data.ids);
+      break;
+    case 'winCounts':
+      result = await uploadWinCounts(data.counts);
+      break;
+    case 'expData':
+      result = await uploadExpData(data.expData);
+      break;
+    case 'badges':
+      result = await uploadBadges(data.badgeData);
+      break;
+    case 'ownership':
+      result = await uploadOwnership(data.ownershipData);
+      break;
+    default:
+      return { success: false, error: 'unknown type' };
+  }
+  if (!result.success) {
+    // 加入离线队列
+    const queue = getOfflineQueue();
+    // 同类型只保留最新一条（覆盖旧数据）
+    const filtered = queue.filter(item => item.type !== type || (type === 'preset' && (item.data.player !== data.player || item.data.slot !== data.slot)));
+    filtered.push({ type, data, timestamp: Date.now() });
+    setOfflineQueue(filtered);
+    console.warn(`[SYNC] ${type} 上传失败，已加入离线队列（共${filtered.length}条待同步）`);
+  }
+  return result;
+}
+
+// 检查网络并尝试补传离线队列
+let _flushing = false;
+async function flushOfflineQueue() {
+  if (_flushing) return;
+  if (!navigator.onLine) return;
+  const queue = getOfflineQueue();
+  if (queue.length === 0) return;
+
+  _flushing = true;
+  console.log(`[SYNC] 开始补传离线队列（${queue.length}条）`);
+  const remaining = [];
+
+  for (const item of queue) {
+    const result = await uploadWithRetry(item.type, item.data);
+    if (!result.success) {
+      remaining.push(item); // 仍然失败，保留在队列
+    } else {
+      console.log(`[SYNC] 补传成功: ${item.type}`);
+    }
+  }
+
+  setOfflineQueue(remaining);
+  if (remaining.length === 0) {
+    console.log('[SYNC] 离线队列全部补传完成');
+  } else {
+    console.warn(`[SYNC] ${remaining.length}条仍待补传`);
+  }
+  _flushing = false;
+}
+
+// 监听网络恢复事件
+window.addEventListener('online', () => {
+  console.log('[SYNC] 网络已恢复，开始补传离线队列');
+  flushOfflineQueue();
+});
+
+// 启动时检查一次
+setTimeout(() => flushOfflineQueue(), 3000);
+
 // 导出全局
 window.TeamSync = {
   init: initSupabase,
-  upload: uploadPreset,
+  upload: (player, slot, ids) => uploadWithRetry('preset', { player, slot, ids }),
   download: downloadPreset,
-  uploadWinCounts,
+  uploadWinCounts: (counts) => uploadWithRetry('winCounts', { counts }),
   downloadWinCounts,
-  uploadExpData,
+  uploadExpData: (expData) => uploadWithRetry('expData', { expData }),
   downloadExpData,
-  uploadBadges,
+  uploadBadges: (badgeData) => uploadWithRetry('badges', { badgeData }),
   downloadBadges,
-  uploadOwnership,
+  uploadOwnership: (ownershipData) => uploadWithRetry('ownership', { ownershipData }),
   downloadOwnership,
+  flushOfflineQueue,
+  getOfflineQueue,
 };
