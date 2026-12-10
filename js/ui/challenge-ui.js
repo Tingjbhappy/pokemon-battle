@@ -15,24 +15,34 @@ const ChallengeUI = {
 
   // 预生成NPC供小精灵选择界面展示（含完整队伍）
   preGenerateNPCs(mode) {
-    this.previewMode = mode;
-    const trainers = window.GameData.pickRandomTrainers(3);
-    const difficulties = ['easy', 'normal', 'hard'];
-    // 使用默认中等战力预生成队伍（玩家选好后不再重新生成）
-    const defaultPower = 400;
+    try {
+      this.previewMode = mode;
+      if (!window.GameData || !window.GameData.pickRandomTrainers || !window.GameData.generateNPCTeam) {
+        console.error('[ChallengeUI] GameData 方法缺失，无法生成NPC');
+        this.previewNPCs = [];
+        return;
+      }
+      const trainers = window.GameData.pickRandomTrainers(3);
+      const difficulties = ['easy', 'normal', 'hard'];
+      // 使用默认中等战力预生成队伍（玩家选好后不再重新生成）
+      const defaultPower = 400;
 
-    this.previewNPCs = trainers.map((trainerDef, i) => {
-      const team = window.GameData.generateNPCTeam(trainerDef, difficulties[i], defaultPower);
-      return {
-        trainer: trainerDef,
-        difficulty: difficulties[i],
-        team: team,
-      };
-    });
+      this.previewNPCs = trainers.map((trainerDef, i) => {
+        const team = window.GameData.generateNPCTeam(trainerDef, difficulties[i], defaultPower);
+        return {
+          trainer: trainerDef,
+          difficulty: difficulties[i],
+          team: team,
+        };
+      });
 
-    // 刷新NPC预览面板
-    if (window.SelectUI) {
-      SelectUI.updateNPCPreviewPanel();
+      // 刷新NPC预览面板
+      if (window.SelectUI) {
+        SelectUI.updateNPCPreviewPanel();
+      }
+    } catch (e) {
+      console.error('[ChallengeUI] 预生成NPC失败:', e);
+      this.previewNPCs = [];
     }
   },
 
@@ -455,6 +465,9 @@ const ChallengeUI = {
       this.showChallengeFinalResult();
     });
   },
+
+  // 显示挑战最终结果
+  showChallengeFinalResult() {
     const cm = window.ChallengeMode;
     const result = cm.getChallengeResult();
     const state = cm.challengeState;

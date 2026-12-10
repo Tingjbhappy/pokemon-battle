@@ -121,10 +121,19 @@ const TeamShowcaseUI = {
         `;
       } else {
         // 普通训练家挑战: 对手是预生成的NPC
-        const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+        let npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+        if (!npcs || npcs.length === 0) {
+          // 如果没有预生成NPC，立即生成（兼容从旧流程进入）
+          if (window.ChallengeUI && window.GameData && window.GameData.pickRandomTrainers) {
+            ChallengeUI.preGenerateNPCs(mode);
+            npcs = ChallengeUI.previewNPCs;
+          }
+        }
+        opponentTitle = '挑战对手';
         if (npcs && npcs.length > 0) {
-          opponentTitle = '挑战对手';
           opponentHtml = this.renderNPCOpponents(npcs);
+        } else {
+          opponentHtml = '<p class="showcase-empty">对手信息加载失败</p>';
         }
       }
     }
