@@ -96,20 +96,24 @@ const LotteryUI = {
     const drawResult = this._drawResult;
     const npcTeam = this._currentTeam;
 
-    // 准备5个精灵球奖品
+    // 准备5个精灵球奖品（排除已拥有的精灵）
+    const availableTeam = npcTeam.filter(p => {
+      if (!window.SelectUI) return true;
+      return SelectUI.getPokemonOwner(p.id) === 0;
+    });
     let ballPrizes = [];
     if (drawResult.won && drawResult.pokemon) {
       const winnerId = drawResult.pokemon.id;
-      const others = npcTeam.filter(p => p.id !== winnerId);
+      const others = availableTeam.filter(p => p.id !== winnerId);
       const shuffled = [...others].sort(() => Math.random() - 0.5);
       const filler = shuffled.slice(0, 4);
       ballPrizes = [drawResult.pokemon, ...filler];
       ballPrizes.sort(() => Math.random() - 0.5);
     } else {
-      const shuffled = [...npcTeam].sort(() => Math.random() - 0.5);
+      const shuffled = [...availableTeam].sort(() => Math.random() - 0.5);
       ballPrizes = shuffled.slice(0, Math.min(5, shuffled.length));
       while (ballPrizes.length < 5) {
-        ballPrizes.push(npcTeam[Math.floor(Math.random() * npcTeam.length)]);
+        ballPrizes.push(availableTeam[Math.floor(Math.random() * availableTeam.length)]);
       }
     }
     this._ballPrizes = ballPrizes;
