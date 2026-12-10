@@ -1,0 +1,345 @@
+/* === 抽奖页面样式 === */
+.lottery-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0e27 0%, #1a1f4e 40%, #2a1f5e 70%, #1e1450 100%);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.lottery-overlay.active {
+  display: flex;
+  animation: lottery-fadein 0.4s ease;
+}
+
+@keyframes lottery-fadein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lottery-container {
+  width: 100%;
+  max-width: 680px;
+  padding: 20px;
+  text-align: center;
+}
+
+/* === 头部 === */
+.lottery-header {
+  margin-bottom: 12px;
+}
+
+.lottery-trainer-portrait {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 8px;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 215, 0, 0.6);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.lottery-title {
+  color: #ffd700;
+  font-size: 22px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  margin: 0 0 4px;
+}
+
+.lottery-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* === 保底信息 === */
+.lottery-pity-info {
+  margin-bottom: 20px;
+}
+
+.pity-count {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+.pity-guaranteed {
+  color: #ffd700;
+  font-size: 14px;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  animation: pity-glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes pity-glow {
+  from { text-shadow: 0 0 5px rgba(255, 215, 0, 0.3); }
+  to { text-shadow: 0 0 15px rgba(255, 215, 0, 0.7); }
+}
+
+/* === 精灵球区域 === */
+.lottery-balls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  perspective: 600px;
+}
+
+.lottery-ball-wrapper {
+  width: 100px;
+  height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.lottery-ball {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+}
+
+.lottery-ball-wrapper:hover .lottery-ball:not(.ball-opened):not(.ball-shaking) {
+  transform: scale(1.12) translateY(-4px);
+}
+
+/* 精灵球上半（红色） */
+.ball-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(180deg, #ee3b3b 0%, #cc2222 70%, #aa1111 100%);
+  border-radius: 80px 80px 0 0;
+  box-shadow: inset -8px -4px 12px rgba(0,0,0,0.2);
+}
+
+/* 精灵球下半（白色） */
+.ball-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(180deg, #f5f5f5 0%, #e0e0e0 70%, #cccccc 100%);
+  border-radius: 0 0 80px 80px;
+  box-shadow: inset -8px 4px 12px rgba(0,0,0,0.15);
+}
+
+/* 中央分隔带 */
+.ball-band {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: #333;
+  transform: translateY(-50%);
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+}
+
+/* 中央按钮 */
+.ball-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #e0e0e0 40%, #999 100%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 3px solid #333;
+  z-index: 2;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.1);
+}
+
+/* 高光 */
+.ball-shine {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  width: 24px;
+  height: 16px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.6) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 球抖动动画 */
+.lottery-ball.ball-shaking {
+  animation: ball-shake 0.5s ease-in-out;
+}
+
+@keyframes ball-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-15deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(5deg); }
+}
+
+/* 球打开后隐藏（缩小消失） */
+.lottery-ball.ball-opened {
+  animation: ball-open 0.4s ease forwards;
+}
+
+@keyframes ball-open {
+  0% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(1.3); opacity: 0.8; filter: brightness(2); }
+  70% { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* 中奖球特效 */
+.ball-win .lottery-ball {
+  animation: ball-win-flash 0.6s ease;
+}
+
+@keyframes ball-win-flash {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.4); filter: brightness(2) drop-shadow(0 0 20px gold); }
+  60% { transform: scale(1.1); filter: brightness(1.5) drop-shadow(0 0 15px gold); }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* === 奖品展示 === */
+.ball-prize {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ball-prize.hidden {
+  display: none;
+}
+
+.ball-prize.reveal {
+  animation: prize-reveal 0.5s ease forwards;
+}
+
+@keyframes prize-reveal {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.3) translateY(20px); }
+  60% { opacity: 1; transform: translateX(-50%) scale(1.15) translateY(-5px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+.ball-prize-sprite {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.ball-prize-name {
+  color: #fff;
+  font-size: 11px;
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  white-space: nowrap;
+}
+
+/* === 消息区域 === */
+.lottery-message {
+  min-height: 60px;
+  margin-bottom: 12px;
+}
+
+.lottery-win-message h2 {
+  color: #ffd700;
+  font-size: 20px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  margin: 0 0 4px;
+  animation: win-bounce 0.6s ease;
+}
+
+@keyframes win-bounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.win-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  margin: 0;
+}
+
+.lottery-lose-message h2 {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+
+.lose-subtitle {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+  margin: 0;
+}
+
+/* === 继续按钮 === */
+.lottery-continue-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: #fff;
+  border: none;
+  padding: 12px 40px;
+  font-size: 16px;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+  transition: all 0.2s;
+}
+
+.lottery-continue-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+}
+
+.lottery-continue-btn:active {
+  transform: translateY(0);
+}
+
+/* === 响应式 === */
+@media (max-width: 600px) {
+  .lottery-ball-wrapper {
+    width: 80px;
+    height: 110px;
+  }
+  .lottery-ball {
+    width: 64px;
+    height: 64px;
+  }
+  .ball-prize-sprite {
+    width: 56px;
+    height: 56px;
+  }
+  .lottery-balls {
+    gap: 10px;
+  }
+  .lottery-title {
+    font-size: 18px;
+  }
+}

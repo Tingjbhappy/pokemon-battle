@@ -1,5 +1,5 @@
 // Service Worker: 缓存所有静态资源，加速二次加载
-const CACHE_NAME = 'pokemon-battle-v2';
+const CACHE_NAME = 'pokemon-battle-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   './css/battle.css',
   './css/challenge.css',
   './css/showcase.css',
+  './css/lottery.css',
   './js/data/typechart.js',
   './js/data/moves.js',
   './js/data/pokemon.js',
@@ -29,6 +30,7 @@ const ASSETS_TO_CACHE = [
   './js/ui/challenge-ui.js',
   './js/ui/team-showcase-ui.js',
   './js/ui/evolution-animation.js',
+  './js/ui/lottery-ui.js',
   './js/ui/mode-ui.js',
   './js/main.js',
   './assets/pmd/sprites.json',

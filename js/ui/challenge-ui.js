@@ -313,6 +313,24 @@ const ChallengeUI = {
         });
       }
 
+      // 普通训练师模式：击败NPC后触发抽奖
+      if (state.mode === 'trainer') {
+        const defeatedNpc = npc;
+        const onComplete = () => {
+          if (state.currentNPCIndex + 1 >= state.npcs.length) {
+            this.showChallengeFinalResult();
+          } else {
+            this.showNPCDefeatedScreen();
+          }
+        };
+        if (window.LotteryUI) {
+          LotteryUI.show(defeatedNpc.team, defeatedNpc.trainer, state.playerNum, onComplete);
+        } else {
+          onComplete();
+        }
+        return;
+      }
+
       if (state.currentNPCIndex + 1 >= state.npcs.length) {
         this.showChallengeFinalResult();
         return;
