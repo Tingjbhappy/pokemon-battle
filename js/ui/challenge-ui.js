@@ -491,9 +491,17 @@ const ChallengeUI = {
             </div>
           `;
           specialTitle = `击败了 ${npc.trainer.name}！`;
-          // 道馆胜利 → 先展示馆主+徽章页面并播放胜利BGM，点击继续后再显示最终结果
+          // 道馆胜利 → 先展示馆主+徽章页面 → 点击继续后进入抽奖 → 抽奖结束显示最终结果
           this.showGymVictoryScreen(npc.trainer, () => {
-            this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
+            // 进入抽奖环节
+            if (window.LotteryUI) {
+              const onComplete = () => {
+                this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
+              };
+              LotteryUI.show(npc.team, npc.trainer, state.playerNum, onComplete);
+            } else {
+              this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
+            }
           });
           return;
         }
