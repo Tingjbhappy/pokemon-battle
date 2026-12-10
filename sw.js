@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v8';
+const CACHE_NAME = 'pokemon-battle-v9';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
@@ -39,6 +39,7 @@ const CORE_ASSETS = [
   './assets/pmd/sprites.json',
   './assets/bg/pokeball-icon-192.png',
   './assets/bg/pokeball-icon-512.png',
+  './assets/badges/grey.png',
 ];
 
 // install: 预缓存核心文件 + 通知客户端缓存进度
@@ -67,11 +68,31 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// fetch: 缓存优先，缓存未命中时从网络获取并缓存
+// fetch: 代码文件网络优先（保证更新及时生效），静态资源缓存优先（离线可用）
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
 
+  const url = new URL(req.url);
+  // 只处理同源请求
+  if (url.origin !== self.location.origin) return;
+
+  // 代码/文档类：网络优先，失败回退缓存
+  const isCode = /\.(js|css|html|json)$/i.test(url.pathname) || url.pathname === '/' || url.pathname.endsWith('/');
+  if (isCode) {
+    e.respondWith(
+      fetch(req).then(resp => {
+        if (resp && resp.ok && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // 静态资源（图片/音频）：缓存优先，未命中再走网络
   e.respondWith(
     caches.match(req).then(cached => {
       if (cached) return cached;

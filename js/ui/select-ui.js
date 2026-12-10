@@ -796,14 +796,13 @@ const SelectUI = {
       return;
     }
 
-    // 队伍编辑模式：至少1只精灵即可保存
+    // 队伍编辑模式：始终可点（允许空队伍直接完成编辑退出）
     if (mode === 'team-edit') {
-      const team = this.currentSelectingPlayer === 1 ? this.selectedP1 : this.selectedP2;
-      this.startBtn.disabled = team.length < 1;
+      this.startBtn.disabled = false;
       return;
     }
 
-    if (mode === 'trainer' || mode === 'elite') {
+    if (mode === 'trainer' || mode === 'elite' || mode === 'elitefour' || mode === 'gym') {
       const playerNum = window.ModeUI.getChallengePlayer();
       const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
       this.startBtn.disabled = team.length < 1;

@@ -137,8 +137,63 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 启动时把本地数据回传云端（确保本设备上的新进度被上传）
+  if (window.TeamSync) {
+    try {
+      // 经验数据
+      const localExpRaw = localStorage.getItem('pokemon_exp_data') || '{}';
+      const localExp = JSON.parse(localExpRaw);
+      if (Object.keys(localExp).length > 0 && TeamSync.uploadExpData) {
+        TeamSync.uploadExpData(localExp);
+      }
+      // 徽章数据
+      const localBadgesRaw = localStorage.getItem('pokemon_badges') || '{}';
+      const localBadges = JSON.parse(localBadgesRaw);
+      if (Object.keys(localBadges).length > 0 && TeamSync.uploadBadges) {
+        TeamSync.uploadBadges(localBadges);
+      }
+      // 胜场数据
+      const localWinsRaw = localStorage.getItem('pokemon_win_counts') || '{}';
+      const localWins = JSON.parse(localWinsRaw);
+      if (Object.keys(localWins).length > 0 && TeamSync.uploadWinCounts) {
+        TeamSync.uploadWinCounts(localWins);
+      }
+      // 队伍预设
+      if (window.SelectUI) {
+        for (let pn = 1; pn <= 2; pn++) {
+          for (let slot = 0; slot < 3; slot++) {
+            const key = SelectUI.getPresetKey(pn, slot);
+            const raw = localStorage.getItem(key);
+            if (raw) {
+              try {
+                const ids = JSON.parse(raw);
+                if (Array.isArray(ids) && ids.length > 0) {
+                  TeamSync.upload(pn, slot, ids);
+                }
+              } catch {}
+            }
+          }
+        }
+      }
+      console.log('[SYNC] 本地数据已回传云端');
+    } catch (e) {
+      console.warn('[SYNC] 本地数据回传云端失败:', e);
+    }
+  }
+
+  // === 一次性初始化标记（避免每次启动重复执行破坏云端数据） ===
+  const INIT_FLAG_KEY = 'pokemon_init_flags';
+  const initFlags = (() => {
+    try { return JSON.parse(localStorage.getItem(INIT_FLAG_KEY) || '{}'); }
+    catch { return {}; }
+  })();
+  const markInitDone = (name) => {
+    initFlags[name] = true;
+    try { localStorage.setItem(INIT_FLAG_KEY, JSON.stringify(initFlags)); } catch {}
+  };
+
   // === 一次性迁移：将玩家二所有队伍中的火恐龙(id:5)替换为小火龙(id:4)，经验清零 ===
-  if (window.SelectUI && window.GameData && window.TeamSync) {
+  if (!initFlags.charmanderMigrated && window.SelectUI && window.GameData && window.TeamSync) {
     const CHARMANDER_ID = 4;
     const CHARMELEON_ID = 5;
     let migrated = false;
@@ -163,10 +218,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       GameData.setExp(2, CHARMANDER_ID, 0);
       console.log('[MIGRATE] 玩家二小火龙经验已清零');
     }
+    markInitDone('charmanderMigrated');
   }
 
   // === 一次性设置：玩家二所有队伍精灵经验设为1.5 ===
-  if (window.SelectUI && window.GameData) {
+  if (!initFlags.p2ExpSet15 && window.SelectUI && window.GameData) {
     const TARGET_EXP = 1.5;
     let setIds = new Set();
     for (let slot = 0; slot < 3; slot++) {
@@ -187,10 +243,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       });
       console.log(`[INIT] 玩家二 ${setIds.size} 只精灵经验已设置为 ${TARGET_EXP}`);
     }
+    markInitDone('p2ExpSet15');
   }
 
   // === 一次性操作：删除玩家一所有徽章 ===
-  if (window.GameData) {
+  if (!initFlags.p1BadgesCleared && window.GameData) {
     const badges = GameData.getAllBadges();
     if (badges['1'] && badges['1'].length > 0) {
       badges['1'] = [];
@@ -198,10 +255,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (window.TeamSync && TeamSync.uploadBadges) TeamSync.uploadBadges(badges);
       console.log('[INIT] 玩家一所有徽章已删除');
     }
+    markInitDone('p1BadgesCleared');
   }
 
   // === 一次性操作：玩家二所有队伍精灵经验设为3 ===
-  if (window.SelectUI && window.GameData) {
+  if (!initFlags.p2ExpSet3 && window.SelectUI && window.GameData) {
     const TARGET_EXP_P2 = 3;
     let p2Ids = new Set();
     for (let slot = 0; slot < 3; slot++) {
@@ -221,6 +279,16 @@ window.addEventListener('DOMContentLoaded', async () => {
         GameData.setExp(2, id, TARGET_EXP_P2);
       });
       console.log(`[INIT] 玩家二 ${p2Ids.size} 只精灵经验已设置为 ${TARGET_EXP_P2}`);
+    }
+    markInitDone('p2ExpSet3');
+  }
+
+  // === 确保每位玩家拥有默认灰色徽章 ===
+  if (window.GameData && window.GameData.ensureDefaultBadge) {
+    for (let pn = 1; pn <= 2; pn++) {
+      if (GameData.ensureDefaultBadge(pn)) {
+        console.log(`[INIT] 玩家${pn} 已获得默认灰色徽章`);
+      }
     }
   }
 });
@@ -274,6 +342,10 @@ function collectAllResourceUrls() {
   for (let i = 1; i <= 65; i++) {
     urls.push(`assets/npc-portraits/${i}.png`);
   }
+  // 徽章
+  ['grey','boulder','cascade','thunder','rainbow','soul','marsh','volcano','earth'].forEach(b => {
+    urls.push(`assets/badges/${b}.png`);
+  });
   return urls;
 }
 

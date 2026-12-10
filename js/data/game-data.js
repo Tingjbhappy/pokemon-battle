@@ -230,6 +230,33 @@ const GameData = {
     return all[playerNum] || [];
   },
 
+  // 默认徽章（灰色·入门徽章）— 每位玩家初始都拥有
+  DEFAULT_BADGE: 'grey',
+
+  // 获取玩家徽章列表（含默认灰色徽章）
+  getBadgesWithDefault(playerNum) {
+    const badges = [...this.getBadges(playerNum)];
+    if (!badges.includes(this.DEFAULT_BADGE)) {
+      badges.unshift(this.DEFAULT_BADGE);
+    }
+    return badges;
+  },
+
+  // 确保玩家拥有默认灰色徽章（本地 + 云端）
+  ensureDefaultBadge(playerNum) {
+    const all = this.getAllBadges();
+    if (!all[playerNum]) all[playerNum] = [];
+    if (!all[playerNum].includes(this.DEFAULT_BADGE)) {
+      all[playerNum].unshift(this.DEFAULT_BADGE);
+      localStorage.setItem(this.BADGE_KEY, JSON.stringify(all));
+      if (window.TeamSync && TeamSync.uploadBadges) {
+        TeamSync.uploadBadges(all);
+      }
+      return true;
+    }
+    return false;
+  },
+
   // 授予玩家徽章
   grantBadge(playerNum, badgeName) {
     const all = this.getAllBadges();

@@ -5,31 +5,65 @@ const SUPABASE_URL = 'https://kdyqrussqwcexcdxfcxd.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeXFydXNzcXdjZXhjZHhmY3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTc2MzMsImV4cCI6MjExMTc3MzYzM30.pr003vyzdoncPC36x1kfrPLxxLA3vWsUrbcx3OhgxCQ';
 
 let supabaseClient = null;
+let supabaseInitPromise = null;
 
-// 动态加载 Supabase JS SDK
-function loadSupabaseSDK() {
+// 动态加载 Supabase JS SDK（多镜像容错 + 重试）
+const SUPABASE_CDNS = [
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'https://unpkg.com/@supabase/supabase-js@2',
+  'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2/umd/supabase.js',
+];
+
+function loadScript(src) {
   return new Promise((resolve, reject) => {
-    if (window.supabase) { resolve(window.supabase); return; }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-    script.onload = () => resolve(window.supabase);
-    script.onerror = () => reject(new Error('加载Supabase SDK失败'));
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => reject(new Error('脚本加载失败: ' + src));
     document.head.appendChild(script);
   });
 }
 
-// 初始化
+async function loadSupabaseSDK() {
+  if (window.supabase) return window.supabase;
+  let lastErr = null;
+  // 依次尝试各镜像
+  for (const cdn of SUPABASE_CDNS) {
+    try {
+      await loadScript(cdn);
+      if (window.supabase) {
+        console.log('[SYNC] Supabase SDK 加载成功:', cdn);
+        return window.supabase;
+      }
+      lastErr = new Error('SDK 未挂载 window.supabase');
+    } catch (e) {
+      lastErr = e;
+      console.warn('[SYNC] SDK 镜像不可用，尝试下一个:', cdn);
+    }
+  }
+  throw lastErr || new Error('加载Supabase SDK失败');
+}
+
+// 初始化（并发调用共享同一个 Promise，避免重复加载）
 async function initSupabase() {
   if (supabaseClient) return supabaseClient;
-  try {
-    const sdk = await loadSupabaseSDK();
-    supabaseClient = sdk.createClient(SUPABASE_URL, SUPABASE_KEY);
-    console.log('Supabase 初始化成功');
-    return supabaseClient;
-  } catch(e) {
-    console.error('Supabase 初始化失败:', e.message);
-    return null;
-  }
+  if (supabaseInitPromise) return supabaseInitPromise;
+
+  supabaseInitPromise = (async () => {
+    try {
+      const sdk = await loadSupabaseSDK();
+      supabaseClient = sdk.createClient(SUPABASE_URL, SUPABASE_KEY);
+      console.log('[SYNC] Supabase 初始化成功');
+      return supabaseClient;
+    } catch(e) {
+      console.error('[SYNC] Supabase 初始化失败:', e.message);
+      supabaseInitPromise = null; // 允许下次重试
+      return null;
+    }
+  })();
+
+  return supabaseInitPromise;
 }
 
 // 生成云端key: preset_p1_s0

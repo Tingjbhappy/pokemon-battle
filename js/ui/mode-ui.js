@@ -747,8 +747,8 @@ const ModeUI = {
     for (let playerNum = 1; playerNum <= 2; playerNum++) {
       const container = document.getElementById(`team-edit-badges-${playerNum}`);
       if (!container) continue;
-      const badges = window.GameData.getBadges(playerNum);
-      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
+      const badges = window.GameData.getBadgesWithDefault(playerNum);
+      const allBadges = [window.GameData.DEFAULT_BADGE, ...window.GameData.GYM_LEADERS.map(g => g.badge)];
       const progress = window.GameData.getChallengeProgress(playerNum);
       let html = '<div class="badges-row">';
       for (const badgeName of allBadges) {
@@ -846,8 +846,8 @@ const ModeUI = {
       const container = document.getElementById(`dex-badges-${playerNum}`);
       if (!container) continue;
 
-      const badges = window.GameData.getBadges(playerNum);
-      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
+      const badges = window.GameData.getBadgesWithDefault(playerNum);
+      const allBadges = [window.GameData.DEFAULT_BADGE, ...window.GameData.GYM_LEADERS.map(g => g.badge)];
       const progress = window.GameData.getChallengeProgress(playerNum);
 
       let html = '<div class="badges-row">';
