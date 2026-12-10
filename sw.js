@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v9';
+const CACHE_NAME = 'pokemon-battle-v10';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
@@ -39,7 +39,6 @@ const CORE_ASSETS = [
   './assets/pmd/sprites.json',
   './assets/bg/pokeball-icon-192.png',
   './assets/bg/pokeball-icon-512.png',
-  './assets/badges/grey.png',
 ];
 
 // install: 预缓存核心文件 + 通知客户端缓存进度
@@ -53,6 +52,8 @@ self.addEventListener('install', e => {
       // 通知客户端可以开始缓存图片/音频了
       const clients = await self.clients.matchAll();
       clients.forEach(c => c.postMessage({ type: 'sw-core-cached' }));
+      // 通知客户端有新版本
+      clients.forEach(c => c.postMessage({ type: 'sw-new-version', version: CACHE_NAME }));
     })
   );
   self.skipWaiting();
@@ -77,11 +78,17 @@ self.addEventListener('fetch', e => {
   // 只处理同源请求
   if (url.origin !== self.location.origin) return;
 
+  // SW 脚本自身：必须网络优先（否则新版本装不上）
+  if (url.pathname.endsWith('/sw.js')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req)));
+    return;
+  }
+
   // 代码/文档类：网络优先，失败回退缓存
   const isCode = /\.(js|css|html|json)$/i.test(url.pathname) || url.pathname === '/' || url.pathname.endsWith('/');
   if (isCode) {
     e.respondWith(
-      fetch(req).then(resp => {
+      fetch(req, { cache: 'no-store' }).then(resp => {
         if (resp && resp.ok && resp.type === 'basic') {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(req, clone));

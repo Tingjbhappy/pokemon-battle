@@ -789,7 +789,7 @@ const SelectUI = {
 
   checkReady() {
     const mode = window.ModeUI ? ModeUI.getMode() : null;
-    
+
     // 图鉴模式：始终可点（完成编辑）
     if (mode === 'dex') {
       this.startBtn.disabled = false;
@@ -797,7 +797,8 @@ const SelectUI = {
     }
 
     // 队伍编辑模式：始终可点（允许空队伍直接完成编辑退出）
-    if (mode === 'team-edit') {
+    // 双保险：既看 mode，也看按钮文案（避免 mode 未同步时的误判）
+    if (mode === 'team-edit' || this.startBtn.textContent === '完成编辑') {
       this.startBtn.disabled = false;
       return;
     }

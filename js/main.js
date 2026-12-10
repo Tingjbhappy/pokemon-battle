@@ -3,7 +3,11 @@
 window.addEventListener('DOMContentLoaded', async () => {
   // === 注册 Service Worker + 离线缓存 ===
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    // 带版本号绕过 HTTP 缓存 + updateViaCache:'none' 绕过 SW 脚本自身的缓存
+    // 否则旧 SW 的缓存优先策略会让新版 sw.js 永远装不上（死锁）
+    navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' }).then(reg => {
+      // 主动检查更新
+      reg.update().catch(() => {});
       // 监听 SW 消息
       navigator.serviceWorker.addEventListener('message', (e) => {
         const msg = e.data;
@@ -15,6 +19,11 @@ window.addEventListener('DOMContentLoaded', async () => {
           updateCacheProgress(msg.cached, msg.total);
         } else if (msg.type === 'sw-cache-done') {
           showCacheComplete(msg.cached, msg.total);
+        } else if (msg.type === 'sw-new-version') {
+          // 检测到新版本 → 提示用户刷新
+          if (window.SelectUI && SelectUI.showToast) {
+            SelectUI.showToast('检测到新版本，刷新页面后生效');
+          }
         }
       });
       // 如果 SW 已激活，直接开始缓存
@@ -283,13 +292,23 @@ window.addEventListener('DOMContentLoaded', async () => {
     markInitDone('p2ExpSet3');
   }
 
-  // === 确保每位玩家拥有默认灰色徽章 ===
-  if (window.GameData && window.GameData.ensureDefaultBadge) {
-    for (let pn = 1; pn <= 2; pn++) {
-      if (GameData.ensureDefaultBadge(pn)) {
-        console.log(`[INIT] 玩家${pn} 已获得默认灰色徽章`);
+  // === 数据补录：玩家二补发小刚的灰色徽章（iPad 上击败但未上传云端的结果） ===
+  if (!initFlags.p2BoulderBadge && window.GameData) {
+    try {
+      const badges = GameData.getAllBadges();
+      if (!badges['2']) badges['2'] = [];
+      if (!badges['2'].includes('boulder')) {
+        badges['2'].push('boulder');
+        localStorage.setItem(GameData.BADGE_KEY, JSON.stringify(badges));
+        if (window.TeamSync && TeamSync.uploadBadges) {
+          TeamSync.uploadBadges(badges);
+        }
+        console.log('[INIT] 玩家二已补发小刚徽章（boulder）');
       }
+    } catch (e) {
+      console.warn('[INIT] 玩家二徽章补录失败:', e);
     }
+    markInitDone('p2BoulderBadge');
   }
 });
 
@@ -342,10 +361,6 @@ function collectAllResourceUrls() {
   for (let i = 1; i <= 65; i++) {
     urls.push(`assets/npc-portraits/${i}.png`);
   }
-  // 徽章
-  ['grey','boulder','cascade','thunder','rainbow','soul','marsh','volcano','earth'].forEach(b => {
-    urls.push(`assets/badges/${b}.png`);
-  });
   return urls;
 }
 

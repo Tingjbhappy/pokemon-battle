@@ -747,8 +747,8 @@ const ModeUI = {
     for (let playerNum = 1; playerNum <= 2; playerNum++) {
       const container = document.getElementById(`team-edit-badges-${playerNum}`);
       if (!container) continue;
-      const badges = window.GameData.getBadgesWithDefault(playerNum);
-      const allBadges = [window.GameData.DEFAULT_BADGE, ...window.GameData.GYM_LEADERS.map(g => g.badge)];
+      const badges = window.GameData.getBadges(playerNum);
+      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
       const progress = window.GameData.getChallengeProgress(playerNum);
       let html = '<div class="badges-row">';
       for (const badgeName of allBadges) {
@@ -846,8 +846,8 @@ const ModeUI = {
       const container = document.getElementById(`dex-badges-${playerNum}`);
       if (!container) continue;
 
-      const badges = window.GameData.getBadgesWithDefault(playerNum);
-      const allBadges = [window.GameData.DEFAULT_BADGE, ...window.GameData.GYM_LEADERS.map(g => g.badge)];
+      const badges = window.GameData.getBadges(playerNum);
+      const allBadges = window.GameData.GYM_LEADERS.map(g => g.badge);
       const progress = window.GameData.getChallengeProgress(playerNum);
 
       let html = '<div class="badges-row">';
@@ -1325,6 +1325,11 @@ const ModeUI = {
         }
         SelectUI.switchToPlayer(playerNum);
         startBtn.disabled = false;
+      }
+      // 兜底：确保「完成编辑」按钮始终可点（允许空队伍直接完成编辑退出）
+      if (startBtn) {
+        startBtn.disabled = false;
+        setTimeout(() => { startBtn.disabled = false; }, 0);
       }
       return;
     }
