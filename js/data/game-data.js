@@ -49,7 +49,7 @@ const GameData = {
   grantBattleExp(playerNum, team, mode, difficulty) {
     const expTable = {
       trainer: { easy: 0.6, normal: 1.0, hard: 1.4 },
-      gym: 1,
+      gym: 2,
       elitefour: 2,
       rival: 5,
       pvp: 0.5,

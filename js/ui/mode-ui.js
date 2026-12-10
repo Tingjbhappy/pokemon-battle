@@ -237,8 +237,8 @@ const ModeUI = {
                     : `<div class="gym-badge-locked"><div class="badge-placeholder">?</div><span>未获得</span></div>`
                   }
                 </div>
-                <button class="gym-challenge-btn" data-gym-index="${i}" ${hasBadge ? 'disabled' : ''}>
-                  ${hasBadge ? '✓ 已击败' : '挑战'}
+                <button class="gym-challenge-btn" data-gym-index="${i}">
+                  ${hasBadge ? '再次挑战' : '挑战'}
                 </button>
               </div>
             `;
@@ -252,7 +252,7 @@ const ModeUI = {
       this.showPlayerSelect('gym');
     };
 
-    screen.querySelectorAll('.gym-challenge-btn:not([disabled])').forEach(btn => {
+    screen.querySelectorAll('.gym-challenge-btn').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
         const idx = parseInt(btn.dataset.gymIndex);
@@ -261,7 +261,7 @@ const ModeUI = {
       };
     });
 
-    screen.querySelectorAll('.gym-leader-card:not(.defeated)').forEach(card => {
+    screen.querySelectorAll('.gym-leader-card').forEach(card => {
       card.onclick = () => {
         const idx = parseInt(card.dataset.gymIndex);
         const leader = gymLeaders[idx];
@@ -339,8 +339,8 @@ const ModeUI = {
                 : `<div class="gym-badge-locked"><div class="badge-placeholder">?</div><span>未挑战</span></div>`
             }
           </div>
-          <button class="gym-challenge-btn" data-name="${name}" data-sprite="${sprite}" data-is-rival="${isRival}" ${defeated || locked ? 'disabled' : ''}>
-            ${defeated ? '✓ 已击败' : locked ? '🔒 锁定' : '挑战'}
+          <button class="gym-challenge-btn" data-name="${name}" data-sprite="${sprite}" data-is-rival="${isRival}" ${locked ? 'disabled' : ''}>
+            ${defeated ? '再次挑战' : locked ? '🔒 锁定' : '挑战'}
           </button>
         </div>
       `;

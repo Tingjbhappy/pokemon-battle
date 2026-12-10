@@ -484,12 +484,19 @@ const ChallengeUI = {
         const npc = state.npcs[0];
         if (npc && npc.trainer.badge) {
           const badgeName = npc.trainer.badge;
-          specialBanner = `
-            <div class="badge-earned-banner">
-              <img src="assets/badges/${badgeName}.png" alt="${badgeName}" class="badge-earned-img">
-              <p>获得了 ${npc.trainer.name} 的徽章！</p>
-            </div>
-          `;
+          const alreadyHasBadge = window.GameData.hasBadge(state.playerNum, badgeName);
+          if (alreadyHasBadge) {
+            // 已有徽章（再次挑战）— 不显示徽章获取横幅
+            specialBanner = `<div class="badge-earned-banner"><p>再次击败了 ${npc.trainer.name}！</p></div>`;
+          } else {
+            // 初次获得徽章
+            specialBanner = `
+              <div class="badge-earned-banner">
+                <img src="assets/badges/${badgeName}.png" alt="${badgeName}" class="badge-earned-img">
+                <p>获得了 ${npc.trainer.name} 的徽章！</p>
+              </div>
+            `;
+          }
           specialTitle = `击败了 ${npc.trainer.name}！`;
           // 道馆胜利 → 先展示馆主+徽章页面 → 点击继续后进入抽奖 → 抽奖结束显示最终结果
           this.showGymVictoryScreen(npc.trainer, () => {
