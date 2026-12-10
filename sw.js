@@ -1,5 +1,5 @@
 // Service Worker: 缓存所有静态资源，加速二次加载
-const CACHE_NAME = 'pokemon-battle-v1';
+const CACHE_NAME = 'pokemon-battle-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
