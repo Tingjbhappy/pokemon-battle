@@ -313,7 +313,7 @@ const ChallengeUI = {
         });
       }
 
-      // 普通训练师模式：击败NPC后触发抽奖
+      // 普通训练师模式：击败NPC后显示击败画面（含去抽奖按钮）
       if (state.mode === 'trainer') {
         const defeatedNpc = npc;
         const onComplete = () => {
@@ -323,11 +323,8 @@ const ChallengeUI = {
             this.showNPCDefeatedScreen();
           }
         };
-        if (window.LotteryUI) {
-          LotteryUI.show(defeatedNpc.team, defeatedNpc.trainer, state.playerNum, onComplete);
-        } else {
-          onComplete();
-        }
+        // 先显示击败过渡画面，画面中有"去抽奖"按钮触发抽奖
+        this._showTrainerDefeatedWithLottery(defeatedNpc, onComplete);
         return;
       }
 
@@ -401,8 +398,63 @@ const ChallengeUI = {
     });
   },
 
-  // 挑战最终结果
-  showChallengeFinalResult() {
+  // 训练师模式击败NPC后的过渡画面（含去抽奖按钮）
+  _showTrainerDefeatedWithLottery(defeatedNpc, onComplete) {
+    const cm = window.ChallengeMode;
+    const state = cm.challengeState;
+    const npcSprite = window.GameData.getNpcSprite(defeatedNpc.trainer.sprite);
+    const playerNum = state.playerNum;
+
+    this.battleScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    this.betweenScreen.style.display = 'flex';
+    this.betweenScreen.innerHTML = `
+      <div class="challenge-transition">
+        <div class="npc-defeated-banner">
+          <div class="npc-portrait defeated" style="background-image: url('${npcSprite}')"></div>
+          <h2>击败了 ${defeatedNpc.trainer.name}！</h2>
+          <p class="victory-count">已击败 ${state.victories} / ${state.npcs.length} 位训练家</p>
+          <div class="player-survivors">
+            <h3>你的队伍</h3>
+            <div class="survivor-list">
+              ${state.playerAlive.map(p => {
+                const hpRatio = p.currentHP > 0 ? p.currentHP / p.stats.maxHP : 0;
+                const hpColor = hpRatio > 0.5 ? '#4caf50' : hpRatio > 0.2 ? '#ff9800' : '#f44336';
+                const tier = window.GameData.getTier(p);
+                return `
+                  <div class="survivor-item ${p.currentHP <= 0 ? 'fainted' : ''}">
+                    <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+                    <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+                    <div class="bp-hp-bar"><div class="bp-hp-fill" style="width:${hpRatio*100}%;background:${hpColor}"></div></div>
+                    <div class="bp-hp">${p.currentHP}/${p.stats.maxHP}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="trainer-defeated-actions">
+            <button id="go-lottery-btn" class="start-round-btn lottery-btn-highlight">🎁 去抽奖</button>
+            <button id="challenge-next-btn" class="back-btn">跳过抽奖</button>
+            <button id="challenge-quit-btn" class="back-btn" style="margin-top:6px">结束挑战</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('go-lottery-btn').addEventListener('click', () => {
+      if (window.LotteryUI) {
+        LotteryUI.show(defeatedNpc.team, defeatedNpc.trainer, playerNum, onComplete);
+      } else {
+        onComplete();
+      }
+    });
+    document.getElementById('challenge-next-btn').addEventListener('click', () => {
+      onComplete();
+    });
+    document.getElementById('challenge-quit-btn').addEventListener('click', () => {
+      this.showChallengeFinalResult();
+    });
+  },
     const cm = window.ChallengeMode;
     const result = cm.getChallengeResult();
     const state = cm.challengeState;

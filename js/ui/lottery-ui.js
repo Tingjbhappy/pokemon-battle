@@ -1,101 +1,62 @@
 // === 抽奖系统 ===
 // 精灵训练师挑战胜利后，从NPC队伍中抽取一只精灵加入图鉴
+// 流程：展示5只精灵 → 装入精灵球 → 玩家选球 → 球抖动 → 开球揭晓（中奖跳出+资料卡）
 
 const LotteryUI = {
-  // localStorage key: 累计未中奖次数（全局，所有精英NPC共用）
   PITY_KEY: 'lottery_pity_count',
-  // 保底次数：累计10次未中奖，下次必中
   PITY_THRESHOLD: 10,
-  // 整体中奖概率：1/10 = 10%
   BASE_WIN_RATE: 1 / 10,
-  // 最难精灵概率：1/50 = 2%
   MIN_WIN_RATE: 1 / 50,
 
-  // 获取累计未中奖次数
   getPityCount() {
     return parseInt(localStorage.getItem(this.PITY_KEY) || '0', 10);
   },
-
-  // 累计未中奖次数+1
   incrementPityCount() {
-    const count = this.getPityCount() + 1;
-    localStorage.setItem(this.PITY_KEY, String(count));
-    return count;
+    const c = this.getPityCount() + 1;
+    localStorage.setItem(this.PITY_KEY, String(c));
+    return c;
   },
-
-  // 重置保底计数（中奖后调用）
   resetPityCount() {
     localStorage.setItem(this.PITY_KEY, '0');
   },
-
-  // 计算精灵总能力值
-  getTotalStats(pokemon) {
-    const s = pokemon.baseStats;
+  getTotalStats(p) {
+    const s = p.baseStats;
     return s.hp + s.atk + s.def + s.spa + s.spd + s.spe;
   },
-
-  // 根据精灵总能力值计算中奖概率
-  // 总能力值范围约 195~680
-  // 能力值越高 → 概率越低
-  // 最低能力值精灵 → BASE_WIN_RATE(1/10)
-  // 最高能力值精灵 → MIN_WIN_RATE(1/50)
-  getWinRate(pokemon) {
-    const total = this.getTotalStats(pokemon);
-    const MIN_STATS = 195;   // 最低总能力值（参考）
-    const MAX_STATS = 680;   // 最高总能力值（参考）
+  getWinRate(p) {
+    const total = this.getTotalStats(p);
+    const MIN_STATS = 195, MAX_STATS = 680;
     const ratio = Math.max(0, Math.min(1, (total - MIN_STATS) / (MAX_STATS - MIN_STATS)));
-    // 线性插值：ratio=0 → BASE_WIN_RATE, ratio=1 → MIN_WIN_RATE
-    // 但用对数插值让中间区域更平滑
     const logRate = (1 - ratio) * Math.log(this.BASE_WIN_RATE) + ratio * Math.log(this.MIN_WIN_RATE);
     return Math.exp(logRate);
   },
 
-  // 判断本次抽奖是否中奖（考虑保底）
-  // 返回 { won: boolean, pokemon: data|null }
   draw(npcTeam, playerNum) {
-    // 过滤掉玩家已拥有的精灵
     const availableTeam = npcTeam.filter(p => {
       if (!window.SelectUI) return true;
       return SelectUI.getPokemonOwner(p.id) === 0;
     });
-
     if (availableTeam.length === 0) {
       return { won: false, pokemon: null, reason: 'all_owned' };
     }
-
-    // 检查保底
     const pityCount = this.getPityCount();
     const isGuaranteed = pityCount >= this.PITY_THRESHOLD;
-
     if (isGuaranteed) {
-      // 保底中奖：从可用精灵中选一只（优先选总能力值最低的，降低保底收益）
       const sorted = [...availableTeam].sort((a, b) => this.getTotalStats(a) - this.getTotalStats(b));
-      // 在能力值较低的3只中随机选一只
       const pool = sorted.slice(0, Math.min(3, sorted.length));
       const winner = pool[Math.floor(Math.random() * pool.length)];
       return { won: true, pokemon: winner, guaranteed: true };
     }
-
-    // 正常抽奖：先决定是否中奖
-    // 整体中奖概率 = BASE_WIN_RATE (1/10)
     if (Math.random() > this.BASE_WIN_RATE) {
-      // 未中奖
       this.incrementPityCount();
       return { won: false, pokemon: null };
     }
-
-    // 中奖了，决定抽中哪只精灵（按各精灵的 winRate 加权）
-    const weighted = availableTeam.map(p => ({
-      pokemon: p,
-      weight: this.getWinRate(p),
-    }));
+    const weighted = availableTeam.map(p => ({ pokemon: p, weight: this.getWinRate(p) }));
     const totalWeight = weighted.reduce((sum, w) => sum + w.weight, 0);
     let r = Math.random() * totalWeight;
     for (const w of weighted) {
       r -= w.weight;
-      if (r <= 0) {
-        return { won: true, pokemon: w.pokemon, guaranteed: false };
-      }
+      if (r <= 0) return { won: true, pokemon: w.pokemon, guaranteed: false };
     }
     return { won: true, pokemon: weighted[weighted.length - 1].pokemon, guaranteed: false };
   },
@@ -108,7 +69,7 @@ const LotteryUI = {
     this._currentPlayerNum = playerNum;
     this._drawResult = drawResult;
     this._onComplete = onComplete;
-    this._ballsRevealed = false;
+    this._phase = 'intro'; // intro -> balls -> done
 
     // 隐藏其他屏幕
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -118,7 +79,6 @@ const LotteryUI = {
     if (battle) battle.style.display = 'none';
     document.getElementById('result-overlay').style.display = 'none';
 
-    // 创建抽奖页面
     let overlay = document.getElementById('lottery-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
@@ -126,62 +86,67 @@ const LotteryUI = {
       overlay.className = 'lottery-overlay';
       document.getElementById('app').appendChild(overlay);
     }
-
-    this._renderLotteryScreen(drawResult, trainer);
+    overlay.style.display = '';
+    this._renderIntro();
   },
 
-  // 渲染抽奖页面
-  _renderLotteryScreen(drawResult, trainer) {
+  // === 第一阶段：展示5只精灵，然后装入精灵球 ===
+  _renderIntro() {
     const overlay = document.getElementById('lottery-overlay');
-    const pityCount = this.getPityCount();
-    const remaining = Math.max(0, this.PITY_THRESHOLD - pityCount);
-
-    // 准备5个精灵球的奖品分配
-    // 如果中奖：中奖精灵放在随机一个球里，其余4个球放NPC队伍中其他精灵
-    // 如果未中奖：5个球里放NPC队伍的精灵（但不包含"中奖精灵"，因为没有）
+    const drawResult = this._drawResult;
     const npcTeam = this._currentTeam;
-    let ballPrizes = [];
 
+    // 准备5个精灵球奖品
+    let ballPrizes = [];
     if (drawResult.won && drawResult.pokemon) {
-      // 中奖：中奖精灵 + 其余4个从NPC队伍随机选（不重复）
       const winnerId = drawResult.pokemon.id;
       const others = npcTeam.filter(p => p.id !== winnerId);
-      // 随机选4个（如果队伍不足6只，可能只有5只，那就全用）
       const shuffled = [...others].sort(() => Math.random() - 0.5);
       const filler = shuffled.slice(0, 4);
       ballPrizes = [drawResult.pokemon, ...filler];
-      // 打乱顺序
       ballPrizes.sort(() => Math.random() - 0.5);
     } else {
-      // 未中奖：5个球放NPC队伍精灵（随机选5只或全部）
       const shuffled = [...npcTeam].sort(() => Math.random() - 0.5);
       ballPrizes = shuffled.slice(0, Math.min(5, shuffled.length));
-      // 补齐到5个（如果不足5只，循环填充）
       while (ballPrizes.length < 5) {
         ballPrizes.push(npcTeam[Math.floor(Math.random() * npcTeam.length)]);
       }
     }
-
     this._ballPrizes = ballPrizes;
     this._winningBallIndex = drawResult.won
       ? ballPrizes.findIndex(p => p.id === drawResult.pokemon.id)
       : -1;
 
+    const trainer = this._currentTrainer;
     const trainerSprite = window.GameData ? window.GameData.getNpcSprite(trainer.sprite) : '';
+    const pityCount = this.getPityCount();
+    const remaining = Math.max(0, this.PITY_THRESHOLD - pityCount);
 
     overlay.innerHTML = `
       <div class="lottery-container">
         <div class="lottery-header">
           <div class="lottery-trainer-portrait" style="background-image: url('${trainerSprite}')"></div>
           <h1 class="lottery-title">击败了 ${trainer.name}！</h1>
-          <p class="lottery-subtitle">从精灵球中选一个，看看能获得什么宝可梦吧</p>
+          <p class="lottery-subtitle">${trainer.name} 的精灵被装入了精灵球，选一个试试运气吧</p>
         </div>
         <div class="lottery-pity-info">
           ${drawResult.won && drawResult.guaranteed
             ? '<span class="pity-guaranteed">✨ 保底中奖！</span>'
             : `<span class="pity-count">距保底中奖还需 ${remaining} 次</span>`}
         </div>
-        <div class="lottery-balls" id="lottery-balls">
+        <!-- 阶段1: 展示精灵 -->
+        <div class="lottery-intro-stage" id="lottery-intro-stage">
+          <div class="intro-pokemon-row">
+            ${ballPrizes.map((p, i) => `
+              <div class="intro-pokemon" data-index="${i}" style="animation-delay:${i*0.15}s">
+                <div class="intro-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
+              </div>
+            `).join('')}
+          </div>
+          <p class="intro-hint">正在装入精灵球...</p>
+        </div>
+        <!-- 阶段2: 精灵球（初始隐藏） -->
+        <div class="lottery-balls" id="lottery-balls" style="display:none">
           ${ballPrizes.map((p, i) => `
             <div class="lottery-ball-wrapper" data-index="${i}">
               <div class="lottery-ball" data-index="${i}">
@@ -205,18 +170,53 @@ const LotteryUI = {
 
     overlay.classList.add('active');
 
-    // 绑定精灵球点击事件
-    overlay.querySelectorAll('.lottery-ball').forEach(ball => {
-      ball.addEventListener('click', () => {
-        this._onBallClick(parseInt(ball.dataset.index));
-      });
-    });
+    // 等待精灵展示动画完成后，执行"装入精灵球"动画
+    setTimeout(() => this._transitionToBalls(), 1800);
   },
 
-  // 精灵球点击事件
+  // 从展示精灵过渡到精灵球
+  _transitionToBalls() {
+    if (this._phase !== 'intro') return;
+    this._phase = 'balls';
+
+    const overlay = document.getElementById('lottery-overlay');
+    const introStage = document.getElementById('lottery-intro-stage');
+    const ballsEl = document.getElementById('lottery-balls');
+    if (!introStage || !ballsEl) return;
+
+    // 每只精灵依次"飞入"精灵球
+    const introPokemon = introStage.querySelectorAll('.intro-pokemon');
+    introPokemon.forEach((el, i) => {
+      setTimeout(() => {
+        el.classList.add('fly-into-ball');
+      }, i * 200);
+    });
+
+    // 所有精灵飞入后，显示精灵球
+    setTimeout(() => {
+      introStage.style.display = 'none';
+      ballsEl.style.display = 'flex';
+      // 精灵球依次弹入
+      const balls = ballsEl.querySelectorAll('.lottery-ball-wrapper');
+      balls.forEach((wrapper, i) => {
+        setTimeout(() => {
+          wrapper.classList.add('ball-pop-in');
+        }, i * 120);
+      });
+
+      // 绑定点击
+      ballsEl.querySelectorAll('.lottery-ball').forEach(ball => {
+        ball.addEventListener('click', () => {
+          this._onBallClick(parseInt(ball.dataset.index));
+        });
+      });
+    }, introPokemon.length * 200 + 400);
+  },
+
+  // 精灵球点击
   _onBallClick(index) {
-    if (this._ballsRevealed) return;
-    this._ballsRevealed = true;
+    if (this._phase !== 'balls') return;
+    this._phase = 'done';
 
     const overlay = document.getElementById('lottery-overlay');
     const balls = overlay.querySelectorAll('.lottery-ball-wrapper');
@@ -227,41 +227,30 @@ const LotteryUI = {
     const clickedPrize = this._ballPrizes[index];
     const isWin = this._drawResult.won && index === this._winningBallIndex;
 
-    // 点击的球先抖动再打开
+    // 球抖动
     clickedBall.querySelector('.lottery-ball').classList.add('ball-shaking');
     setTimeout(() => {
+      // 球打开
       clickedBall.querySelector('.lottery-ball').classList.add('ball-opened');
-      clickedBall.querySelector('.ball-prize').classList.remove('hidden');
-      clickedBall.querySelector('.ball-prize').classList.add('reveal');
 
       if (isWin) {
-        // 中奖！
+        // === 中奖：精灵跳出动画 + 资料卡 ===
         clickedBall.classList.add('ball-win');
-        messageEl.innerHTML = `
-          <div class="lottery-win-message">
-            <h2>🎉 恭喜获得 ${clickedPrize.name}！</h2>
-            <p class="win-subtitle">已绑定到 玩家${this._currentPlayerNum}</p>
-          </div>
-        `;
-        // 绑定精灵并上传云端
+        this._showWinResult(clickedBall, clickedPrize, messageEl, actionsEl);
         this._bindWonPokemon(clickedPrize);
-
-        // 显示其余4个球
-        setTimeout(() => this._revealOtherBalls(index), 800);
-
-        actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">继续 ▶</button>`;
-        document.getElementById('lottery-continue-btn').addEventListener('click', () => {
-          this._close();
-        });
+        // 延迟揭晓其余球
+        setTimeout(() => this._revealOtherBalls(index), 1200);
       } else {
-        // 未中奖
+        // === 未中奖：普通揭晓 ===
+        const prize = clickedBall.querySelector('.ball-prize');
+        prize.classList.remove('hidden');
+        prize.classList.add('reveal');
         messageEl.innerHTML = `
           <div class="lottery-lose-message">
             <h2>很遗憾，没有中奖</h2>
-            <p class="lose-subtitle">${clickedPrize.name} 不是奖品精灵</p>
+            <p class="lose-subtitle">这只 ${clickedPrize.name} 不是奖品精灵</p>
           </div>
         `;
-        // 揭晓其余所有球
         setTimeout(() => this._revealOtherBalls(-1), 600);
 
         actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">继续 ▶</button>`;
@@ -269,14 +258,73 @@ const LotteryUI = {
           this._close();
         });
       }
-    }, 600);
+    }, 800);
+  },
+
+  // 中奖：精灵跳出 + 资料卡
+  _showWinResult(ballWrapper, pokemon, messageEl, actionsEl) {
+    // 在球的位置上方生成跳出的精灵
+    const sprite = document.createElement('div');
+    sprite.className = 'win-pokemon-jump';
+    sprite.style.backgroundImage = `url('assets/sprites/front/${pokemon.spriteId}.png')`;
+    ballWrapper.appendChild(sprite);
+
+    // 触发跳出动画
+    requestAnimationFrame(() => {
+      sprite.classList.add('jump-out');
+    });
+
+    // 播放叫声
+    if (window.AudioManager && AudioManager.playCry) {
+      try { AudioManager.playCry(pokemon.spriteId); } catch {}
+    }
+
+    // 显示资料卡
+    const total = this.getTotalStats(pokemon);
+    const s = pokemon.baseStats;
+    const types = pokemon.types.map(t => {
+      const typeColors = {
+        Normal:'#a8a878', Fire:'#f08030', Water:'#6890f0', Electric:'#f8d030',
+        Grass:'#78c850', Ice:'#98d8d8', Fighting:'#c03028', Poison:'#a040a0',
+        Ground:'#e0c068', Flying:'#a890f0', Psychic:'#f85888', Bug:'#a8b820',
+        Rock:'#b8a038', Ghost:'#705898', Dragon:'#7038f8',
+      };
+      const c = typeColors[t] || '#888';
+      return `<span class="pokemon-type-badge" style="background:${c}">${t}</span>`;
+    }).join(' ');
+
+    messageEl.innerHTML = `
+      <div class="lottery-win-card">
+        <div class="win-card-header">
+          <h2>🎉 恭喜获得！</h2>
+        </div>
+        <div class="win-card-body">
+          <div class="win-card-name">${pokemon.name}</div>
+          <div class="win-card-types">${types}</div>
+          <div class="win-card-stats">
+            <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.hp/2.55*1)}%;background:#78c850"></div></div><span class="stat-val">${s.hp}</span></div>
+            <div class="stat-row"><span class="stat-label">攻击</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.atk/1.85*1)}%;background:#f08030"></div></div><span class="stat-val">${s.atk}</span></div>
+            <div class="stat-row"><span class="stat-label">防御</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.def/2.3*1)}%;background:#f8d030"></div></div><span class="stat-val">${s.def}</span></div>
+            <div class="stat-row"><span class="stat-label">特攻</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spa/1.55*1)}%;background:#6890f0"></div></div><span class="stat-val">${s.spa}</span></div>
+            <div class="stat-row"><span class="stat-label">特防</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spd/1.55*1)}%;background:#f85888"></div></div><span class="stat-val">${s.spd}</span></div>
+            <div class="stat-row"><span class="stat-label">速度</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,s.spe/2*1)}%;background:#f8d030"></div></div><span class="stat-val">${s.spe}</span></div>
+          </div>
+          <div class="win-card-total">总能力值: <b>${total}</b></div>
+          <div class="win-card-bind">已绑定到 玩家${this._currentPlayerNum}</div>
+        </div>
+      </div>
+    `;
+
+    actionsEl.innerHTML = `<button class="lottery-continue-btn" id="lottery-continue-btn">收下精灵 ▶</button>`;
+    document.getElementById('lottery-continue-btn').addEventListener('click', () => {
+      this._close();
+    });
   },
 
   // 揭晓其他精灵球
   _revealOtherBalls(excludeIndex) {
     const overlay = document.getElementById('lottery-overlay');
     const balls = overlay.querySelectorAll('.lottery-ball-wrapper');
-
     balls.forEach((wrapper, i) => {
       if (i === excludeIndex) return;
       setTimeout(() => {
@@ -289,17 +337,12 @@ const LotteryUI = {
     });
   },
 
-  // 绑定中奖精灵到玩家
+  // 绑定中奖精灵
   _bindWonPokemon(pokemon) {
-    // 重置保底计数
     this.resetPityCount();
-
-    // 绑定到玩家
     if (window.SelectUI) {
       SelectUI.setPokemonOwner(pokemon.id, this._currentPlayerNum);
     }
-
-    // 上传到云端
     const raw = localStorage.getItem('pokemon_ownership');
     let ownershipData = {};
     if (raw) { try { ownershipData = JSON.parse(raw); } catch {} }
@@ -307,30 +350,21 @@ const LotteryUI = {
       TeamSync.uploadOwnership(ownershipData).then(result => {
         if (result && result.success) {
           console.log('[Lottery] 精灵归属已上传云端:', pokemon.name);
-        } else {
-          console.warn('[Lottery] 精灵归属云端同步失败');
         }
       });
     }
-
-    // 播放获得音效
-    if (window.AudioManager && AudioManager.playCry) {
-      const spriteId = pokemon.spriteId;
-      try { AudioManager.playCry(spriteId); } catch {}
-    }
   },
 
-  // 关闭抽奖页面
+  // 关闭
   _close() {
     const overlay = document.getElementById('lottery-overlay');
     if (overlay) {
       overlay.classList.remove('active');
       setTimeout(() => {
         overlay.innerHTML = '';
-        overlay.style.display = 'none';
+        overlay.style.display = '';
       }, 300);
     }
-
     if (this._onComplete) {
       this._onComplete();
     }
