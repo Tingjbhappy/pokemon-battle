@@ -323,8 +323,8 @@ const ChallengeUI = {
         });
       }
 
-      // 普通训练师模式：击败NPC后显示击败画面（含去抽奖按钮）
-      if (state.mode === 'trainer') {
+      // 精英训练师模式：击败NPC后显示击败画面（含去抽奖按钮）
+      if (state.mode === 'elite') {
         const defeatedNpc = npc;
         const onComplete = () => {
           if (state.currentNPCIndex + 1 >= state.npcs.length) {
