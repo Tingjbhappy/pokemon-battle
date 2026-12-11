@@ -121,6 +121,23 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
+  if (window.TeamSync && window.SelectUI) {
+    for (let pn = 1; pn <= 2; pn++) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(pn, slot);
+          if (result.success && Array.isArray(result.ids)) {
+            localStorage.setItem(SelectUI.getPresetKey(pn, slot), JSON.stringify(result.ids));
+          }
+        } catch (e) {
+          console.warn(`[SYNC] 同步预设队伍 p${pn}_s${slot} 失败:`, e);
+        }
+      }
+    }
+    console.log('[SYNC] 预设队伍已从云端同步');
+  }
+
   // 启动时把本地数据回传云端（确保本设备上的新进度被上传）
   if (window.TeamSync) {
     try {
