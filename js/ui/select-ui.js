@@ -632,6 +632,47 @@ var SelectUI = {
       slot.addEventListener('click', () => this.showDetail(data));
       this.activeSlotsEl.appendChild(slot);
     }
+
+    // 全员经验+1按钮
+    const expBtn = document.createElement('button');
+    expBtn.className = 'select-btn exp-add-btn';
+    expBtn.style.cssText = 'width:100%;margin-top:8px;padding:8px;background:#4caf50;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px';
+    expBtn.textContent = `玩家${playerNum} 全员经验+1`;
+    expBtn.addEventListener('click', () => this.addExpToAllPokemon(playerNum));
+    this.activeSlotsEl.appendChild(expBtn);
+  },
+
+  // 给指定玩家的所有绑定精灵经验+1并上传云端
+  addExpToAllPokemon(playerNum) {
+    const allIds = new Set();
+    // 收集所有队伍槽位中的精灵ID
+    for (let slot = 0; slot < 3; slot++) {
+      const raw = localStorage.getItem(this.getPresetKey(playerNum, slot));
+      if (raw) {
+        try { JSON.parse(raw).forEach(id => allIds.add(id)); } catch {}
+      }
+    }
+    // 也收集归属该玩家的所有精灵
+    try {
+      const ownership = JSON.parse(localStorage.getItem('pokemon_ownership') || '{}');
+      for (const [pid, owner] of Object.entries(ownership)) {
+        if (owner === playerNum) allIds.add(parseInt(pid));
+      }
+    } catch {}
+
+    if (allIds.size === 0) {
+      this.showToast(`玩家${playerNum}没有精灵`);
+      return;
+    }
+
+    // 加经验
+    for (const id of allIds) {
+      window.GameData.addExp(playerNum, id, 1);
+    }
+
+    const idList = [...allIds];
+    this.showToast(`玩家${playerNum}的 ${idList.length} 只精灵经验各+1，正在上传云端...`);
+    console.log(`[addExp] 玩家${playerNum}精灵经验+1:`, idList);
   },
 
   // 取消精灵归属（图鉴浏览模式）
