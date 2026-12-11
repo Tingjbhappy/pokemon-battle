@@ -62,6 +62,7 @@ body {
   align-items: center;
   justify-content: center;
   transition: opacity 0.8s ease-out;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
 }
 
 #opening-screen.hidden {
