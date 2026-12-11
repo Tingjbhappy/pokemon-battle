@@ -768,7 +768,7 @@ const ModeUI = {
   },
 
   // 队伍编辑：选队伍步骤
-  async showTeamEditTeamSelect(playerNum) {
+  showTeamEditTeamSelect(playerNum) {
     document.getElementById('team-edit-step-player').classList.add('dex-step-hidden');
     document.getElementById('team-edit-step-team').classList.remove('dex-step-hidden');
 
@@ -785,39 +785,9 @@ const ModeUI = {
 
     const entryScreen = document.getElementById('team-edit-entry-screen');
 
-    // 从云端拉取该玩家所有队伍数据
-    if (window.TeamSync) {
-      for (let slot = 0; slot < 3; slot++) {
-        try {
-          const result = await TeamSync.download(playerNum, slot);
-          if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
-          }
-        } catch {}
-      }
-    }
-
-    // 渲染每个队伍卡片预览
+    // 立即渲染本地缓存的队伍预览（不等待云端）
     for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(playerNum, slot);
-      const raw = localStorage.getItem(key);
-      let ids = [];
-      if (raw) { try { ids = JSON.parse(raw); } catch {} }
-
-      const previewEl = document.getElementById(`team-edit-preview-${slot}`);
-      if (previewEl) {
-        if (ids.length > 0) {
-          const MAX_PREVIEW = 6;
-          previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
-            const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
-            return data
-              ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
-              : '';
-          }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
-        } else {
-          previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
-        }
-      }
+      this.renderTeamPreview(playerNum, slot);
 
       const cardEl = document.getElementById(`team-edit-select-team-${slot}`);
       if (cardEl) {
@@ -829,8 +799,58 @@ const ModeUI = {
       }
     }
 
+    // 后台从云端拉取并刷新预览（非阻塞）
+    if (window.TeamSync) {
+      (async () => {
+        let hasUpdate = false;
+        for (let slot = 0; slot < 3; slot++) {
+          try {
+            const result = await TeamSync.download(playerNum, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              const key = SelectUI.getPresetKey(playerNum, slot);
+              const localRaw = localStorage.getItem(key);
+              const localIds = localRaw ? JSON.parse(localRaw) : [];
+              // 只有数据发生变化才更新，避免覆盖本地最新数据
+              if (JSON.stringify(localIds) !== JSON.stringify(result.ids)) {
+                localStorage.setItem(key, JSON.stringify(result.ids));
+                this.renderTeamPreview(playerNum, slot);
+                hasUpdate = true;
+              }
+            }
+          } catch {}
+        }
+        if (hasUpdate) {
+          console.log('[SYNC] 玩家' + playerNum + ' 队伍预览已从云端刷新');
+        }
+      })();
+    }
+
     // 检测可进化精灵
     this.showEvolutionBanner(playerNum);
+  },
+
+  // 渲染单个队伍卡片预览
+  renderTeamPreview(playerNum, slot) {
+    const key = SelectUI.getPresetKey(playerNum, slot);
+    const raw = localStorage.getItem(key);
+    let ids = [];
+    if (raw) { try { ids = JSON.parse(raw); } catch {} }
+
+    const previewEl = document.getElementById(`team-edit-preview-${slot}`);
+    if (!previewEl) return;
+
+    if (ids.length === 0) {
+      previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
+      return;
+    }
+
+    const MAX_PREVIEW = 6;
+    previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
+      const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+      return data
+        ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
+        : '';
+    }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
   },
 
   // 进入队伍编辑
@@ -872,7 +892,7 @@ const ModeUI = {
   },
 
   // 图鉴模式：选队伍步骤
-  async showDexTeamSelect(playerNum) {
+  showDexTeamSelect(playerNum) {
     document.getElementById('dex-step-player').classList.add('dex-step-hidden');
     document.getElementById('dex-step-team').classList.remove('dex-step-hidden');
 
@@ -891,55 +911,73 @@ const ModeUI = {
 
     const entryScreen = document.getElementById('dex-entry-screen');
 
-    // 尝试从云端拉取该玩家所有队伍数据，更新本地缓存
-    if (window.TeamSync) {
-      for (let slot = 0; slot < 3; slot++) {
-        try {
-          const result = await TeamSync.download(playerNum, slot);
-          if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
-          }
-        } catch {}
-      }
-    }
-
-    // 为每个队伍卡片显示已有精灵预览
+    // 立即渲染本地缓存的队伍预览（不等待云端）
     for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(playerNum, slot);
-      const raw = localStorage.getItem(key);
-      let ids = [];
-      if (raw) {
-        try { ids = JSON.parse(raw); } catch {}
-      }
-
-      const previewEl = document.getElementById(`dex-team-preview-${slot}`);
-      if (previewEl) {
-        if (ids.length > 0) {
-          const MAX_PREVIEW = 6;
-          previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
-            const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
-            return data
-              ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
-              : '';
-          }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
-        } else {
-          previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
-        }
-      }
+      this.renderDexTeamPreview(playerNum, slot);
 
       const cardEl = document.getElementById(`dex-select-team-${slot}`);
       if (cardEl) {
         cardEl.onclick = () => {
           this.dexSelectedSlot = slot;
           if (entryScreen) entryScreen.classList.remove('active');
-          // 加载该队伍到编辑界面
-          this.enterDexEdit(playerNum, slot);
+          // 进入队伍编辑界面（而非图鉴浏览）
+          this.enterTeamEdit(playerNum, slot);
         };
       }
     }
 
+    // 后台从云端拉取并刷新预览（非阻塞）
+    if (window.TeamSync) {
+      (async () => {
+        let hasUpdate = false;
+        for (let slot = 0; slot < 3; slot++) {
+          try {
+            const result = await TeamSync.download(playerNum, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              const key = SelectUI.getPresetKey(playerNum, slot);
+              const localRaw = localStorage.getItem(key);
+              const localIds = localRaw ? JSON.parse(localRaw) : [];
+              // 只有数据发生变化才更新，避免覆盖本地最新数据
+              if (JSON.stringify(localIds) !== JSON.stringify(result.ids)) {
+                localStorage.setItem(key, JSON.stringify(result.ids));
+                this.renderDexTeamPreview(playerNum, slot);
+                hasUpdate = true;
+              }
+            }
+          } catch {}
+        }
+        if (hasUpdate) {
+          console.log('[SYNC] 玩家' + playerNum + ' 图鉴队伍预览已从云端刷新');
+        }
+      })();
+    }
+
     // 检测可进化精灵并弹出banner
     this.showEvolutionBanner(playerNum);
+  },
+
+  // 渲染图鉴页面单个队伍卡片预览
+  renderDexTeamPreview(playerNum, slot) {
+    const key = SelectUI.getPresetKey(playerNum, slot);
+    const raw = localStorage.getItem(key);
+    let ids = [];
+    if (raw) { try { ids = JSON.parse(raw); } catch {} }
+
+    const previewEl = document.getElementById(`dex-team-preview-${slot}`);
+    if (!previewEl) return;
+
+    if (ids.length === 0) {
+      previewEl.innerHTML = '<span class="dex-preview-empty">空队伍</span>';
+      return;
+    }
+
+    const MAX_PREVIEW = 6;
+    previewEl.innerHTML = ids.slice(0, MAX_PREVIEW).map(id => {
+      const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+      return data
+        ? `<div class="dex-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>`
+        : '';
+    }).join('') + (ids.length > MAX_PREVIEW ? `<span class="dex-preview-more">+${ids.length - MAX_PREVIEW}</span>` : '');
   },
 
   // 显示进化提示banner
