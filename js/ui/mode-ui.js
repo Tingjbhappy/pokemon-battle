@@ -1130,10 +1130,10 @@ const ModeUI = {
   },
 
   // PvP模式：选完一个玩家后检查另一个玩家是否有队伍
-  checkPvPOpponentReady() {
+  async checkPvPOpponentReady() {
     const playerNum = this.challengePlayer;
     const oppNum = playerNum === 1 ? 2 : 1;
-    const hasOppTeam = this.checkHasPreset(oppNum);
+    const hasOppTeam = await this.checkHasPreset(oppNum);
 
     if (hasOppTeam) {
       // 对方也有队伍 → 直接进队伍展示
@@ -1278,7 +1278,7 @@ const ModeUI = {
   },
 
   // 根据模式配置小精灵选择界面
-  configureSelectScreen(mode) {
+  async configureSelectScreen(mode) {
     const p2SwitchBtn = document.getElementById('switch-to-p2');
     const startBtn = document.getElementById('start-battle-btn');
     const currentPlayerEl = document.getElementById('current-player');
@@ -1364,6 +1364,15 @@ const ModeUI = {
 
       if (window.SelectUI) {
         SelectUI.setDexBrowseMode(false);
+        // 先从云端同步该预设队伍
+        if (window.TeamSync) {
+          try {
+            const result = await TeamSync.download(playerNum, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            }
+          } catch {}
+        }
         // 加载用户在弹窗中选定的预设队伍
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1404,6 +1413,15 @@ const ModeUI = {
 
       if (window.SelectUI) {
         SelectUI.setDexBrowseMode(false);
+        // 先从云端同步该预设队伍
+        if (window.TeamSync) {
+          try {
+            const result = await TeamSync.download(playerNum, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            }
+          } catch {}
+        }
         // 从 localStorage 加载该队伍已有精灵
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
         team.length = 0;
@@ -1433,12 +1451,29 @@ const ModeUI = {
     }
   },
 
-  // 检查玩家是否有预设队伍
-  checkHasPreset(playerNum) {
+  // 检查玩家是否有预设队伍（含云端检查）
+  async checkHasPreset(playerNum) {
     if (!window.SelectUI) return false;
+    // 先从云端同步
+    if (window.TeamSync) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(playerNum, slot);
+          if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
+            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+          }
+        } catch {}
+      }
+    }
     for (let slot = 0; slot < 3; slot++) {
       const key = SelectUI.getPresetKey(playerNum, slot);
-      if (localStorage.getItem(key)) return true;
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        try {
+          const ids = JSON.parse(raw);
+          if (Array.isArray(ids) && ids.length > 0) return true;
+        } catch {}
+      }
     }
     return false;
   },

@@ -308,10 +308,24 @@ const SelectUI = {
 
   // 触发进化（从图鉴详情页）
   // 进化后将所有玩家所有队伍中的该精灵都替换为进化后形态
-  triggerEvolution(oldId, newId, playerNum) {
+  async triggerEvolution(oldId, newId, playerNum) {
     const oldData = window.PokemonData.POKEMON_DATA.find(d => d.id === oldId);
     const newData = window.PokemonData.POKEMON_DATA.find(d => d.id === newId);
     if (!oldData || !newData) return;
+
+    // 先从云端同步所有玩家所有队伍数据，确保不遗漏
+    if (window.TeamSync) {
+      for (let pn = 1; pn <= 2; pn++) {
+        for (let slot = 0; slot < 3; slot++) {
+          try {
+            const result = await TeamSync.download(pn, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              localStorage.setItem(this.getPresetKey(pn, slot), JSON.stringify(result.ids));
+            }
+          } catch {}
+        }
+      }
+    }
 
     // 统计所有玩家所有队伍中含该精灵的槽位
     const affectedSlots = []; // {playerNum, slot}
@@ -515,6 +529,10 @@ const SelectUI = {
       data[String(pokemonId)] = owner;
     }
     localStorage.setItem('pokemon_ownership', JSON.stringify(data));
+    // 即时上传归属数据到云端
+    if (window.TeamSync && TeamSync.uploadOwnership) {
+      TeamSync.uploadOwnership(data);
+    }
     // 刷新详情页和已绑定列表
     const pokemonData = window.PokemonData.POKEMON_DATA.find(p => p.id === pokemonId);
     if (pokemonData) this.showDetail(pokemonData);
@@ -1042,7 +1060,7 @@ const SelectUI = {
       // PvP：检查对方是否也有队伍
       if (mode === 'pvp') {
         const oppNum = playerNum === 1 ? 2 : 1;
-        const oppHasPreset = window.ModeUI.checkHasPreset(oppNum);
+        const oppHasPreset = await window.ModeUI.checkHasPreset(oppNum);
         if (!oppHasPreset) {
           this.showToast(`已保存 玩家${playerNum} 队伍${slot + 1}，即将选择玩家${oppNum}队伍`);
           this.selectScreen.classList.remove('active');

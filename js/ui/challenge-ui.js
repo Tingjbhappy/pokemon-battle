@@ -47,7 +47,19 @@ const ChallengeUI = {
   },
 
   // 显示预设队伍选择对话框
-  showPresetChoiceDialog(playerNum) {
+  async showPresetChoiceDialog(playerNum) {
+    // 先从云端同步该玩家所有预设
+    if (window.TeamSync) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(playerNum, slot);
+          if (result.success && Array.isArray(result.ids)) {
+            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+          }
+        } catch {}
+      }
+    }
+
     // 检查有哪些预设
     const presets = [];
     for (let slot = 0; slot < 3; slot++) {

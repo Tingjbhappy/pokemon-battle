@@ -410,20 +410,23 @@ const LotteryUI = {
   },
 
   // 绑定中奖精灵
-  _bindWonPokemon(pokemon) {
+  async _bindWonPokemon(pokemon) {
     this.resetPityCount();
+    // 先从云端同步最新归属数据，避免覆盖其他设备的修改
+    if (window.TeamSync && TeamSync.downloadOwnership) {
+      try {
+        const result = await TeamSync.downloadOwnership();
+        if (result.success && result.ownershipData) {
+          const localRaw = localStorage.getItem('pokemon_ownership') || '{}';
+          const localData = JSON.parse(localRaw);
+          // 合并：云端数据为基准，本地新增覆盖
+          const merged = { ...result.ownershipData, ...localData };
+          localStorage.setItem('pokemon_ownership', JSON.stringify(merged));
+        }
+      } catch {}
+    }
     if (window.SelectUI) {
       SelectUI.setPokemonOwner(pokemon.id, this._currentPlayerNum);
-    }
-    const raw = localStorage.getItem('pokemon_ownership');
-    let ownershipData = {};
-    if (raw) { try { ownershipData = JSON.parse(raw); } catch {} }
-    if (window.TeamSync && TeamSync.uploadOwnership) {
-      TeamSync.uploadOwnership(ownershipData).then(result => {
-        if (result && result.success) {
-          console.log('[Lottery] 精灵归属已上传云端:', pokemon.name);
-        }
-      });
     }
   },
 
