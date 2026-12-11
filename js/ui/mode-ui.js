@@ -423,7 +423,7 @@ const ModeUI = {
     for (let player = 1; player <= 2; player++) {
       for (let slot = 0; slot < 3; slot++) {
         try {
-          const result = await TeamSync.download(player, slot);
+          const result = await window.TeamSync.download(player, slot);
           if (result.success && Array.isArray(result.ids)) {
             localStorage.setItem(window.SelectUI.getPresetKey(player, slot), JSON.stringify(result.ids));
           }
@@ -805,7 +805,7 @@ const ModeUI = {
         let hasUpdate = false;
         for (let slot = 0; slot < 3; slot++) {
           try {
-            const result = await TeamSync.download(playerNum, slot);
+            const result = await window.TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
               const key = `pokemon_preset_p${playerNum}_s${slot}`;
               const localRaw = localStorage.getItem(key);
@@ -932,7 +932,7 @@ const ModeUI = {
         let hasUpdate = false;
         for (let slot = 0; slot < 3; slot++) {
           try {
-            const result = await TeamSync.download(playerNum, slot);
+            const result = await window.TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
               const key = `pokemon_preset_p${playerNum}_s${slot}`;
               const localRaw = localStorage.getItem(key);
@@ -1160,7 +1160,7 @@ const ModeUI = {
 
     // 预生成NPC（仅普通训练家挑战模式）
     if (mode === 'trainer' && window.ChallengeUI) {
-      ChallengeUI.preGenerateNPCs(mode);
+      window.ChallengeUI.preGenerateNPCs(mode);
     }
 
     // 始终弹出"选择队伍"对话框（无论是否有预设队伍）
@@ -1277,7 +1277,7 @@ const ModeUI = {
       let cloudUpdated = false;
       for (let slot = 0; slot < 3; slot++) {
         try {
-          const result = await TeamSync.download(playerNum, slot);
+          const result = await window.TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids)) {
             const key = window.SelectUI.getPresetKey(playerNum, slot);
             const oldRaw = localStorage.getItem(key);
@@ -1326,7 +1326,7 @@ const ModeUI = {
   // 进入队伍展示页面
   enterTeamShowcase() {
     if (window.TeamShowcaseUI) {
-      TeamShowcaseUI.show();
+      window.TeamShowcaseUI.show();
     }
   },
 
@@ -1406,7 +1406,7 @@ const ModeUI = {
         if (team.length === 0 && window.TeamSync) {
           (async () => {
             try {
-              const result = await TeamSync.download(playerNum, slot);
+              const result = await window.TeamSync.download(playerNum, slot);
               if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
                 localStorage.setItem(key, JSON.stringify(result.ids));
                 team.length = 0;
@@ -1450,7 +1450,7 @@ const ModeUI = {
         window.SelectUI.setDexBrowseMode(false);
         // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
-          TeamSync.download(playerNum, slot).then(result => {
+          window.TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
               localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
@@ -1476,8 +1476,8 @@ const ModeUI = {
         window.SelectUI.switchToPlayer(playerNum);
         // 显示NPC预览面板
         window.SelectUI.showNPCPreviewPanel();
-        if (window.ChallengeUI && !ChallengeUI.previewNPCs) {
-          ChallengeUI.preGenerateNPCs(mode);
+        if (window.ChallengeUI && !window.ChallengeUI.previewNPCs) {
+          window.ChallengeUI.preGenerateNPCs(mode);
         }
       }
       return;
@@ -1498,7 +1498,7 @@ const ModeUI = {
         window.SelectUI.setDexBrowseMode(false);
         // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
-          TeamSync.download(playerNum, slot).then(result => {
+          window.TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
               localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
@@ -1558,7 +1558,7 @@ const ModeUI = {
     if (window.TeamSync) {
       for (let slot = 0; slot < 3; slot++) {
         try {
-          const result = await TeamSync.download(playerNum, slot);
+          const result = await window.TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
             localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             return true;
@@ -1617,7 +1617,7 @@ const ModeUI = {
       // 返回模式选择页：停止音乐但不播放新BGM
       this.modeScreen.classList.add('active');
       if (window.AudioManager) {
-        AudioManager.stopBGM();
+        window.AudioManager.stopBGM();
       }
     }
   },

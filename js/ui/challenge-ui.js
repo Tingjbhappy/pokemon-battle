@@ -76,7 +76,7 @@ const ChallengeUI = {
       (async () => {
         for (let slot = 0; slot < 3; slot++) {
           try {
-            const result = await TeamSync.download(playerNum, slot);
+            const result = await window.TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
               localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
@@ -254,7 +254,7 @@ const ChallengeUI = {
 
     return `
       <div class="between-pokemon ${fainted ? 'fainted' : ''} ${isActive ? 'active-selected' : ''} ${side === 'npc' ? 'npc-pokemon-visible' : ''}"
-           onclick="${fainted || side !== 'player' ? '' : `ChallengeUI.selectPlayerPokemon(${i})`}">
+           onclick="${fainted || side !== 'player' ? '' : `window.ChallengeUI.selectPlayerPokemon(${i})`}">
         <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
         <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
         <div class="bp-types">${typeTags}</div>
@@ -477,7 +477,7 @@ const ChallengeUI = {
 
     document.getElementById('go-lottery-btn').addEventListener('click', () => {
       if (window.LotteryUI) {
-        LotteryUI.show(defeatedNpc.team, defeatedNpc.trainer, playerNum, onComplete);
+        window.LotteryUI.show(defeatedNpc.team, defeatedNpc.trainer, playerNum, onComplete);
       } else {
         onComplete();
       }
@@ -529,7 +529,7 @@ const ChallengeUI = {
               const onComplete = () => {
                 this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
               };
-              LotteryUI.show(npc.team, npc.trainer, state.playerNum, onComplete);
+              window.LotteryUI.show(npc.team, npc.trainer, state.playerNum, onComplete);
             } else {
               this._renderChallengeFinalResult(result, state, specialTitle, specialBanner);
             }
@@ -561,9 +561,9 @@ const ChallengeUI = {
     if (result.victory && (state.mode === 'rival' ||
         (state.mode === 'elitefour' && window.GameData.isAllEliteFourDefeated(state.playerNum)))) {
       if (window.AudioManager) {
-        AudioManager.stopBGM();
+        window.AudioManager.stopBGM();
         setTimeout(() => {
-          if (AudioManager.playEndingBGM) AudioManager.playEndingBGM();
+          if (window.AudioManager.playEndingBGM) window.AudioManager.playEndingBGM();
         }, 800);
       }
     }
@@ -571,12 +571,12 @@ const ChallengeUI = {
     // 普通训练师模式：胜利播放胜利BGM，失败播放战败BGM（循环播放）
     if (state.mode === 'trainer') {
       if (window.AudioManager) {
-        AudioManager.stopBGM();
+        window.AudioManager.stopBGM();
         setTimeout(() => {
           if (result.victory) {
-            if (AudioManager.playVictoryTrainerBGM) AudioManager.playVictoryTrainerBGM();
+            if (window.AudioManager.playVictoryTrainerBGM) window.AudioManager.playVictoryTrainerBGM();
           } else {
-            if (AudioManager.playDefeatBGM) AudioManager.playDefeatBGM();
+            if (window.AudioManager.playDefeatBGM) window.AudioManager.playDefeatBGM();
           }
         }, 500);
       }
@@ -621,10 +621,10 @@ const ChallengeUI = {
 
     // 播放道馆胜利 BGM（不循环，40秒片段）
     if (window.AudioManager) {
-      AudioManager.stopBGM();
+      window.AudioManager.stopBGM();
       setTimeout(() => {
-        if (AudioManager.playFileBGM) {
-          AudioManager.playFileBGM('assets/audio/gym_victory.m4a', false, () => {
+        if (window.AudioManager.playFileBGM) {
+          window.AudioManager.playFileBGM('assets/audio/gym_victory.m4a', false, () => {
             // BGM 结束后自动淡出，不自动跳转（等用户点击继续）
           });
         }
@@ -638,7 +638,7 @@ const ChallengeUI = {
     continueBtn.parentNode.replaceChild(newBtn, continueBtn);
     newBtn.addEventListener('click', () => {
       // 停止 BGM
-      if (window.AudioManager) AudioManager.stopBGM();
+      if (window.AudioManager) window.AudioManager.stopBGM();
       // 隐藏展示页，恢复最终结果页显示
       this.gymVictoryScreen.style.display = 'none';
       this.gymVictoryScreen.classList.remove('active');
@@ -757,7 +757,7 @@ const ChallengeUI = {
       this.betweenScreen.style.display = 'none';
       document.getElementById('result-overlay').style.display = 'none';
       window.ChallengeMode.reset();
-      if (window.AudioManager) AudioManager.stopBGM();
+      if (window.AudioManager) window.AudioManager.stopBGM();
       window.ModeUI.selectMode('dex');
     });
 
@@ -864,7 +864,7 @@ const ChallengeUI = {
       window.SelectUI.hideNPCPreviewPanel();
     }
     // 返回模式选择页：停止音乐
-    if (window.AudioManager) AudioManager.stopBGM();
+    if (window.AudioManager) window.AudioManager.stopBGM();
   },
 
   showHistoryRecords() {

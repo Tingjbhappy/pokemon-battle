@@ -29,8 +29,8 @@ const GameData = {
       all[key] = Math.round(exp * 100) / 100; // 保留2位小数
       localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
       // 同步到云端数据库
-      if (window.TeamSync && TeamSync.uploadExpData) {
-        TeamSync.uploadExpData(all);
+      if (window.TeamSync && window.TeamSync.uploadExpData) {
+        window.TeamSync.uploadExpData(all);
       }
     } catch {}
   },
@@ -205,8 +205,8 @@ const GameData = {
     }
     localStorage.setItem(this.WIN_KEY, JSON.stringify(wins));
     // 同步到云端数据库
-    if (window.TeamSync && TeamSync.uploadWinCounts) {
-      TeamSync.uploadWinCounts(wins);
+    if (window.TeamSync && window.TeamSync.uploadWinCounts) {
+      window.TeamSync.uploadWinCounts(wins);
     }
   },
 
@@ -238,8 +238,8 @@ const GameData = {
       all[playerNum].push(badgeName);
       localStorage.setItem(this.BADGE_KEY, JSON.stringify(all));
       // 同步上传到云端
-      if (window.TeamSync && TeamSync.uploadBadges) {
-        TeamSync.uploadBadges(all);
+      if (window.TeamSync && window.TeamSync.uploadBadges) {
+        window.TeamSync.uploadBadges(all);
       }
     }
   },

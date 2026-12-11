@@ -55,7 +55,7 @@ const ChallengeMode = {
 
   // 构建挑战状态
   _buildChallengeState(mode, playerTeam, npcs) {
-    const playerNum = (window.ModeUI && ModeUI.getChallengePlayer()) || 1;
+    const playerNum = (window.ModeUI && window.ModeUI.getChallengePlayer()) || 1;
     const playerNames = { 1: '玩家1 · 超', 2: '玩家2 · 图南' };
 
     this.challengeState = {

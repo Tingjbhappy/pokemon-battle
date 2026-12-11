@@ -35,11 +35,11 @@ const BattleUI = {
     
     // 启动战斗BGM
     if (window.AudioManager) {
-      AudioManager.init();
-      if (AudioManager.playTrack) {
-        AudioManager.playTrack('wild');
+      window.AudioManager.init();
+      if (window.AudioManager.playTrack) {
+        window.AudioManager.playTrack('wild');
       } else {
-        AudioManager.startBGM();
+        window.AudioManager.startBGM();
       }
     }
   },
@@ -122,10 +122,10 @@ const BattleUI = {
     
     const p = event.pokemon;
     // 播放出场叫声
-    if (window.AudioManager) AudioManager.playCry(p.id);
+    if (window.AudioManager) window.AudioManager.playCry(p.id);
     
     // 停止该精灵上可能残留的动画
-    if (window.SpriteAnimator) SpriteAnimator.stopElementAnimation(sprite);
+    if (window.SpriteAnimator) window.SpriteAnimator.stopElementAnimation(sprite);
     
     // 清除残留的 background 和 transform 内联样式（保留 transform-style）
     // 注意：只清除 "transform:" 开头的，不清除 "transform-style:"
@@ -139,9 +139,9 @@ const BattleUI = {
 
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
     const SPRITE_SCALE = 5; // 战斗精灵缩放比例（略微缩小）
-    if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
+    if (window.SpriteAnimator && window.SpriteAnimator.hasSpriteData(p.spriteId)) {
       // 使用精灵表：先设置 idle 首帧，等滑入动画完成后启动循环
-      SpriteAnimator.setStaticSprite(sprite, p.spriteId, direction, SPRITE_SCALE);
+      window.SpriteAnimator.setStaticSprite(sprite, p.spriteId, direction, SPRITE_SCALE);
     } else {
       // 回退到原有精灵图
       sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${p.spriteId}.png')`;
@@ -174,9 +174,9 @@ const BattleUI = {
       sprite.style.transform = slideInTransform;
 
       // 滑入完成后启动 idle 待机动画
-      if (window.SpriteAnimator && SpriteAnimator.hasSpriteData(p.spriteId)) {
+      if (window.SpriteAnimator && window.SpriteAnimator.hasSpriteData(p.spriteId)) {
         setTimeout(() => {
-          SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', SPRITE_SCALE, 1, direction);
+          window.SpriteAnimator.startLoop(sprite, p.spriteId, 'idle', SPRITE_SCALE, 1, direction);
         }, 500);
       }
     }, 100);
@@ -189,19 +189,19 @@ const BattleUI = {
   
   playMoveAnimation(moveName, side, target, moveType) {
     // 播放技能音效
-    if (window.AudioManager) AudioManager.playSfx(moveType);
+    if (window.AudioManager) window.AudioManager.playSfx(moveType);
     
     // 攻击精灵播放 attack 动画
     const attackerEl = side === 'P1' ? this.p1Sprite : this.p2Sprite;
     const attackerPokemon = side === 'P1' ? window.gameState.activeP1 : window.gameState.activeP2;
     
-    if (window.SpriteAnimator && attackerPokemon && SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
+    if (window.SpriteAnimator && attackerPokemon && window.SpriteAnimator.hasSpriteData(attackerPokemon.spriteId)) {
       // 停止 idle 动画，播放 attack 动画（保持各自的朝向方向）
       const direction = side === 'P1' ? 3 : 0;
-      SpriteAnimator.stopElementAnimation(attackerEl);
-      SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
+      window.SpriteAnimator.stopElementAnimation(attackerEl);
+      window.SpriteAnimator.playOnce(attackerEl, attackerPokemon.spriteId, 'attack', 5, 1, () => {
         // attack 动画结束后恢复 idle
-        SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1, direction);
+        window.SpriteAnimator.startLoop(attackerEl, attackerPokemon.spriteId, 'idle', 5, 1, direction);
       }, direction);
     } else {
       // 回退：CSS 前冲动画
@@ -240,12 +240,12 @@ const BattleUI = {
     const targetPokemon = side === 'P1' ? window.gameState.activeP1 : window.gameState.activeP2;
     
     // 优先使用精灵表 hurt 动画
-    if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
+    if (window.SpriteAnimator && targetPokemon && window.SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
       const direction = side === 'P1' ? 3 : 0;
-      SpriteAnimator.stopElementAnimation(target);
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
+      window.SpriteAnimator.stopElementAnimation(target);
+      window.SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'hurt', 5, 1.5, () => {
         // hurt 动画结束后恢复 idle
-        SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1, direction);
+        window.SpriteAnimator.startLoop(target, targetPokemon.spriteId, 'idle', 5, 1, direction);
       }, direction);
     }
     
@@ -267,7 +267,7 @@ const BattleUI = {
     text.textContent = `${Math.max(0, current)}/${max}`;
     this.updateHPColor(bar, ratio);
     // 命中音效
-    if (window.AudioManager) AudioManager.playHit();
+    if (window.AudioManager) window.AudioManager.playHit();
   },
   
   updateHPColor(bar, ratio) {
@@ -293,12 +293,12 @@ const BattleUI = {
     const targetPokemon = side === 'P1' ? window.gameState.activeP1 : window.gameState.activeP2;
     
     // 停止 idle 动画
-    if (window.SpriteAnimator) SpriteAnimator.stopElementAnimation(target);
+    if (window.SpriteAnimator) window.SpriteAnimator.stopElementAnimation(target);
     
     // 优先使用精灵表 faint 动画
-    if (window.SpriteAnimator && targetPokemon && SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
+    if (window.SpriteAnimator && targetPokemon && window.SpriteAnimator.hasSpriteData(targetPokemon.spriteId)) {
       const direction = side === 'P1' ? 3 : 0;
-      SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
+      window.SpriteAnimator.playOnce(target, targetPokemon.spriteId, 'faint', 5, 1, () => {
         target.style.display = 'none';
         target.style.transform = '';
         target.style.opacity = '1';
@@ -411,12 +411,12 @@ const BattleUI = {
     overlay.classList.add('show');
     
     // 启动胜者精灵表 idle 动画（正面特写）
-    if (winnerPokemon && window.SpriteAnimator && SpriteAnimator.hasSpriteData(winnerPokemon.spriteId)) {
+    if (winnerPokemon && window.SpriteAnimator && window.SpriteAnimator.hasSpriteData(winnerPokemon.spriteId)) {
       const winnerSpriteEl = document.getElementById('result-winner-sprite');
       if (winnerSpriteEl) {
         // 延迟启动，等待 DOM 渲染完成
         setTimeout(() => {
-          SpriteAnimator.startLoop(winnerSpriteEl, winnerPokemon.spriteId, 'idle', 6, 1);
+          window.SpriteAnimator.startLoop(winnerSpriteEl, winnerPokemon.spriteId, 'idle', 6, 1);
         }, 600);
       }
     }

@@ -354,8 +354,8 @@ const LotteryUI = {
     });
 
     // 播放叫声
-    if (window.AudioManager && AudioManager.playCry) {
-      try { AudioManager.playCry(pokemon.spriteId); } catch {}
+    if (window.AudioManager && window.AudioManager.playCry) {
+      try { window.AudioManager.playCry(pokemon.spriteId); } catch {}
     }
 
     // 显示资料卡
@@ -418,9 +418,9 @@ const LotteryUI = {
   async _bindWonPokemon(pokemon) {
     this.resetPityCount();
     // 先从云端同步最新归属数据，避免覆盖其他设备的修改
-    if (window.TeamSync && TeamSync.downloadOwnership) {
+    if (window.TeamSync && window.TeamSync.downloadOwnership) {
       try {
-        const result = await TeamSync.downloadOwnership();
+        const result = await window.TeamSync.downloadOwnership();
         if (result.success && result.ownershipData) {
           const localRaw = localStorage.getItem('pokemon_ownership') || '{}';
           const localData = JSON.parse(localRaw);

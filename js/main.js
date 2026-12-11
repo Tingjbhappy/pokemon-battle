@@ -58,20 +58,20 @@ window.addEventListener('DOMContentLoaded', async () => {
     const autoTimer = setTimeout(enterGame, 5000);
   });
 
-  if (window.ModeUI) ModeUI.init();
+  if (window.ModeUI) window.ModeUI.init();
   if (window.SelectUI) window.SelectUI.init();
-  if (window.ChallengeUI) ChallengeUI.init();
-  if (window.TeamShowcaseUI) TeamShowcaseUI.init();
-  if (window.BattleController) BattleController.init();
+  if (window.ChallengeUI) window.ChallengeUI.init();
+  if (window.TeamShowcaseUI) window.TeamShowcaseUI.init();
+  if (window.BattleController) window.BattleController.init();
   // 初始化精灵表动画系统（异步加载 sprites.json）
   if (window.SpriteAnimator) {
-    SpriteAnimator.init();
+    window.SpriteAnimator.init();
   }
 
   // 启动时从云端同步经验数据到本地（避免新设备/新浏览器打开时经验显示为0）
-  if (window.TeamSync && TeamSync.downloadExpData) {
+  if (window.TeamSync && window.TeamSync.downloadExpData) {
     try {
-      const result = await TeamSync.downloadExpData();
+      const result = await window.TeamSync.downloadExpData();
       if (result.success && result.expData) {
         const localRaw = localStorage.getItem('pokemon_exp_data') || '{}';
         const localExp = JSON.parse(localRaw);
@@ -86,9 +86,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 启动时从云端同步徽章数据到本地
-  if (window.TeamSync && TeamSync.downloadBadges) {
+  if (window.TeamSync && window.TeamSync.downloadBadges) {
     try {
-      const result = await TeamSync.downloadBadges();
+      const result = await window.TeamSync.downloadBadges();
       if (result.success && result.badgeData) {
         const localRaw = localStorage.getItem('pokemon_badges') || '{}';
         const localBadges = JSON.parse(localRaw);
@@ -109,9 +109,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 启动时从云端同步精灵归属数据到本地
-  if (window.TeamSync && TeamSync.downloadOwnership) {
+  if (window.TeamSync && window.TeamSync.downloadOwnership) {
     try {
-      const result = await TeamSync.downloadOwnership();
+      const result = await window.TeamSync.downloadOwnership();
       if (result.success && result.ownershipData) {
         localStorage.setItem('pokemon_ownership', JSON.stringify(result.ownershipData));
         console.log('[SYNC] 精灵归属数据已从云端同步', result.ownershipData);
@@ -126,7 +126,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     for (let pn = 1; pn <= 2; pn++) {
       for (let slot = 0; slot < 3; slot++) {
         try {
-          const result = await TeamSync.download(pn, slot);
+          const result = await window.TeamSync.download(pn, slot);
           if (result.success && Array.isArray(result.ids)) {
             const key = `pokemon_preset_p${pn}_s${slot}`;
             localStorage.setItem(key, JSON.stringify(result.ids));
@@ -145,20 +145,20 @@ window.addEventListener('DOMContentLoaded', async () => {
       // 经验数据
       const localExpRaw = localStorage.getItem('pokemon_exp_data') || '{}';
       const localExp = JSON.parse(localExpRaw);
-      if (Object.keys(localExp).length > 0 && TeamSync.uploadExpData) {
-        TeamSync.uploadExpData(localExp);
+      if (Object.keys(localExp).length > 0 && window.TeamSync.uploadExpData) {
+        window.TeamSync.uploadExpData(localExp);
       }
       // 徽章数据
       const localBadgesRaw = localStorage.getItem('pokemon_badges') || '{}';
       const localBadges = JSON.parse(localBadgesRaw);
-      if (Object.keys(localBadges).length > 0 && TeamSync.uploadBadges) {
-        TeamSync.uploadBadges(localBadges);
+      if (Object.keys(localBadges).length > 0 && window.TeamSync.uploadBadges) {
+        window.TeamSync.uploadBadges(localBadges);
       }
       // 胜场数据
       const localWinsRaw = localStorage.getItem('pokemon_win_counts') || '{}';
       const localWins = JSON.parse(localWinsRaw);
-      if (Object.keys(localWins).length > 0 && TeamSync.uploadWinCounts) {
-        TeamSync.uploadWinCounts(localWins);
+      if (Object.keys(localWins).length > 0 && window.TeamSync.uploadWinCounts) {
+        window.TeamSync.uploadWinCounts(localWins);
       }
       // 队伍预设
       for (let pn = 1; pn <= 2; pn++) {
@@ -169,7 +169,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             try {
               const ids = JSON.parse(raw);
               if (Array.isArray(ids) && ids.length > 0) {
-                TeamSync.upload(pn, slot, ids);
+                window.TeamSync.upload(pn, slot, ids);
               }
             } catch {}
           }
@@ -207,7 +207,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           if (idx !== -1) {
             ids[idx] = CHARMANDER_ID;
             localStorage.setItem(key, JSON.stringify(ids));
-            TeamSync.upload(2, slot, ids);
+            window.TeamSync.upload(2, slot, ids);
             migrated = true;
             console.log(`[MIGRATE] 玩家二队伍${slot+1}: 火恐龙→小火龙 已替换`);
           }
@@ -215,7 +215,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     }
     if (migrated) {
-      GameData.setExp(2, CHARMANDER_ID, 0);
+      window.GameData.setExp(2, CHARMANDER_ID, 0);
       console.log('[MIGRATE] 玩家二小火龙经验已清零');
     }
     markInitDone('charmanderMigrated');
@@ -239,7 +239,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     if (setIds.size > 0) {
       setIds.forEach(id => {
-        GameData.setExp(2, id, TARGET_EXP);
+        window.GameData.setExp(2, id, TARGET_EXP);
       });
       console.log(`[INIT] 玩家二 ${setIds.size} 只精灵经验已设置为 ${TARGET_EXP}`);
     }
@@ -248,11 +248,11 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // === 一次性操作：删除玩家一所有徽章 ===
   if (!initFlags.p1BadgesCleared && window.GameData) {
-    const badges = GameData.getAllBadges();
+    const badges = window.GameData.getAllBadges();
     if (badges['1'] && badges['1'].length > 0) {
       badges['1'] = [];
-      localStorage.setItem(GameData.BADGE_KEY, JSON.stringify(badges));
-      if (window.TeamSync && TeamSync.uploadBadges) TeamSync.uploadBadges(badges);
+      localStorage.setItem(window.GameData.BADGE_KEY, JSON.stringify(badges));
+      if (window.TeamSync && window.TeamSync.uploadBadges) window.TeamSync.uploadBadges(badges);
       console.log('[INIT] 玩家一所有徽章已删除');
     }
     markInitDone('p1BadgesCleared');
@@ -276,7 +276,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     if (p2Ids.size > 0) {
       p2Ids.forEach(id => {
-        GameData.setExp(2, id, TARGET_EXP_P2);
+        window.GameData.setExp(2, id, TARGET_EXP_P2);
       });
       console.log(`[INIT] 玩家二 ${p2Ids.size} 只精灵经验已设置为 ${TARGET_EXP_P2}`);
     }
@@ -286,13 +286,13 @@ window.addEventListener('DOMContentLoaded', async () => {
   // === 数据补录：玩家二补发小刚的灰色徽章（iPad 上击败但未上传云端的结果） ===
   if (!initFlags.p2BoulderBadge && window.GameData) {
     try {
-      const badges = GameData.getAllBadges();
+      const badges = window.GameData.getAllBadges();
       if (!badges['2']) badges['2'] = [];
       if (!badges['2'].includes('boulder')) {
         badges['2'].push('boulder');
-        localStorage.setItem(GameData.BADGE_KEY, JSON.stringify(badges));
-        if (window.TeamSync && TeamSync.uploadBadges) {
-          TeamSync.uploadBadges(badges);
+        localStorage.setItem(window.GameData.BADGE_KEY, JSON.stringify(badges));
+        if (window.TeamSync && window.TeamSync.uploadBadges) {
+          window.TeamSync.uploadBadges(badges);
         }
         console.log('[INIT] 玩家二已补发小刚徽章（boulder）');
       }

@@ -21,8 +21,8 @@ const TeamShowcaseUI = {
 
   // 显示队伍展示页面
   show() {
-    const mode = window.ModeUI ? ModeUI.getMode() : null;
-    const playerNum = window.ModeUI ? ModeUI.getChallengePlayer() : 1;
+    const mode = window.ModeUI ? window.ModeUI.getMode() : null;
+    const playerNum = window.ModeUI ? window.ModeUI.getChallengePlayer() : 1;
     const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
 
     if (team.length === 0) {
@@ -126,12 +126,12 @@ const TeamShowcaseUI = {
         `;
       } else {
         // 普通训练家挑战: 对手是预生成的NPC
-        let npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+        let npcs = window.ChallengeUI ? window.ChallengeUI.previewNPCs : null;
         if (!npcs || npcs.length === 0) {
           // 如果没有预生成NPC，立即生成（兼容从旧流程进入）
           if (window.ChallengeUI && window.GameData && window.GameData.pickRandomTrainers) {
-            ChallengeUI.preGenerateNPCs(mode);
-            npcs = ChallengeUI.previewNPCs;
+            window.ChallengeUI.preGenerateNPCs(mode);
+            npcs = window.ChallengeUI.previewNPCs;
           }
         }
         opponentTitle = '挑战对手';

@@ -520,70 +520,70 @@ const PokemonBGM = {
 // 替换原有的 AudioManager BGM 方法
 if (typeof AudioManager !== 'undefined') {
   // 保留原有的 cry 和 sfx 功能，替换 BGM 部分
-  const origInit = AudioManager.init.bind(AudioManager);
-  AudioManager.init = function() {
+  const origInit = window.AudioManager.init.bind(window.AudioManager);
+  window.AudioManager.init = function() {
     origInit();
     // 复用 AudioManager 已创建的 AudioContext
-    if (this.ctx && !PokemonBGM.ctx) {
-      PokemonBGM.ctx = this.ctx;
+    if (this.ctx && !window.PokemonBGM.ctx) {
+      window.PokemonBGM.ctx = this.ctx;
     }
     // 确保 gain 节点存在
-    PokemonBGM.init();
+    window.PokemonBGM.init();
     // 预加载战斗 BGM 音频文件（3首随机选取）
-    PokemonBGM.loadAudioFile('battle-gsc', 'assets/bgm/battle-gsc.m4a');
-    PokemonBGM.loadAudioFile('battle-wild-frlg', 'assets/bgm/battle-wild-frlg.m4a');
-    PokemonBGM.loadAudioFile('battle-trainer-frlg', 'assets/bgm/battle-trainer-frlg.m4a');
+    window.PokemonBGM.loadAudioFile('battle-gsc', 'assets/bgm/battle-gsc.m4a');
+    window.PokemonBGM.loadAudioFile('battle-wild-frlg', 'assets/bgm/battle-wild-frlg.m4a');
+    window.PokemonBGM.loadAudioFile('battle-trainer-frlg', 'assets/bgm/battle-trainer-frlg.m4a');
     // 预加载小精灵选择/图鉴编辑 BGM
-    PokemonBGM.loadAudioFile('select-cerulean', 'assets/bgm/select-cerulean.m4a');
+    window.PokemonBGM.loadAudioFile('select-cerulean', 'assets/bgm/select-cerulean.m4a');
     // 预加载通关 Ending BGM
-    PokemonBGM.loadAudioFile('ending-gen1', 'assets/bgm/ending-gen1.m4a');
+    window.PokemonBGM.loadAudioFile('ending-gen1', 'assets/bgm/ending-gen1.m4a');
     // 预加载首页 Opening BGM
-    PokemonBGM.loadAudioFile('opening-yellow', 'assets/bgm/opening-yellow.m4a');
+    window.PokemonBGM.loadAudioFile('opening-yellow', 'assets/bgm/opening-yellow.m4a');
     // 预加载挑战胜利/战败 BGM
-    PokemonBGM.loadAudioFile('victory-trainer', 'assets/bgm/victory-trainer.m4a');
-    PokemonBGM.loadAudioFile('defeat-challenge', 'assets/bgm/defeat-challenge.m4a');
+    window.PokemonBGM.loadAudioFile('victory-trainer', 'assets/bgm/victory-trainer.m4a');
+    window.PokemonBGM.loadAudioFile('defeat-challenge', 'assets/bgm/defeat-challenge.m4a');
   };
-  AudioManager.startBGM = function() { PokemonBGM.init(); PokemonBGM.startWildBGM(); };
-  AudioManager.startSelectBGM = function() { PokemonBGM.init(); PokemonBGM.startSelectBGM(); };
-  AudioManager.stopBGM = function() { PokemonBGM.stopBGM(); };
-  AudioManager.startVictoryBGM = function() { PokemonBGM.init(); PokemonBGM.startVictoryBGM(); };
-  AudioManager.playEndingBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('ending'); };
-  AudioManager.playOpeningBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('opening'); };
-  AudioManager.playVictoryTrainerBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('victory-trainer'); };
-  AudioManager.playDefeatBGM = function() { PokemonBGM.init(); PokemonBGM.playTrack('defeat-challenge'); };
-  AudioManager.setBGMVolume = function(v) { PokemonBGM.setVolume(v); };
-  AudioManager.toggleBGM = function() { 
-    PokemonBGM.bgmEnabled = !PokemonBGM.bgmEnabled;
-    if (!PokemonBGM.bgmEnabled) PokemonBGM.stopBGM();
-    return PokemonBGM.bgmEnabled;
+  window.AudioManager.startBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.startWildBGM(); };
+  window.AudioManager.startSelectBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.startSelectBGM(); };
+  window.AudioManager.stopBGM = function() { window.PokemonBGM.stopBGM(); };
+  window.AudioManager.startVictoryBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.startVictoryBGM(); };
+  window.AudioManager.playEndingBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.playTrack('ending'); };
+  window.AudioManager.playOpeningBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.playTrack('opening'); };
+  window.AudioManager.playVictoryTrainerBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.playTrack('victory-trainer'); };
+  window.AudioManager.playDefeatBGM = function() { window.PokemonBGM.init(); window.PokemonBGM.playTrack('defeat-challenge'); };
+  window.AudioManager.setBGMVolume = function(v) { window.PokemonBGM.setVolume(v); };
+  window.AudioManager.toggleBGM = function() { 
+    window.PokemonBGM.bgmEnabled = !window.PokemonBGM.bgmEnabled;
+    if (!window.PokemonBGM.bgmEnabled) window.PokemonBGM.stopBGM();
+    return window.PokemonBGM.bgmEnabled;
   };
-  AudioManager.playTrack = function(name) { PokemonBGM.init(); PokemonBGM.playTrack(name); };
-  AudioManager.getCurrentTrack = function() { return PokemonBGM.currentTrack; };
+  window.AudioManager.playTrack = function(name) { window.PokemonBGM.init(); window.PokemonBGM.playTrack(name); };
+  window.AudioManager.getCurrentTrack = function() { return window.PokemonBGM.currentTrack; };
   // 播放外部音频文件（.m4a/.mp3）—— 不经过预加载机制，直接用 <audio> 元素播放
-  AudioManager.playFileBGM = function(fileUrl, loop, onEnded) {
-    if (!PokemonBGM.bgmEnabled) return;
-    PokemonBGM.init();
-    PokemonBGM.resume();
+  window.AudioManager.playFileBGM = function(fileUrl, loop, onEnded) {
+    if (!window.PokemonBGM.bgmEnabled) return;
+    window.PokemonBGM.init();
+    window.PokemonBGM.resume();
     // 停止当前所有 BGM（合成 + 文件）
-    PokemonBGM.stopBGM();
-    if (AudioManager._fileBgmEl) {
-      try { AudioManager._fileBgmEl.pause(); AudioManager._fileBgmEl.src = ''; } catch {}
+    window.PokemonBGM.stopBGM();
+    if (window.AudioManager._fileBgmEl) {
+      try { window.AudioManager._fileBgmEl.pause(); window.AudioManager._fileBgmEl.src = ''; } catch {}
     }
     const audio = new Audio(fileUrl);
     audio.loop = !!loop;
     audio.volume = 0.5;
     audio.play().catch(() => {});
     if (onEnded) audio.addEventListener('ended', onEnded, { once: true });
-    AudioManager._fileBgmEl = audio;
+    window.AudioManager._fileBgmEl = audio;
   };
-  AudioManager.stopFileBGM = function() {
-    if (AudioManager._fileBgmEl) {
+  window.AudioManager.stopFileBGM = function() {
+    if (window.AudioManager._fileBgmEl) {
       try {
-        AudioManager._fileBgmEl.pause();
-        AudioManager._fileBgmEl.currentTime = 0;
-        AudioManager._fileBgmEl.src = '';
+        window.AudioManager._fileBgmEl.pause();
+        window.AudioManager._fileBgmEl.currentTime = 0;
+        window.AudioManager._fileBgmEl.src = '';
       } catch {}
-      AudioManager._fileBgmEl = null;
+      window.AudioManager._fileBgmEl = null;
     }
   };
 }

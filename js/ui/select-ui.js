@@ -32,27 +32,27 @@ const SelectUI = {
     
     // 初始化音频系统
     if (window.AudioManager) {
-      AudioManager.init();
+      window.AudioManager.init();
       // 音频按钮事件
       const bgmBtn = document.getElementById('btn-bgm');
       const sfxBtn = document.getElementById('btn-sfx');
       const cryBtn = document.getElementById('btn-cry');
       if (bgmBtn) bgmBtn.addEventListener('click', () => {
-        const on = AudioManager.toggleBGM();
+        const on = window.AudioManager.toggleBGM();
         bgmBtn.classList.toggle('muted', !on);
-        if (on) AudioManager.startSelectBGM();
+        if (on) window.AudioManager.startSelectBGM();
       });
       if (sfxBtn) sfxBtn.addEventListener('click', () => {
-        const on = AudioManager.toggleSFX();
+        const on = window.AudioManager.toggleSFX();
         sfxBtn.classList.toggle('muted', !on);
       });
       if (cryBtn) cryBtn.addEventListener('click', () => {
-        const on = AudioManager.toggleCry();
+        const on = window.AudioManager.toggleCry();
         cryBtn.classList.toggle('muted', !on);
       });
       // 用户首次点击时恢复音频上下文（不立即播放BGM，等进入小精灵选择页面再播放）
       document.addEventListener('click', function startAudio() {
-        AudioManager.resume();
+        window.AudioManager.resume();
         document.removeEventListener('click', startAudio);
       });
     }
@@ -97,7 +97,7 @@ const SelectUI = {
     let baseList = window.PokemonData.POKEMON_DATA;
 
     // 队伍编辑模式：只显示归属当前玩家的精灵
-    if (!this.dexBrowseMode && window.ModeUI && ModeUI.getMode() === 'team-edit') {
+    if (!this.dexBrowseMode && window.ModeUI && window.ModeUI.getMode() === 'team-edit') {
       const player = this.currentSelectingPlayer;
       baseList = baseList.filter(p => this.getPokemonOwner(p.id) === player);
     }
@@ -208,23 +208,23 @@ const SelectUI = {
         // 无归属，可设置归属
         actionBtn = `<div class="detail-owner-section">
           <p class="owner-info">当前归属: <strong>无主</strong></p>
-          <button class="select-btn owner-btn" onclick="SelectUI.setPokemonOwner(${data.id}, 1)">归属玩家1</button>
-          <button class="select-btn owner-btn" onclick="SelectUI.setPokemonOwner(${data.id}, 2)">归属玩家2</button>
+          <button class="select-btn owner-btn" onclick="window.SelectUI.setPokemonOwner(${data.id}, 1)">归属玩家1</button>
+          <button class="select-btn owner-btn" onclick="window.SelectUI.setPokemonOwner(${data.id}, 2)">归属玩家2</button>
         </div>`;
       } else {
         actionBtn = `<div class="detail-owner-section">
           <p class="owner-info">当前归属: <strong>玩家${owner}</strong></p>
-          <button class="select-btn owner-btn" onclick="SelectUI.setPokemonOwner(${data.id}, ${owner === 1 ? 2 : 1})">改为归属玩家${owner === 1 ? 2 : 1}</button>
-          <button class="select-btn owner-btn owner-remove" onclick="SelectUI.setPokemonOwner(${data.id}, 0)">取消归属</button>
+          <button class="select-btn owner-btn" onclick="window.SelectUI.setPokemonOwner(${data.id}, ${owner === 1 ? 2 : 1})">改为归属玩家${owner === 1 ? 2 : 1}</button>
+          <button class="select-btn owner-btn owner-remove" onclick="window.SelectUI.setPokemonOwner(${data.id}, 0)">取消归属</button>
         </div>`;
       }
     } else if (inCurrent) {
-      actionBtn = `<button class="select-btn remove-from-team" onclick="SelectUI.removePokemonById(${data.id})">从队伍中移除</button>`;
+      actionBtn = `<button class="select-btn remove-from-team" onclick="window.SelectUI.removePokemonById(${data.id})">从队伍中移除</button>`;
     } else if (currentTeam.length >= this.maxTeamSize) {
       actionBtn = `<button class="select-btn disabled" disabled>队伍已满</button>`;
     } else {
       // 队伍编辑模式：列表已只显示归属当前玩家的精灵，直接可加入
-      actionBtn = `<button class="select-btn" onclick="SelectUI.selectPokemon(${data.id})">加入${this.currentSelectingPlayer === 1 ? '玩家1' : '玩家2'}队伍</button>`;
+      actionBtn = `<button class="select-btn" onclick="window.SelectUI.selectPokemon(${data.id})">加入${this.currentSelectingPlayer === 1 ? '玩家1' : '玩家2'}队伍</button>`;
     }
     
     this.detailContentEl.innerHTML = `
@@ -261,7 +261,7 @@ const SelectUI = {
   // 获取精灵胜场数
   getPokemonWinCount(id) {
     if (!window.GameData) return 0;
-    const counts = GameData.getWinCounts();
+    const counts = window.GameData.getWinCounts();
     return counts[id] || 0;
   },
 
@@ -275,11 +275,11 @@ const SelectUI = {
     const targetName = target ? target.name : '?';
     const targetSprite = target ? target.spriteId : '';
     // 检查当前玩家经验（优先用图鉴模式选择的玩家）
-    const playerNum = (window.ModeUI && (ModeUI.challengePlayer || ModeUI.dexSelectedPlayer)) || this.currentSelectingPlayer || 1;
+    const playerNum = (window.ModeUI && (window.ModeUI.challengePlayer || window.ModeUI.dexSelectedPlayer)) || this.currentSelectingPlayer || 1;
     const currentExp = window.GameData.getExp(playerNum, data.id);
     const canEvolve = currentExp >= evoData.expLevel;
     const evoBtn = canEvolve
-      ? `<button class="evo-evolve-btn" onclick="SelectUI.triggerEvolution(${data.id}, ${evoData.to}, ${playerNum})">进化！</button>`
+      ? `<button class="evo-evolve-btn" onclick="window.SelectUI.triggerEvolution(${data.id}, ${evoData.to}, ${playerNum})">进化！</button>`
       : '';
     return `
       <div class="detail-evolution ${canEvolve ? 'can-evolve' : ''}">
@@ -319,7 +319,7 @@ const SelectUI = {
         for (let pn = 1; pn <= 2; pn++) {
           for (let slot = 0; slot < 3; slot++) {
             try {
-              const result = await TeamSync.download(pn, slot);
+              const result = await window.TeamSync.download(pn, slot);
               if (result.success && Array.isArray(result.ids)) {
                 localStorage.setItem(this.getPresetKey(pn, slot), JSON.stringify(result.ids));
               }
@@ -372,7 +372,7 @@ const SelectUI = {
               if (raw) {
                 try {
                   const ids = JSON.parse(raw);
-                  TeamSync.upload(pn, slot, ids);
+                  window.TeamSync.upload(pn, slot, ids);
                 } catch {}
               }
             }
@@ -382,8 +382,8 @@ const SelectUI = {
         if (evolvedCount > 0) {
           // 同步更新当前正在编辑的队伍（如果有）
           if (window.ModeUI) {
-            const editPlayer = ModeUI.challengePlayer || playerNum;
-            const editSlot = ModeUI.dexSelectedSlot;
+            const editPlayer = window.ModeUI.challengePlayer || playerNum;
+            const editSlot = window.ModeUI.dexSelectedSlot;
             if (editSlot != null) {
               // 检查当前编辑的队伍是否受影响
               const affected = affectedSlots.find(s => s.playerNum === editPlayer && s.slot === editSlot);
@@ -532,8 +532,8 @@ const SelectUI = {
     }
     localStorage.setItem('pokemon_ownership', JSON.stringify(data));
     // 即时上传归属数据到云端
-    if (window.TeamSync && TeamSync.uploadOwnership) {
-      TeamSync.uploadOwnership(data);
+    if (window.TeamSync && window.TeamSync.uploadOwnership) {
+      window.TeamSync.uploadOwnership(data);
     }
     // 刷新详情页和已绑定列表
     const pokemonData = window.PokemonData.POKEMON_DATA.find(p => p.id === pokemonId);
@@ -626,7 +626,7 @@ const SelectUI = {
           <div class="slot-types">${data.types.map(t => `<span class="type-badge type-${t.toLowerCase()}" style="font-size:9px;padding:1px 4px">${this.typeName(t)}</span>`).join('')}</div>
         </div>
         <div class="slot-actions">
-          <button class="slot-remove" onclick="SelectUI.unbindPokemon(${data.id})">×</button>
+          <button class="slot-remove" onclick="window.SelectUI.unbindPokemon(${data.id})">×</button>
         </div>
       `;
       slot.addEventListener('click', () => this.showDetail(data));
@@ -657,9 +657,9 @@ const SelectUI = {
             <div class="slot-types">${p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}" style="font-size:9px;padding:1px 4px">${this.typeName(t)}</span>`).join('')}</div>
           </div>
           <div class="slot-actions">
-            <button class="slot-move-btn up" onclick="SelectUI.movePokemon(${playerNum}, ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
-            <button class="slot-move-btn down" onclick="SelectUI.movePokemon(${playerNum}, ${i}, 1)" ${i === team.length - 1 ? 'disabled' : ''}>▼</button>
-            <button class="slot-remove" onclick="SelectUI.removePokemon(${playerNum}, ${i})">×</button>
+            <button class="slot-move-btn up" onclick="window.SelectUI.movePokemon(${playerNum}, ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button class="slot-move-btn down" onclick="window.SelectUI.movePokemon(${playerNum}, ${i}, 1)" ${i === team.length - 1 ? 'disabled' : ''}>▼</button>
+            <button class="slot-remove" onclick="window.SelectUI.removePokemon(${playerNum}, ${i})">×</button>
           </div>
         `;
       } else {
@@ -715,7 +715,7 @@ const SelectUI = {
     // 上传到云端
     if (window.TeamSync) {
       this.showToast(`正在上传玩家${player}预设${slot + 1}...`);
-      const result = await TeamSync.upload(player, slot, ids);
+      const result = await window.TeamSync.upload(player, slot, ids);
       if (result.success) {
         this.showToast(`玩家${player} 预设${slot + 1} 已保存并上传云端（${ids.length}只）`);
       } else {
@@ -730,7 +730,7 @@ const SelectUI = {
     // 优先从云端拉取
     if (window.TeamSync) {
       this.showToast(`正在从云端拉取玩家${player}预设${slot + 1}...`);
-      const cloudResult = await TeamSync.download(player, slot);
+      const cloudResult = await window.TeamSync.download(player, slot);
       if (cloudResult.success) {
         await this.applyPreset(player, slot, cloudResult.ids, true);
         return;
@@ -808,7 +808,7 @@ const SelectUI = {
   },
 
   checkReady() {
-    const mode = window.ModeUI ? ModeUI.getMode() : null;
+    const mode = window.ModeUI ? window.ModeUI.getMode() : null;
 
     // 图鉴模式：始终可点（完成编辑）
     if (mode === 'dex') {
@@ -863,7 +863,7 @@ const SelectUI = {
   updateNPCPreviewPanel() {
     const panel = document.getElementById('npc-preview-panel');
     if (!panel || panel.style.display === 'none') return;
-    const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+    const npcs = window.ChallengeUI ? window.ChallengeUI.previewNPCs : null;
     if (!npcs || npcs.length === 0) {
       panel.innerHTML = '<p class="npc-preview-empty">等待生成对手…</p>';
       return;
@@ -887,7 +887,7 @@ const SelectUI = {
                 ${npc.team.map((p, pi) => {
                   const tier = window.GameData.getTier(p);
                   return `
-                    <div class="npc-team-pokemon" onclick="SelectUI.showNPCPokemonDetail(${i}, ${pi})">
+                    <div class="npc-team-pokemon" onclick="window.SelectUI.showNPCPokemonDetail(${i}, ${pi})">
                       <div class="npc-team-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
                       <div class="npc-team-info">
                         <span class="npc-team-name">${p.name}</span>
@@ -903,7 +903,7 @@ const SelectUI = {
 
           return `
             <div class="npc-preview-card npc-preview-${npc.difficulty} ${isExpanded ? 'expanded' : ''}"
-                 onclick="SelectUI.toggleNPCExpand(${i})">
+                 onclick="window.SelectUI.toggleNPCExpand(${i})">
               <div class="npc-preview-num">第${i+1}战</div>
               <div class="npc-preview-portrait" style="background-image: url('${sprite}')"></div>
               <div class="npc-preview-info">
@@ -933,7 +933,7 @@ const SelectUI = {
 
   // 查看NPC精灵详情（在详情视图中展示）
   showNPCPokemonDetail(npcIdx, pokemonIdx) {
-    const npcs = window.ChallengeUI ? ChallengeUI.previewNPCs : null;
+    const npcs = window.ChallengeUI ? window.ChallengeUI.previewNPCs : null;
     if (!npcs || !npcs[npcIdx] || !npcs[npcIdx].team) return;
     const p = npcs[npcIdx].team[pokemonIdx];
     if (!p) return;
@@ -965,17 +965,17 @@ const SelectUI = {
   },
   
   startBattle() {
-    const mode = window.ModeUI ? ModeUI.getMode() : null;
-    const returnTarget = window.ModeUI ? ModeUI.editReturnTarget : 'mode';
+    const mode = window.ModeUI ? window.ModeUI.getMode() : null;
+    const returnTarget = window.ModeUI ? window.ModeUI.editReturnTarget : 'mode';
 
     // 图鉴浏览模式：上传归属数据后返回
     if (this.dexBrowseMode) {
       const raw = localStorage.getItem('pokemon_ownership');
       let ownershipData = {};
       if (raw) { try { ownershipData = JSON.parse(raw); } catch {} }
-      if (window.TeamSync && TeamSync.uploadOwnership) {
+      if (window.TeamSync && window.TeamSync.uploadOwnership) {
         this.showToast('正在上传归属数据…');
-        TeamSync.uploadOwnership(ownershipData).then(result => {
+        window.TeamSync.uploadOwnership(ownershipData).then(result => {
           if (result && result.success) {
             this.showToast('归属数据已同步到云端');
           } else {
@@ -988,7 +988,7 @@ const SelectUI = {
       this.dexBrowseMode = false;
       this.selectScreen.classList.remove('active');
       setTimeout(() => {
-        if (window.ModeUI) ModeUI.backToMode();
+        if (window.ModeUI) window.ModeUI.backToMode();
       }, 600);
       return;
     }
@@ -1006,7 +1006,7 @@ const SelectUI = {
       } catch {}
       // 上传云端
       if (window.TeamSync) {
-        TeamSync.upload(playerNum, slot, ids);
+        window.TeamSync.upload(playerNum, slot, ids);
       }
       const teamLabel = `玩家${playerNum} 队伍${slot + 1}`;
       this.showToast(`${teamLabel} 已保存（${ids.length}只）`);
@@ -1014,7 +1014,7 @@ const SelectUI = {
       // 清理编辑状态后返回
       this.selectScreen.classList.remove('active');
       setTimeout(() => {
-        if (window.ModeUI) ModeUI.backToMode();
+        if (window.ModeUI) window.ModeUI.backToMode();
       }, 800);
       return;
     }
@@ -1030,13 +1030,13 @@ const SelectUI = {
         localStorage.setItem(key, JSON.stringify(ids));
       } catch {}
       if (window.TeamSync) {
-        TeamSync.upload(playerNum, slot, ids);
+        window.TeamSync.upload(playerNum, slot, ids);
       }
       this.showToast(`已保存 玩家${playerNum} 队伍${slot + 1}（${ids.length}只）`);
 
       this.selectScreen.classList.remove('active');
       setTimeout(() => {
-        if (window.ModeUI) ModeUI.showPvpTeamOverview();
+        if (window.ModeUI) window.ModeUI.showPvpTeamOverview();
       }, 800);
       return;
     }
@@ -1056,7 +1056,7 @@ const SelectUI = {
         localStorage.setItem(key, JSON.stringify(ids));
       } catch {}
       if (window.TeamSync) {
-        TeamSync.upload(playerNum, slot, ids);
+        window.TeamSync.upload(playerNum, slot, ids);
       }
 
       // PvP：检查对方是否也有队伍
@@ -1077,13 +1077,13 @@ const SelectUI = {
 
       // 进入队伍展示页面
       this.selectScreen.classList.remove('active');
-      if (window.TeamShowcaseUI) TeamShowcaseUI.show();
+      if (window.TeamShowcaseUI) window.TeamShowcaseUI.show();
       return;
     }
 
     // 默认（无模式或返回模式选择）：直接返回模式选择
     this.selectScreen.classList.remove('active');
-    if (window.ModeUI) ModeUI.backToMode();
+    if (window.ModeUI) window.ModeUI.backToMode();
   },
   
   deepClonePokemon(p) {
@@ -1140,7 +1140,7 @@ const SelectUI = {
 
     return `
       <div class="between-pokemon ${fainted ? 'fainted' : ''} ${p === window.gameState.activeP1 || p === window.gameState.activeP2 ? 'active-selected' : ''}" 
-           onclick="${fainted ? '' : `SelectUI.selectForBattle(${playerNum}, ${i})`}">
+           onclick="${fainted ? '' : `window.SelectUI.selectForBattle(${playerNum}, ${i})`}">
         <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
         <div class="bp-name">${p.name}</div>
         <div class="bp-types">${typeTags}</div>
@@ -1297,8 +1297,8 @@ const SelectUI = {
       this.betweenScreen.style.display = 'none';
       const overlay = document.getElementById('result-overlay');
       if (overlay) { overlay.style.display = 'none'; overlay.classList.remove('show'); }
-      if (window.AudioManager) AudioManager.stopBGM();
-      if (window.ModeUI) ModeUI.backToMode();
+      if (window.AudioManager) window.AudioManager.stopBGM();
+      if (window.ModeUI) window.ModeUI.backToMode();
     });
   },
 
@@ -1328,7 +1328,7 @@ const SelectUI = {
     const logEl = document.getElementById('battle-log-content');
     if (logEl) logEl.innerHTML = '';
     // 返回队伍选择页
-    if (window.ModeUI) ModeUI.showPvpTeamOverview();
+    if (window.ModeUI) window.ModeUI.showPvpTeamOverview();
   },
 
   resetToSelectScreen() {
