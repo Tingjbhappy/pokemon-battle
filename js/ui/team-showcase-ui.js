@@ -8,20 +8,41 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
 
 const TeamShowcaseUI = {
   init() {
-    // 创建展示页面容器
-    let screen = document.getElementById('team-showcase-screen');
-    if (!screen) {
-      screen = document.createElement('div');
-      screen.id = 'team-showcase-screen';
-      screen.className = 'screen team-showcase';
-      document.getElementById('app').insertBefore(screen, document.getElementById('battle-scene'));
+    try {
+      // 创建展示页面容器
+      let screen = document.getElementById('team-showcase-screen');
+      if (!screen) {
+        screen = document.createElement('div');
+        screen.id = 'team-showcase-screen';
+        screen.className = 'screen team-showcase';
+        const app = document.getElementById('app');
+        const battleScene = document.getElementById('battle-scene');
+        if (app && battleScene) {
+          app.insertBefore(screen, battleScene);
+        } else if (app) {
+          app.appendChild(screen);
+        } else {
+          document.body.appendChild(screen);
+        }
+      }
+      this.screen = screen;
+      console.log('[TeamShowcaseUI] init ok, screen=', !!this.screen);
+    } catch (e) {
+      console.error('[TeamShowcaseUI] init 失败:', e);
     }
-    this.screen = screen;
   },
 
   // 显示队伍展示页面
   show() {
     try {
+      if (!this.screen) {
+        console.warn('[TeamShowcaseUI.show] screen 未初始化，重新 init');
+        this.init();
+      }
+      if (!this.screen) {
+        console.error('[TeamShowcaseUI.show] screen 仍然不存在');
+        return;
+      }
       this._doShow();
     } catch (e) {
       console.error('[TeamShowcaseUI.show] 渲染失败:', e);
@@ -45,6 +66,7 @@ const TeamShowcaseUI = {
     // 隐藏其他页面
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     this.screen.classList.add('active');
+    console.log('[TeamShowcaseUI._doShow] active added, screen display=', getComputedStyle(this.screen).display);
 
     let opponentHtml = '';
     let opponentTitle = '';
@@ -162,6 +184,8 @@ const TeamShowcaseUI = {
     const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elitefour: '挑战四天王', elite: '挑战四天王' };
     const modeLabel = modeLabels[mode] || '';
 
+    console.log('[TeamShowcaseUI._doShow] 开始渲染, screen exists=', !!this.screen, 'mode=', mode, 'playerNum=', playerNum, 'team.length=', team.length);
+
     this.screen.innerHTML = `
       <div class="showcase-container">
         <div class="showcase-header">
@@ -205,18 +229,24 @@ const TeamShowcaseUI = {
       </div>
     `;
 
+    console.log('[TeamShowcaseUI._doShow] innerHTML set, child count=', this.screen.children.length);
+
     // 绑定按钮
-    document.getElementById('showcase-back-btn').addEventListener('click', () => {
+    const backBtn = document.getElementById('showcase-back-btn');
+    const editBtn = document.getElementById('showcase-edit-btn');
+    const battleBtn = document.getElementById('showcase-battle-btn');
+    console.log('[TeamShowcaseUI._doShow] buttons=', !!backBtn, !!editBtn, !!battleBtn);
+
+    if (backBtn) backBtn.addEventListener('click', () => {
       this.screen.classList.remove('active');
       window.ModeUI.showPlayerSelect(mode);
     });
 
-    document.getElementById('showcase-edit-btn').addEventListener('click', () => {
+    if (editBtn) editBtn.addEventListener('click', () => {
       this.screen.classList.remove('active');
       window.ModeUI.enterSelectScreen(mode);
     });
 
-    const battleBtn = document.getElementById('showcase-battle-btn');
     if (battleBtn) {
       if (mode === 'pvp') {
         // PvP需要双方都有队伍
@@ -234,6 +264,7 @@ const TeamShowcaseUI = {
 
     // 点击精灵查看详情
     this.bindPokemonClicks();
+    console.log('[TeamShowcaseUI._doShow] 渲染完成');
   },
 
   // 渲染队伍网格
