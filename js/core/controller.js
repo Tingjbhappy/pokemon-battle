@@ -1,6 +1,11 @@
 // === 战斗控制器 ===
 // 协调战斗引擎和动画播放器
 
+// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
+if (window.SelectUI && typeof SelectUI === 'undefined') {
+  var SelectUI = window.SelectUI;
+}
+
 const BattleController = {
   currentEvents: null,
   animator: null,

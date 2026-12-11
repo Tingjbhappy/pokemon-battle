@@ -2,6 +2,11 @@
 // 精灵训练师挑战胜利后，从NPC队伍中抽取一只精灵加入图鉴
 // 流程：展示5只精灵 → 装入精灵球 → 玩家选球 → 球抖动 → 开球揭晓（中奖跳出+资料卡）
 
+// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
+if (window.SelectUI && typeof SelectUI === 'undefined') {
+  var SelectUI = window.SelectUI;
+}
+
 const LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
   PITY_THRESHOLD: 10,

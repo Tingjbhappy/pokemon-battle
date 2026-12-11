@@ -1,6 +1,11 @@
 // === 队伍展示页面 ===
 // 玩家队伍 vs 对手队伍展示，确认后进入战斗
 
+// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
+if (window.SelectUI && typeof SelectUI === 'undefined') {
+  var SelectUI = window.SelectUI;
+}
+
 const TeamShowcaseUI = {
   init() {
     // 创建展示页面容器

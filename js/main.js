@@ -59,7 +59,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 
   if (window.ModeUI) ModeUI.init();
-  if (window.SelectUI) SelectUI.init();
+  if (window.SelectUI) window.SelectUI.init();
   if (window.ChallengeUI) ChallengeUI.init();
   if (window.TeamShowcaseUI) TeamShowcaseUI.init();
   if (window.BattleController) BattleController.init();
@@ -122,13 +122,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
-  if (window.TeamSync && window.SelectUI) {
+  if (window.TeamSync) {
     for (let pn = 1; pn <= 2; pn++) {
       for (let slot = 0; slot < 3; slot++) {
         try {
           const result = await TeamSync.download(pn, slot);
           if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(pn, slot), JSON.stringify(result.ids));
+            const key = `pokemon_preset_p${pn}_s${slot}`;
+            localStorage.setItem(key, JSON.stringify(result.ids));
           }
         } catch (e) {
           console.warn(`[SYNC] 同步预设队伍 p${pn}_s${slot} 失败:`, e);
@@ -160,19 +161,17 @@ window.addEventListener('DOMContentLoaded', async () => {
         TeamSync.uploadWinCounts(localWins);
       }
       // 队伍预设
-      if (window.SelectUI) {
-        for (let pn = 1; pn <= 2; pn++) {
-          for (let slot = 0; slot < 3; slot++) {
-            const key = SelectUI.getPresetKey(pn, slot);
-            const raw = localStorage.getItem(key);
-            if (raw) {
-              try {
-                const ids = JSON.parse(raw);
-                if (Array.isArray(ids) && ids.length > 0) {
-                  TeamSync.upload(pn, slot, ids);
-                }
-              } catch {}
-            }
+      for (let pn = 1; pn <= 2; pn++) {
+        for (let slot = 0; slot < 3; slot++) {
+          const key = `pokemon_preset_p${pn}_s${slot}`;
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            try {
+              const ids = JSON.parse(raw);
+              if (Array.isArray(ids) && ids.length > 0) {
+                TeamSync.upload(pn, slot, ids);
+              }
+            } catch {}
           }
         }
       }
@@ -194,12 +193,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   };
 
   // === 一次性迁移：将玩家二所有队伍中的火恐龙(id:5)替换为小火龙(id:4)，经验清零 ===
-  if (!initFlags.charmanderMigrated && window.SelectUI && window.GameData && window.TeamSync) {
+  if (!initFlags.charmanderMigrated && window.GameData && window.TeamSync) {
     const CHARMANDER_ID = 4;
     const CHARMELEON_ID = 5;
     let migrated = false;
     for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(2, slot);
+      const key = `pokemon_preset_p2_s${slot}`;
       const raw = localStorage.getItem(key);
       if (raw) {
         try {
@@ -223,11 +222,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // === 一次性设置：玩家二所有队伍精灵经验设为1.5 ===
-  if (!initFlags.p2ExpSet15 && window.SelectUI && window.GameData) {
+  if (!initFlags.p2ExpSet15 && window.GameData) {
     const TARGET_EXP = 1.5;
     let setIds = new Set();
     for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(2, slot);
+      const key = `pokemon_preset_p2_s${slot}`;
       const raw = localStorage.getItem(key);
       if (raw) {
         try {
@@ -260,11 +259,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // === 一次性操作：玩家二所有队伍精灵经验设为3 ===
-  if (!initFlags.p2ExpSet3 && window.SelectUI && window.GameData) {
+  if (!initFlags.p2ExpSet3 && window.GameData) {
     const TARGET_EXP_P2 = 3;
     let p2Ids = new Set();
     for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(2, slot);
+      const key = `pokemon_preset_p2_s${slot}`;
       const raw = localStorage.getItem(key);
       if (raw) {
         try {

@@ -1,6 +1,11 @@
 // === 挑战模式UI ===
 // 管理「挑战普通训练家」模式的界面显示
 
+// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
+if (window.SelectUI && typeof SelectUI === 'undefined') {
+  var SelectUI = window.SelectUI;
+}
+
 const ChallengeUI = {
   // 预生成的NPC列表（供小精灵选择界面展示）
   previewNPCs: null,

@@ -1,4 +1,9 @@
 
+// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
+if (window.SelectUI && typeof SelectUI === 'undefined') {
+  var SelectUI = window.SelectUI;
+}
+
 const ModeUI = {
   currentMode: null,
   challengePlayer: null,
@@ -807,7 +812,7 @@ const ModeUI = {
           try {
             const result = await TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
-              const key = SelectUI.getPresetKey(playerNum, slot);
+              const key = `pokemon_preset_p${playerNum}_s${slot}`;
               const localRaw = localStorage.getItem(key);
               const localIds = localRaw ? JSON.parse(localRaw) : [];
               // 只有数据发生变化才更新，避免覆盖本地最新数据
@@ -831,7 +836,7 @@ const ModeUI = {
 
   // 渲染单个队伍卡片预览
   renderTeamPreview(playerNum, slot) {
-    const key = SelectUI.getPresetKey(playerNum, slot);
+    const key = `pokemon_preset_p${playerNum}_s${slot}`;
     const raw = localStorage.getItem(key);
     let ids = [];
     if (raw) { try { ids = JSON.parse(raw); } catch {} }
@@ -934,7 +939,7 @@ const ModeUI = {
           try {
             const result = await TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
-              const key = SelectUI.getPresetKey(playerNum, slot);
+              const key = `pokemon_preset_p${playerNum}_s${slot}`;
               const localRaw = localStorage.getItem(key);
               const localIds = localRaw ? JSON.parse(localRaw) : [];
               // 只有数据发生变化才更新，避免覆盖本地最新数据
@@ -958,7 +963,7 @@ const ModeUI = {
 
   // 渲染图鉴页面单个队伍卡片预览
   renderDexTeamPreview(playerNum, slot) {
-    const key = SelectUI.getPresetKey(playerNum, slot);
+    const key = `pokemon_preset_p${playerNum}_s${slot}`;
     const raw = localStorage.getItem(key);
     let ids = [];
     if (raw) { try { ids = JSON.parse(raw); } catch {} }
