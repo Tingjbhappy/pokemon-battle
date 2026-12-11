@@ -556,15 +556,18 @@ var LotteryUI = {
     // 清理闪光
     document.querySelectorAll('.win-flash-overlay').forEach(el => el.remove());
 
+    // 立即彻底隐藏 overlay（避免遮挡 onComplete 渲染的页面）
     if (overlay) {
       overlay.classList.remove('active');
-      setTimeout(() => {
-        overlay.innerHTML = '';
-        overlay.style.display = '';
-      }, 300);
+      overlay.innerHTML = '';
+      overlay.style.display = 'none';
     }
-    if (this._onComplete) {
-      this._onComplete();
+
+    const cb = this._onComplete;
+    this._onComplete = null;
+    if (cb) {
+      // 延迟一帧让 overlay 隐藏先生效
+      requestAnimationFrame(() => cb());
     }
   },
 };

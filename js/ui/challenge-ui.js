@@ -662,6 +662,16 @@ var ChallengeUI = {
     const evoShownIds = new Set();
     const cm = window.ChallengeMode;
 
+    // 确保最终结果页可见（抽奖 overlay 已关闭，此处显式恢复）
+    this.battleScreen.style.display = 'none';
+    document.getElementById('result-overlay').style.display = 'none';
+    this.betweenScreen.style.display = 'flex';
+    // 清除可能残留的道馆胜利页
+    if (this.gymVictoryScreen) {
+      this.gymVictoryScreen.style.display = 'none';
+      this.gymVictoryScreen.classList.remove('active');
+    }
+
     this.betweenScreen.innerHTML = `
       <div class="final-result challenge-final">
         <div class="final-winner">
