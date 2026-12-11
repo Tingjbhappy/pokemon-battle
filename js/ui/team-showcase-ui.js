@@ -7,7 +7,7 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
   var SelectUI = window.SelectUI;
 }
 
-const TeamShowcaseUI = {
+var TeamShowcaseUI = {
   init() {
     try {
       // 创建展示页面容器

@@ -1,6 +1,6 @@
 // === 数据层：战斗记录、精灵档位、NPC角色映射 ===
 
-const GameData = {
+var GameData = {
   // ====== 1. 战斗记录（localStorage 持久化） ======
   RECORD_KEY: 'pokemon_battle_records',
   WIN_KEY: 'pokemon_win_counts',

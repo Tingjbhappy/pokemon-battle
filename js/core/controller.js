@@ -6,7 +6,7 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
   var SelectUI = window.SelectUI;
 }
 
-const BattleController = {
+var BattleController = {
   currentEvents: null,
   animator: null,
   

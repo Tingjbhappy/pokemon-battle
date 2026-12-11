@@ -1,7 +1,7 @@
 // === 战斗UI渲染器 ===
 // 负责所有DOM操作: 精灵显示/HP条/对话框/动画效果
 
-const BattleUI = {
+var BattleUI = {
   init() {
     this.battleScene = document.getElementById('battle-scene');
     this.p2Sprite = document.getElementById('p2-sprite');

@@ -1,7 +1,7 @@
 // === 音频系统 ===
 // 管理宝可梦叫声、技能音效、背景音乐
 
-const AudioManager = {
+var AudioManager = {
   ctx: null,
   bgmGain: null,
   sfxGain: null,

@@ -1,5 +1,5 @@
 
-const ModeUI = {
+var ModeUI = {
   currentMode: null,
   challengePlayer: null,
   // 编辑队伍后返回的目标：'mode'（回模式选择）或 'showcase'（回队伍展示）

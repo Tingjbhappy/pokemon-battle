@@ -1,7 +1,7 @@
 // === 挑战模式管理器 ===
 // 管理「挑战普通训练家」模式的连续战斗流程
 
-const ChallengeMode = {
+var ChallengeMode = {
   // 模式状态
   mode: null,           // 'trainer' | 'gym' | 'elite' | 'pvp'
   challengeState: null,  // 当前挑战流程状态

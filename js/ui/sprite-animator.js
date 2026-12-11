@@ -2,7 +2,7 @@
 // 基于 PokéBonk 的 sprites.json 帧数据驱动精灵表动画
 // 支持 idle/walk/attack/hurt/faint/charge 六种动画状态
 
-const SpriteAnimator = {
+var SpriteAnimator = {
   // sprites.json 数据缓存
   spriteData: null,
   // 已加载的精灵表图片缓存

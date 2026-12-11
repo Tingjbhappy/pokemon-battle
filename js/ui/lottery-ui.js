@@ -7,7 +7,7 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
   var SelectUI = window.SelectUI;
 }
 
-const LotteryUI = {
+var LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
   PITY_THRESHOLD: 10,
   BASE_WIN_RATE: 1 / 10,

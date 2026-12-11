@@ -6,7 +6,7 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
   var SelectUI = window.SelectUI;
 }
 
-const ChallengeUI = {
+var ChallengeUI = {
   // 预生成的NPC列表（供小精灵选择界面展示）
   previewNPCs: null,
   previewMode: null,

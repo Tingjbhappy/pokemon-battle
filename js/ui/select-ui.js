@@ -1,6 +1,6 @@
 // === 小精灵选择界面 ===
 
-const SelectUI = {
+var SelectUI = {
   selectedP1: [],
   selectedP2: [],
   currentSelectingPlayer: 1,
