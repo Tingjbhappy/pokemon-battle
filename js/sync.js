@@ -14,35 +14,54 @@ const SUPABASE_CDNS = [
   'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2/umd/supabase.js',
 ];
 
-function loadScript(src) {
+function loadScript(src, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
     script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => reject(new Error('脚本加载失败: ' + src));
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      script.onload = null;
+      script.onerror = null;
+      if (script.parentNode) script.parentNode.removeChild(script);
+      reject(new Error('脚本加载超时: ' + src));
+    }, timeoutMs);
+    script.onload = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(true);
+    };
+    script.onerror = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(new Error('脚本加载失败: ' + src));
+    };
     document.head.appendChild(script);
   });
 }
 
 async function loadSupabaseSDK() {
   if (window.supabase) return window.supabase;
-  let lastErr = null;
-  // 依次尝试各镜像
-  for (const cdn of SUPABASE_CDNS) {
-    try {
-      await loadScript(cdn);
-      if (window.supabase) {
-        console.log('[SYNC] Supabase SDK 加载成功:', cdn);
-        return window.supabase;
-      }
-      lastErr = new Error('SDK 未挂载 window.supabase');
-    } catch (e) {
-      lastErr = e;
-      console.warn('[SYNC] SDK 镜像不可用，尝试下一个:', cdn);
+  // 并发加载所有 CDN，谁先成功用谁
+  const promises = SUPABASE_CDNS.map(cdn => loadScript(cdn).then(() => {
+    if (window.supabase) {
+      console.log('[SYNC] Supabase SDK 加载成功:', cdn);
+      return window.supabase;
     }
+    throw new Error('SDK 未挂载 window.supabase');
+  }));
+  try {
+    // Promise.any: 任一成功即返回
+    return await Promise.any(promises);
+  } catch (e) {
+    // 全部失败
+    const errors = promises.map(p => p.catch(e => e.message));
+    throw new Error('所有 CDN 加载Supabase SDK失败');
   }
-  throw lastErr || new Error('加载Supabase SDK失败');
 }
 
 // 初始化（并发调用共享同一个 Promise，避免重复加载）

@@ -5,7 +5,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if ('serviceWorker' in navigator) {
     // 带版本号绕过 HTTP 缓存 + updateViaCache:'none' 绕过 SW 脚本自身的缓存
     // 否则旧 SW 的缓存优先策略会让新版 sw.js 永远装不上（死锁）
-    navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=12', { updateViaCache: 'none' }).then(reg => {
       // 主动检查更新
       reg.update().catch(() => {});
       // 监听 SW 消息
