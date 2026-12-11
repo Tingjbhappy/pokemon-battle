@@ -43,7 +43,7 @@ const ChallengeUI = {
 
       // 刷新NPC预览面板
       if (window.SelectUI) {
-        SelectUI.updateNPCPreviewPanel();
+        window.SelectUI.updateNPCPreviewPanel();
       }
     } catch (e) {
       console.error('[ChallengeUI] 预生成NPC失败:', e);
@@ -57,7 +57,7 @@ const ChallengeUI = {
     const collectPresets = () => {
       const presets = [];
       for (let slot = 0; slot < 3; slot++) {
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
@@ -78,7 +78,7 @@ const ChallengeUI = {
           try {
             const result = await TeamSync.download(playerNum, slot);
             if (result.success && Array.isArray(result.ids)) {
-              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+              localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
           } catch {}
         }
@@ -131,7 +131,7 @@ const ChallengeUI = {
       if (btn) {
         btn.addEventListener('click', async () => {
           // 加载预设队伍
-          await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+          await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
           this.closePresetDialog();
           // 直接开始挑战
           this.startChallengeWithCurrentTeam();
@@ -151,7 +151,7 @@ const ChallengeUI = {
   // 使用当前已选队伍直接开始挑战
   startChallengeWithCurrentTeam() {
     const playerNum = window.ModeUI.getChallengePlayer();
-    const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+    const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
     if (team.length < 1) return;
     this.startChallengeFlow(window.ModeUI.getMode(), team);
   },
@@ -856,12 +856,12 @@ const ChallengeUI = {
     document.getElementById('mode-back-btn').style.display = 'none';
 
     if (window.SelectUI) {
-      SelectUI.selectedP1 = [];
-      SelectUI.selectedP2 = [];
-      SelectUI.currentSelectingPlayer = 1;
-      SelectUI.updateSlots();
-      SelectUI.switchToPlayer(1);
-      SelectUI.hideNPCPreviewPanel();
+      window.SelectUI.selectedP1 = [];
+      window.SelectUI.selectedP2 = [];
+      window.SelectUI.currentSelectingPlayer = 1;
+      window.SelectUI.updateSlots();
+      window.SelectUI.switchToPlayer(1);
+      window.SelectUI.hideNPCPreviewPanel();
     }
     // 返回模式选择页：停止音乐
     if (window.AudioManager) AudioManager.stopBGM();

@@ -91,7 +91,7 @@ const BattleController = {
     }
     // PvP模式
     if (window.SelectUI) {
-      SelectUI.onBattleEnd(winner);
+      window.SelectUI.onBattleEnd(winner);
     }
   },
   

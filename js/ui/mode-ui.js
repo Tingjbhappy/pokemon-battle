@@ -1,9 +1,4 @@
 
-// 兼容某些环境下 window.SelectUI 未同步到全局词法作用域的情况
-if (window.SelectUI && typeof SelectUI === 'undefined') {
-  var SelectUI = window.SelectUI;
-}
-
 const ModeUI = {
   currentMode: null,
   challengePlayer: null,
@@ -295,7 +290,7 @@ const ModeUI = {
     if (!window.GameData.hasAllGymBadges(playerNum)) {
       const obtained = window.GameData.getBadges(playerNum).length;
       if (window.SelectUI) {
-        SelectUI.showToast(`需要获得全部8个道馆徽章才能挑战四天王（当前${obtained}/8）`);
+        window.SelectUI.showToast(`需要获得全部8个道馆徽章才能挑战四天王（当前${obtained}/8）`);
       }
       this.showPlayerSelect('elitefour');
       return;
@@ -430,7 +425,7 @@ const ModeUI = {
         try {
           const result = await TeamSync.download(player, slot);
           if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(player, slot), JSON.stringify(result.ids));
+            localStorage.setItem(window.SelectUI.getPresetKey(player, slot), JSON.stringify(result.ids));
           }
         } catch {}
       }
@@ -452,7 +447,7 @@ const ModeUI = {
 
       let teamsHtml = '';
       for (let slot = 0; slot < 3; slot++) {
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         let ids = [];
         if (raw) { try { ids = JSON.parse(raw); } catch {} }
@@ -533,7 +528,7 @@ const ModeUI = {
 
   // 点击队伍后弹出：进入战斗 / 进入编辑
   showPvpTeamActionDialog(playerNum, slot) {
-    const key = SelectUI.getPresetKey(playerNum, slot);
+    const key = window.SelectUI.getPresetKey(playerNum, slot);
     const raw = localStorage.getItem(key);
     let ids = [];
     if (raw) { try { ids = JSON.parse(raw); } catch {} }
@@ -594,7 +589,7 @@ const ModeUI = {
     this._pvpReady[readyKey] = true;
 
     if (window.SelectUI) {
-      SelectUI.showToast(`玩家${playerNum} 已准备战斗（队伍${slot + 1}）`);
+      window.SelectUI.showToast(`玩家${playerNum} 已准备战斗（队伍${slot + 1}）`);
     }
 
     this.renderPvpOverview();
@@ -606,11 +601,11 @@ const ModeUI = {
     const p2Slot = this._pvpReadyPlayerSlot[2];
 
     // 加载双方队伍到 selectedP1/P2
-    SelectUI.selectedP1 = this.loadTeamFromStorage(1, p1Slot);
-    SelectUI.selectedP2 = this.loadTeamFromStorage(2, p2Slot);
+    window.SelectUI.selectedP1 = this.loadTeamFromStorage(1, p1Slot);
+    window.SelectUI.selectedP2 = this.loadTeamFromStorage(2, p2Slot);
 
-    if (SelectUI.selectedP1.length === 0 || SelectUI.selectedP2.length === 0) {
-      if (window.SelectUI) SelectUI.showToast('队伍为空，无法开始战斗');
+    if (window.SelectUI.selectedP1.length === 0 || window.SelectUI.selectedP2.length === 0) {
+      if (window.SelectUI) window.SelectUI.showToast('队伍为空，无法开始战斗');
       return;
     }
 
@@ -618,13 +613,13 @@ const ModeUI = {
     this.pvpOverviewScreen.classList.remove('active');
 
     // 构建 gameState，进入出战小精灵选择环节
-    const p1Team = SelectUI.selectedP1;
-    const p2Team = SelectUI.selectedP2;
+    const p1Team = window.SelectUI.selectedP1;
+    const p2Team = window.SelectUI.selectedP2;
     window.gameState = {
       p1Team: p1Team.map(p => ({ ...p })),
       p2Team: p2Team.map(p => ({ ...p })),
-      p1Alive: p1Team.map(p => SelectUI.deepClonePokemon(p)),
-      p2Alive: p2Team.map(p => SelectUI.deepClonePokemon(p)),
+      p1Alive: p1Team.map(p => window.SelectUI.deepClonePokemon(p)),
+      p2Alive: p2Team.map(p => window.SelectUI.deepClonePokemon(p)),
       activeP1: null,
       activeP2: null,
       p1Name: '玩家1',
@@ -638,12 +633,12 @@ const ModeUI = {
     // 进入场间选派界面 — 双方各选一只出战精灵
     const betweenScreen = document.getElementById('between-screen');
     if (betweenScreen) betweenScreen.style.display = 'flex';
-    if (window.SelectUI) SelectUI.showBetweenScreen();
+    if (window.SelectUI) window.SelectUI.showBetweenScreen();
   },
 
   // 从 localStorage 加载队伍
   loadTeamFromStorage(playerNum, slot) {
-    const key = SelectUI.getPresetKey(playerNum, slot);
+    const key = window.SelectUI.getPresetKey(playerNum, slot);
     const raw = localStorage.getItem(key);
     if (!raw) return [];
     try {
@@ -991,8 +986,8 @@ const ModeUI = {
     const oldBanner = document.getElementById('evolution-banner');
     if (oldBanner) oldBanner.remove();
 
-    const evolvable = window.GameData.getEvolvablePokemon(playerNum);
-    if (evolvable.length === 0) return;
+    const evolvable = window.GameData ? window.GameData.getEvolvablePokemon(playerNum) : [];
+    if (!evolvable || evolvable.length === 0) return;
 
     // 创建banner（优先插入队伍编辑页面，回退到图鉴页面）
     const entryScreen = document.getElementById('team-edit-entry-screen') || document.getElementById('dex-entry-screen');
@@ -1184,7 +1179,7 @@ const ModeUI = {
     } else {
       // 对方没有队伍 → 提示选择对方
       if (window.SelectUI) {
-        SelectUI.showToast(`玩家${oppNum}还未选择队伍，请先为其选择`);
+        window.SelectUI.showToast(`玩家${oppNum}还未选择队伍，请先为其选择`);
       }
       // 切换到对方选玩家
       this.showPlayerSelect(this.currentMode);
@@ -1201,7 +1196,7 @@ const ModeUI = {
       // 获取该玩家所有预设
       const presets = [];
       for (let slot = 0; slot < 3; slot++) {
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
@@ -1252,7 +1247,7 @@ const ModeUI = {
         const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
         if (btn) {
           btn.addEventListener('click', async () => {
-            await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+            await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
             this.closePresetDialog();
             this.challengePlayer = playerNum;
             this.dexSelectedSlot = p.slot;
@@ -1284,7 +1279,7 @@ const ModeUI = {
         try {
           const result = await TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids)) {
-            const key = SelectUI.getPresetKey(playerNum, slot);
+            const key = window.SelectUI.getPresetKey(playerNum, slot);
             const oldRaw = localStorage.getItem(key);
             const oldIds = oldRaw ? JSON.parse(oldRaw) : [];
             // 只有数据真正变化时才更新
@@ -1316,7 +1311,7 @@ const ModeUI = {
 
   // 使用预设队伍并直接进入队伍展示页面
   async usePresetAndShowTeam(playerNum, preset) {
-    await SelectUI.applyPreset(playerNum, preset.slot, preset.ids, false);
+    await window.SelectUI.applyPreset(playerNum, preset.slot, preset.ids, false);
     this.challengePlayer = playerNum;
     this.dexSelectedSlot = preset.slot;
 
@@ -1359,16 +1354,16 @@ const ModeUI = {
         startBtn.textContent = '编辑完成';
         startBtn.disabled = false;
       }
-      SelectUI.hideNPCPreviewPanel();
-      // 显示队伍面板（用于展示已绑定精灵列表）
-      const teamPanel = document.getElementById('team-panel-active');
-      if (teamPanel) teamPanel.style.display = '';
       if (window.SelectUI) {
-        SelectUI.selectedP1.length = 0;
-        SelectUI.selectedP2.length = 0;
-        SelectUI.switchToPlayer(playerNum);
-        SelectUI.setDexBrowseMode(true);
-        SelectUI.renderOwnedPokemonList();
+        window.SelectUI.hideNPCPreviewPanel();
+        // 显示队伍面板（用于展示已绑定精灵列表）
+        const teamPanel = document.getElementById('team-panel-active');
+        if (teamPanel) teamPanel.style.display = '';
+        window.SelectUI.selectedP1.length = 0;
+        window.SelectUI.selectedP2.length = 0;
+        window.SelectUI.switchToPlayer(playerNum);
+        window.SelectUI.setDexBrowseMode(true);
+        window.SelectUI.renderOwnedPokemonList();
       }
       return;
     }
@@ -1383,16 +1378,17 @@ const ModeUI = {
         startBtn.textContent = '完成编辑';
         startBtn.disabled = false;
       }
-      SelectUI.hideNPCPreviewPanel();
       // 显示队伍面板
       const teamPanel = document.getElementById('team-panel-active');
       if (teamPanel) teamPanel.style.display = '';
       if (window.SelectUI) {
-        SelectUI.setDexBrowseMode(false);
-        const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+        window.SelectUI.hideNPCPreviewPanel();
+        window.SelectUI.setDexBrowseMode(false);
+        const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
         team.length = 0;
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = `pokemon_preset_p${playerNum}_s${slot}`;
         const raw = localStorage.getItem(key);
+        console.log(`[TEAM-EDIT] 加载玩家${playerNum}队伍${slot + 1}, key=${key}, raw=${raw}`);
         if (raw) {
           try {
             const ids = JSON.parse(raw);
@@ -1402,10 +1398,31 @@ const ModeUI = {
                 if (pokemon) team.push(pokemon);
               }
             }
-          } catch {}
+          } catch (e) {
+            console.warn('[TEAM-EDIT] 解析本地队伍失败:', e);
+          }
         }
-        SelectUI.switchToPlayer(playerNum);
-        startBtn.disabled = false;
+        // 本地无数据时，后台尝试从云端下载并刷新
+        if (team.length === 0 && window.TeamSync) {
+          (async () => {
+            try {
+              const result = await TeamSync.download(playerNum, slot);
+              if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
+                localStorage.setItem(key, JSON.stringify(result.ids));
+                team.length = 0;
+                for (const id of result.ids) {
+                  const pokemon = window.PokemonData.createPokemon(id);
+                  if (pokemon) team.push(pokemon);
+                }
+                window.SelectUI.updateSlots();
+                console.log(`[TEAM-EDIT] 云端加载玩家${playerNum}队伍${slot + 1}成功:`, result.ids);
+              }
+            } catch (e) {
+              console.warn(`[TEAM-EDIT] 云端加载玩家${playerNum}队伍${slot + 1}失败:`, e);
+            }
+          })();
+        }
+        window.SelectUI.switchToPlayer(playerNum);
       }
       // 兜底：确保「完成编辑」按钮始终可点（允许空队伍直接完成编辑退出）
       if (startBtn) {
@@ -1430,19 +1447,19 @@ const ModeUI = {
       if (teamPanel) teamPanel.style.display = '';
 
       if (window.SelectUI) {
-        SelectUI.setDexBrowseMode(false);
+        window.SelectUI.setDexBrowseMode(false);
         // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
           TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
-              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+              localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
           }).catch(() => {});
         }
         // 加载用户在弹窗中选定的预设队伍
-        const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+        const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
         team.length = 0;
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
@@ -1456,9 +1473,9 @@ const ModeUI = {
           } catch {}
         }
         // 切换到目标玩家，同步更新左侧训练师立绘/名称
-        SelectUI.switchToPlayer(playerNum);
+        window.SelectUI.switchToPlayer(playerNum);
         // 显示NPC预览面板
-        SelectUI.showNPCPreviewPanel();
+        window.SelectUI.showNPCPreviewPanel();
         if (window.ChallengeUI && !ChallengeUI.previewNPCs) {
           ChallengeUI.preGenerateNPCs(mode);
         }
@@ -1478,19 +1495,19 @@ const ModeUI = {
       if (teamPanel) teamPanel.style.display = '';
 
       if (window.SelectUI) {
-        SelectUI.setDexBrowseMode(false);
+        window.SelectUI.setDexBrowseMode(false);
         // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
           TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
-              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+              localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
           }).catch(() => {});
         }
         // 从 localStorage 加载该队伍已有精灵
-        const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+        const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
         team.length = 0;
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
@@ -1504,15 +1521,15 @@ const ModeUI = {
           } catch {}
         }
         // 切换到目标玩家，同步更新左侧训练师立绘/名称
-        SelectUI.switchToPlayer(playerNum);
+        window.SelectUI.switchToPlayer(playerNum);
       }
       return;
     }
 
     // 默认兜底（不应执行到这里，所有模式都已return）
     if (window.SelectUI) {
-      SelectUI.switchToPlayer(1);
-      SelectUI.hideNPCPreviewPanel();
+      window.SelectUI.switchToPlayer(1);
+      window.SelectUI.hideNPCPreviewPanel();
     }
   },
 
@@ -1522,7 +1539,7 @@ const ModeUI = {
     // 先用本地数据快速检查
     const localHasPreset = (() => {
       for (let slot = 0; slot < 3; slot++) {
-        const key = SelectUI.getPresetKey(playerNum, slot);
+        const key = window.SelectUI.getPresetKey(playerNum, slot);
         const raw = localStorage.getItem(key);
         if (raw) {
           try {
@@ -1543,7 +1560,7 @@ const ModeUI = {
         try {
           const result = await TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
-            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            localStorage.setItem(window.SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             return true;
           }
         } catch {}
@@ -1571,7 +1588,7 @@ const ModeUI = {
     this.dexSelectedSlot = null;
 
     if (window.SelectUI) {
-      SelectUI.hideNPCPreviewPanel();
+      window.SelectUI.hideNPCPreviewPanel();
     }
 
     const p2SwitchBtn = document.getElementById('switch-to-p2');
@@ -1582,12 +1599,12 @@ const ModeUI = {
     if (currentPlayerEl) currentPlayerEl.textContent = '正在选择: 玩家1';
 
     if (window.SelectUI) {
-      SelectUI.selectedP1 = [];
-      SelectUI.selectedP2 = [];
-      SelectUI.currentSelectingPlayer = 1;
-      SelectUI.setDexBrowseMode(false);
-      SelectUI.updateSlots();
-      SelectUI.switchToPlayer(1);
+      window.SelectUI.selectedP1 = [];
+      window.SelectUI.selectedP2 = [];
+      window.SelectUI.currentSelectingPlayer = 1;
+      window.SelectUI.setDexBrowseMode(false);
+      window.SelectUI.updateSlots();
+      window.SelectUI.switchToPlayer(1);
     }
     // 恢复队伍面板显示
     const teamPanel = document.getElementById('team-panel-active');

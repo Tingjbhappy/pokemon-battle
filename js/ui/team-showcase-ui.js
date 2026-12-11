@@ -23,7 +23,7 @@ const TeamShowcaseUI = {
   show() {
     const mode = window.ModeUI ? ModeUI.getMode() : null;
     const playerNum = window.ModeUI ? ModeUI.getChallengePlayer() : 1;
-    const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+    const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
 
     if (team.length === 0) {
       // 没有队伍，回小精灵选择界面
@@ -41,7 +41,7 @@ const TeamShowcaseUI = {
     if (mode === 'pvp') {
       // PvP: 对手是另一个玩家
       const oppPlayerNum = playerNum === 1 ? 2 : 1;
-      const oppTeam = oppPlayerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
+      const oppTeam = oppPlayerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
       if (oppTeam.length === 0) {
         // 对手没有队伍，提示
         opponentTitle = `玩家${oppPlayerNum}还未选择队伍`;
@@ -209,7 +209,7 @@ const TeamShowcaseUI = {
     if (battleBtn) {
       if (mode === 'pvp') {
         // PvP需要双方都有队伍
-        const oppTeam = playerNum === 1 ? SelectUI.selectedP2 : SelectUI.selectedP1;
+        const oppTeam = playerNum === 1 ? window.SelectUI.selectedP2 : window.SelectUI.selectedP1;
         if (oppTeam.length === 0) {
           battleBtn.disabled = true;
           battleBtn.textContent = '等待对手选队';
@@ -232,7 +232,7 @@ const TeamShowcaseUI = {
     }
     return team.map((p, i) => {
       const tier = window.GameData.getTier(p);
-      const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${SelectUI.typeName(t)}</span>`).join('');
+      const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${window.SelectUI.typeName(t)}</span>`).join('');
       return `
         <div class="showcase-pokemon" data-pokemon-id="${p.id}" data-side="player" data-idx="${i}">
           <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
@@ -254,7 +254,7 @@ const TeamShowcaseUI = {
       const diffLabel = cm ? cm.getDifficultyLabel(npc.difficulty) : '';
       const teamHtml = (npc.team || []).map((p, pi) => {
         const tier = window.GameData.getTier(p);
-        const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${SelectUI.typeName(t)}</span>`).join('');
+        const types = p.types.map(t => `<span class="type-badge type-${t.toLowerCase()}">${window.SelectUI.typeName(t)}</span>`).join('');
         return `
           <div class="showcase-pokemon npc-pokemon" data-pokemon-id="${p.id}" data-side="npc" data-npc-idx="${i}" data-pokemon-idx="${pi}">
             <div class="showcase-pokemon-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
@@ -289,7 +289,7 @@ const TeamShowcaseUI = {
         const id = parseInt(el.dataset.pokemonId);
         const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
         if (data && window.SelectUI) {
-          SelectUI.showDetail(data);
+          window.SelectUI.showDetail(data);
         }
       });
     });
@@ -298,16 +298,16 @@ const TeamShowcaseUI = {
   // 开始PvP战斗
   startPvPBattle() {
     const playerNum = window.ModeUI.getChallengePlayer();
-    const p1Team = SelectUI.selectedP1;
-    const p2Team = SelectUI.selectedP2;
+    const p1Team = window.SelectUI.selectedP1;
+    const p2Team = window.SelectUI.selectedP2;
 
     if (p1Team.length < 1 || p2Team.length < 1) return;
 
     window.gameState = {
       p1Team: p1Team.map(p => ({ ...p })),
       p2Team: p2Team.map(p => ({ ...p })),
-      p1Alive: p1Team.map(p => SelectUI.deepClonePokemon(p)),
-      p2Alive: p2Team.map(p => SelectUI.deepClonePokemon(p)),
+      p1Alive: p1Team.map(p => window.SelectUI.deepClonePokemon(p)),
+      p2Alive: p2Team.map(p => window.SelectUI.deepClonePokemon(p)),
       activeP1: null,
       activeP2: null,
       p1Name: '宠物小精灵训练师 - 超',
@@ -321,7 +321,7 @@ const TeamShowcaseUI = {
     this.screen.classList.remove('active');
     const betweenScreen = document.getElementById('between-screen');
     betweenScreen.style.display = 'flex';
-    SelectUI.showBetweenScreen();
+    window.SelectUI.showBetweenScreen();
   },
 
   // 开始挑战战斗
@@ -337,7 +337,7 @@ const TeamShowcaseUI = {
       const playerPower = window.GameData.getPlayerPowerTotal(team);
       const gymTeam = window.GameData.generateGymLeaderTeam(gymLeader, playerPower);
       if (!gymTeam || gymTeam.length === 0) {
-        if (window.SelectUI) SelectUI.showToast('馆主队伍生成失败');
+        if (window.SelectUI) window.SelectUI.showToast('馆主队伍生成失败');
         return;
       }
 

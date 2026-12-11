@@ -21,8 +21,8 @@ window.addEventListener('DOMContentLoaded', async () => {
           showCacheComplete(msg.cached, msg.total);
         } else if (msg.type === 'sw-new-version') {
           // 检测到新版本 → 提示用户刷新
-          if (window.SelectUI && SelectUI.showToast) {
-            SelectUI.showToast('检测到新版本，刷新页面后生效');
+          if (window.SelectUI && window.SelectUI.showToast) {
+            window.SelectUI.showToast('检测到新版本，刷新页面后生效');
           }
         }
       });

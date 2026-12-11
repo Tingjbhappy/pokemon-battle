@@ -39,7 +39,7 @@ const LotteryUI = {
   draw(npcTeam, playerNum) {
     const availableTeam = npcTeam.filter(p => {
       if (!window.SelectUI) return true;
-      return SelectUI.getPokemonOwner(p.id) === 0;
+      return window.SelectUI.getPokemonOwner(p.id) === 0;
     });
     if (availableTeam.length === 0) {
       return { won: false, pokemon: null, reason: 'all_owned' };
@@ -104,7 +104,7 @@ const LotteryUI = {
     // 准备5个精灵球奖品（排除已拥有的精灵）
     const availableTeam = npcTeam.filter(p => {
       if (!window.SelectUI) return true;
-      return SelectUI.getPokemonOwner(p.id) === 0;
+      return window.SelectUI.getPokemonOwner(p.id) === 0;
     });
     let ballPrizes = [];
     if (drawResult.won && drawResult.pokemon) {
@@ -431,7 +431,7 @@ const LotteryUI = {
       } catch {}
     }
     if (window.SelectUI) {
-      SelectUI.setPokemonOwner(pokemon.id, this._currentPlayerNum);
+      window.SelectUI.setPokemonOwner(pokemon.id, this._currentPlayerNum);
     }
   },
 
