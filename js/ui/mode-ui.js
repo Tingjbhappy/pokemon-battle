@@ -1149,9 +1149,21 @@ const ModeUI = {
   },
 
   // 显示"是否修改队伍"对话框
-  showModifyTeamDialog(mode, playerNum) {
+  async showModifyTeamDialog(mode, playerNum) {
     let dialog = document.getElementById('preset-choice-dialog');
     if (dialog) dialog.remove();
+
+    // 先从云端同步该玩家所有预设（确保和队伍管理页面一致）
+    if (window.TeamSync) {
+      for (let slot = 0; slot < 3; slot++) {
+        try {
+          const result = await TeamSync.download(playerNum, slot);
+          if (result.success && Array.isArray(result.ids)) {
+            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+          }
+        } catch {}
+      }
+    }
 
     // 获取该玩家所有预设
     const presets = [];
@@ -1188,7 +1200,7 @@ const ModeUI = {
             <button class="preset-choice-use" data-slot="${p.slot}">
               <span>使用预设${p.slot + 1}出战</span>
               <div class="preset-choice-preview">
-                ${p.ids.slice(0, 5).map(id => {
+                ${p.ids.slice(0, 6).map(id => {
                   const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
                   return data ? `<div class="preset-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
                 }).join('')}
