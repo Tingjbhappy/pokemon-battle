@@ -1248,12 +1248,15 @@ const ModeUI = {
         if (btn) {
           btn.addEventListener('click', async () => {
             try {
+              console.log('[showModifyTeamDialog] 预设按钮点击, playerNum=', playerNum, 'slot=', p.slot);
               await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+              console.log('[showModifyTeamDialog] applyPreset 完成, selectedP1=', window.SelectUI.selectedP1?.length, 'selectedP2=', window.SelectUI.selectedP2?.length);
               this.closePresetDialog();
               this.challengePlayer = playerNum;
               this.dexSelectedSlot = p.slot;
               // 直接进入队伍展示页面
               this.enterTeamShowcase();
+              console.log('[showModifyTeamDialog] enterTeamShowcase 调用完毕');
             } catch (e) {
               console.error('[showModifyTeamDialog] 使用预设失败:', e);
               this.closePresetDialog();
@@ -1331,8 +1334,11 @@ const ModeUI = {
 
   // 进入队伍展示页面
   enterTeamShowcase() {
+    console.log('[ModeUI.enterTeamShowcase] called, window.TeamShowcaseUI=', !!window.TeamShowcaseUI);
     if (window.TeamShowcaseUI) {
       window.TeamShowcaseUI.show();
+    } else {
+      console.error('[ModeUI.enterTeamShowcase] TeamShowcaseUI 未定义！');
     }
   },
 
