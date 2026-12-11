@@ -779,9 +779,14 @@ const SelectUI = {
     const team = player === 1 ? this.selectedP1 : this.selectedP2;
     team.length = 0;
     for (const id of ids) {
-      const pokemon = window.PokemonData.createPokemon(id);
-      if (pokemon) team.push(pokemon);
+      try {
+        const pokemon = window.PokemonData.createPokemon(id);
+        if (pokemon) team.push(pokemon);
+      } catch (e) {
+        console.error('[applyPreset] createPokemon 失败, id=', id, e);
+      }
     }
+    console.log('[applyPreset] 加载完成, player=', player, 'team.length=', team.length);
     
     this.updateSlots();
     this.renderGrid();

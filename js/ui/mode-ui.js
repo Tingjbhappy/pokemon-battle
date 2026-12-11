@@ -1247,12 +1247,18 @@ const ModeUI = {
         const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
         if (btn) {
           btn.addEventListener('click', async () => {
-            await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
-            this.closePresetDialog();
-            this.challengePlayer = playerNum;
-            this.dexSelectedSlot = p.slot;
-            // 直接进入队伍展示页面
-            this.enterTeamShowcase();
+            try {
+              await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+              this.closePresetDialog();
+              this.challengePlayer = playerNum;
+              this.dexSelectedSlot = p.slot;
+              // 直接进入队伍展示页面
+              this.enterTeamShowcase();
+            } catch (e) {
+              console.error('[showModifyTeamDialog] 使用预设失败:', e);
+              this.closePresetDialog();
+              if (window.SelectUI) window.SelectUI.showToast('加载预设失败: ' + (e.message || e));
+            }
           });
         }
       });

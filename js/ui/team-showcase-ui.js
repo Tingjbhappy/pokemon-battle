@@ -21,6 +21,17 @@ const TeamShowcaseUI = {
 
   // 显示队伍展示页面
   show() {
+    try {
+      this._doShow();
+    } catch (e) {
+      console.error('[TeamShowcaseUI.show] 渲染失败:', e);
+      // 回退到选择界面
+      const mode = window.ModeUI ? window.ModeUI.getMode() : null;
+      if (window.ModeUI) window.ModeUI.enterSelectScreen(mode);
+    }
+  },
+
+  _doShow() {
     const mode = window.ModeUI ? window.ModeUI.getMode() : null;
     const playerNum = window.ModeUI ? window.ModeUI.getChallengePlayer() : 1;
     const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;

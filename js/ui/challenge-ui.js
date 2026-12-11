@@ -130,11 +130,17 @@ const ChallengeUI = {
       const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
       if (btn) {
         btn.addEventListener('click', async () => {
-          // 加载预设队伍
-          await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
-          this.closePresetDialog();
-          // 直接开始挑战
-          this.startChallengeWithCurrentTeam();
+          try {
+            // 加载预设队伍
+            await window.SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+            this.closePresetDialog();
+            // 直接开始挑战
+            this.startChallengeWithCurrentTeam();
+          } catch (e) {
+            console.error('[ChallengeUI] 使用预设失败:', e);
+            this.closePresetDialog();
+            if (window.SelectUI) window.SelectUI.showToast('加载预设失败: ' + (e.message || e));
+          }
         });
       }
     });
