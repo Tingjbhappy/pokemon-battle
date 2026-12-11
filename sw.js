@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v22';
+const CACHE_NAME = 'pokemon-battle-v100';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
