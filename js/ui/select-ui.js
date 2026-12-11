@@ -964,7 +964,7 @@ const SelectUI = {
     }, duration);
   },
   
-  startBattle() {
+  async startBattle() {
     const mode = window.ModeUI ? window.ModeUI.getMode() : null;
     const returnTarget = window.ModeUI ? window.ModeUI.editReturnTarget : 'mode';
 
