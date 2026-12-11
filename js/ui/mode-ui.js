@@ -1153,90 +1153,114 @@ const ModeUI = {
     let dialog = document.getElementById('preset-choice-dialog');
     if (dialog) dialog.remove();
 
-    // 先从云端同步该玩家所有预设（确保和队伍管理页面一致）
+    // 先用本地数据渲染弹窗（确保立即响应）
+    const renderDialog = () => {
+      // 获取该玩家所有预设
+      const presets = [];
+      for (let slot = 0; slot < 3; slot++) {
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids) && ids.length > 0) {
+              presets.push({ slot, ids });
+            }
+          } catch {}
+        }
+      }
+
+      const modeLabels = {
+        pvp: '玩家对战',
+        trainer: '挑战普通训练家',
+        elite: '挑战精英训练家',
+        gym: '挑战道馆馆主',
+        elitefour: '挑战四天王',
+      };
+      const modeLabel = modeLabels[mode] || '';
+
+      dialog = document.createElement('div');
+      dialog.id = 'preset-choice-dialog';
+      dialog.className = 'preset-choice-dialog';
+      dialog.innerHTML = `
+        <div class="preset-choice-content">
+          <h2>玩家${playerNum} · ${modeLabel}</h2>
+          <div class="preset-choice-options">
+            ${presets.map(p => `
+              <button class="preset-choice-use" data-slot="${p.slot}">
+                <span>使用预设${p.slot + 1}出战</span>
+                <div class="preset-choice-preview">
+                  ${p.ids.slice(0, 6).map(id => {
+                    const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
+                    return data ? `<div class="preset-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
+                  }).join('')}
+                </div>
+              </button>
+            `).join('')}
+            <button class="preset-choice-edit" id="preset-choice-edit-btn">重新编辑队伍</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(dialog);
+      requestAnimationFrame(() => dialog.classList.add('show'));
+
+      // "使用预设N出战" — 直接加载预设队伍进入队伍展示页，不进入编辑
+      presets.forEach(p => {
+        const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
+        if (btn) {
+          btn.addEventListener('click', async () => {
+            await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
+            this.closePresetDialog();
+            this.challengePlayer = playerNum;
+            this.dexSelectedSlot = p.slot;
+            // 直接进入队伍展示页面
+            this.enterTeamShowcase();
+          });
+        }
+      });
+
+      // "重新编辑队伍" — 进入小精灵选择界面，编辑完返回队伍展示
+      document.getElementById('preset-choice-edit-btn').addEventListener('click', () => {
+        this.closePresetDialog();
+        this.challengePlayer = playerNum;
+        this.dexSelectedSlot = 0;  // 默认编辑队伍1
+        this.editReturnTarget = 'showcase';
+        this.enterSelectScreen(mode);
+      });
+
+      return presets;
+    };
+
+    // 1. 立即用本地数据渲染弹窗
+    renderDialog();
+
+    // 2. 后台从云端同步预设数据，如果有更新则刷新弹窗
     if (window.TeamSync) {
+      let cloudUpdated = false;
       for (let slot = 0; slot < 3; slot++) {
         try {
           const result = await TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            const key = SelectUI.getPresetKey(playerNum, slot);
+            const oldRaw = localStorage.getItem(key);
+            const oldIds = oldRaw ? JSON.parse(oldRaw) : [];
+            // 只有数据真正变化时才更新
+            if (JSON.stringify(oldIds) !== JSON.stringify(result.ids)) {
+              localStorage.setItem(key, JSON.stringify(result.ids));
+              cloudUpdated = true;
+            }
           }
         } catch {}
       }
-    }
-
-    // 获取该玩家所有预设
-    const presets = [];
-    for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(playerNum, slot);
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        try {
-          const ids = JSON.parse(raw);
-          if (Array.isArray(ids) && ids.length > 0) {
-            presets.push({ slot, ids });
-          }
-        } catch {}
+      // 如果云端数据有变化，刷新弹窗内容
+      if (cloudUpdated) {
+        const existing = document.getElementById('preset-choice-dialog');
+        if (existing) {
+          existing.remove();
+          renderDialog();
+        }
       }
     }
-
-    const modeLabels = {
-      pvp: '玩家对战',
-      trainer: '挑战普通训练家',
-      elite: '挑战精英训练家',
-      gym: '挑战道馆馆主',
-      elitefour: '挑战四天王',
-    };
-    const modeLabel = modeLabels[mode] || '';
-
-    dialog = document.createElement('div');
-    dialog.id = 'preset-choice-dialog';
-    dialog.className = 'preset-choice-dialog';
-    dialog.innerHTML = `
-      <div class="preset-choice-content">
-        <h2>玩家${playerNum} · ${modeLabel}</h2>
-        <div class="preset-choice-options">
-          ${presets.map(p => `
-            <button class="preset-choice-use" data-slot="${p.slot}">
-              <span>使用预设${p.slot + 1}出战</span>
-              <div class="preset-choice-preview">
-                ${p.ids.slice(0, 6).map(id => {
-                  const data = window.PokemonData.POKEMON_DATA.find(d => d.id === id);
-                  return data ? `<div class="preset-preview-sprite" style="background-image: url('assets/sprites/front/${data.spriteId}.png')"></div>` : '';
-                }).join('')}
-              </div>
-            </button>
-          `).join('')}
-          <button class="preset-choice-edit" id="preset-choice-edit-btn">重新编辑队伍</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(dialog);
-    requestAnimationFrame(() => dialog.classList.add('show'));
-
-    // "使用预设N出战" — 直接加载预设队伍进入队伍展示页，不进入编辑
-    presets.forEach(p => {
-      const btn = dialog.querySelector(`[data-slot="${p.slot}"]`);
-      if (btn) {
-        btn.addEventListener('click', async () => {
-          await SelectUI.applyPreset(playerNum, p.slot, p.ids, false);
-          this.closePresetDialog();
-          this.challengePlayer = playerNum;
-          this.dexSelectedSlot = p.slot;
-          // 直接进入队伍展示页面
-          this.enterTeamShowcase();
-        });
-      }
-    });
-
-    // "重新编辑队伍" — 进入小精灵选择界面，编辑完返回队伍展示
-    document.getElementById('preset-choice-edit-btn').addEventListener('click', () => {
-      this.closePresetDialog();
-      this.challengePlayer = playerNum;
-      this.dexSelectedSlot = 0;  // 默认编辑队伍1
-      this.editReturnTarget = 'showcase';
-      this.enterSelectScreen(mode);
-    });
   },
 
   closePresetDialog() {
@@ -1364,14 +1388,13 @@ const ModeUI = {
 
       if (window.SelectUI) {
         SelectUI.setDexBrowseMode(false);
-        // 先从云端同步该预设队伍
+        // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
-          try {
-            const result = await TeamSync.download(playerNum, slot);
+          TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
               localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
-          } catch {}
+          }).catch(() => {});
         }
         // 加载用户在弹窗中选定的预设队伍
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
@@ -1413,14 +1436,13 @@ const ModeUI = {
 
       if (window.SelectUI) {
         SelectUI.setDexBrowseMode(false);
-        // 先从云端同步该预设队伍
+        // 后台从云端同步该预设队伍（不阻塞界面加载）
         if (window.TeamSync) {
-          try {
-            const result = await TeamSync.download(playerNum, slot);
+          TeamSync.download(playerNum, slot).then(result => {
             if (result.success && Array.isArray(result.ids)) {
               localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
             }
-          } catch {}
+          }).catch(() => {});
         }
         // 从 localStorage 加载该队伍已有精灵
         const team = playerNum === 1 ? SelectUI.selectedP1 : SelectUI.selectedP2;
@@ -1454,24 +1476,33 @@ const ModeUI = {
   // 检查玩家是否有预设队伍（含云端检查）
   async checkHasPreset(playerNum) {
     if (!window.SelectUI) return false;
-    // 先从云端同步
+    // 先用本地数据快速检查
+    const localHasPreset = (() => {
+      for (let slot = 0; slot < 3; slot++) {
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids) && ids.length > 0) return true;
+          } catch {}
+        }
+      }
+      return false;
+    })();
+
+    // 如果本地有预设，直接返回 true（无需等云端）
+    if (localHasPreset) return true;
+
+    // 本地没有则从云端同步后检查
     if (window.TeamSync) {
       for (let slot = 0; slot < 3; slot++) {
         try {
           const result = await TeamSync.download(playerNum, slot);
           if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
             localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            return true;
           }
-        } catch {}
-      }
-    }
-    for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(playerNum, slot);
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        try {
-          const ids = JSON.parse(raw);
-          if (Array.isArray(ids) && ids.length > 0) return true;
         } catch {}
       }
     }

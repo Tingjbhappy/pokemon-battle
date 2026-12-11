@@ -313,18 +313,20 @@ const SelectUI = {
     const newData = window.PokemonData.POKEMON_DATA.find(d => d.id === newId);
     if (!oldData || !newData) return;
 
-    // 先从云端同步所有玩家所有队伍数据，确保不遗漏
+    // 后台同步所有玩家所有队伍数据（不阻塞进化流程）
     if (window.TeamSync) {
-      for (let pn = 1; pn <= 2; pn++) {
-        for (let slot = 0; slot < 3; slot++) {
-          try {
-            const result = await TeamSync.download(pn, slot);
-            if (result.success && Array.isArray(result.ids)) {
-              localStorage.setItem(this.getPresetKey(pn, slot), JSON.stringify(result.ids));
-            }
-          } catch {}
+      (async () => {
+        for (let pn = 1; pn <= 2; pn++) {
+          for (let slot = 0; slot < 3; slot++) {
+            try {
+              const result = await TeamSync.download(pn, slot);
+              if (result.success && Array.isArray(result.ids)) {
+                localStorage.setItem(this.getPresetKey(pn, slot), JSON.stringify(result.ids));
+              }
+            } catch {}
+          }
         }
-      }
+      })();
     }
 
     // 统计所有玩家所有队伍中含该精灵的槽位

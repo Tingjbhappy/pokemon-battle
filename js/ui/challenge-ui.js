@@ -48,32 +48,39 @@ const ChallengeUI = {
 
   // 显示预设队伍选择对话框
   async showPresetChoiceDialog(playerNum) {
-    // 先从云端同步该玩家所有预设
-    if (window.TeamSync) {
+    // 先用本地数据检查预设
+    const collectPresets = () => {
+      const presets = [];
       for (let slot = 0; slot < 3; slot++) {
-        try {
-          const result = await TeamSync.download(playerNum, slot);
-          if (result.success && Array.isArray(result.ids)) {
-            localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
-          }
-        } catch {}
+        const key = SelectUI.getPresetKey(playerNum, slot);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const ids = JSON.parse(raw);
+            if (Array.isArray(ids) && ids.length > 0) {
+              presets.push({ slot, ids });
+            }
+          } catch {}
+        }
       }
+      return presets;
+    };
+
+    // 后台同步云端数据（不阻塞弹窗显示）
+    if (window.TeamSync) {
+      (async () => {
+        for (let slot = 0; slot < 3; slot++) {
+          try {
+            const result = await TeamSync.download(playerNum, slot);
+            if (result.success && Array.isArray(result.ids)) {
+              localStorage.setItem(SelectUI.getPresetKey(playerNum, slot), JSON.stringify(result.ids));
+            }
+          } catch {}
+        }
+      })();
     }
 
-    // 检查有哪些预设
-    const presets = [];
-    for (let slot = 0; slot < 3; slot++) {
-      const key = SelectUI.getPresetKey(playerNum, slot);
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        try {
-          const ids = JSON.parse(raw);
-          if (Array.isArray(ids) && ids.length > 0) {
-            presets.push({ slot, ids });
-          }
-        } catch {}
-      }
-    }
+    const presets = collectPresets();
 
     if (presets.length === 0) return;
 
