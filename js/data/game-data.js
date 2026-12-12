@@ -134,11 +134,20 @@ var GameData = {
       // 迁移经验数据到新形态
       const oldExp = this.getExp(playerNum, oldId);
       this.setExp(playerNum, newId, oldExp);
-      // 清除拒绝记录
-      const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
-      if (all[playerNum]) {
-        delete all[playerNum][String(oldId)];
+      // 记录进化时的经验基线，防止迁移经验恰好≥新门槛时重复提醒进化
+      // 机制与拒绝列表相同：只有经验超过基线时才再次提示进化
+      const newEvoData = window.PokemonData.EVOLUTION_DATA[newId];
+      if (newEvoData && oldExp >= newEvoData.expLevel) {
+        const all = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+        if (!all[playerNum]) all[playerNum] = {};
+        all[playerNum][String(newId)] = oldExp;
         localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(all));
+      }
+      // 清除旧形态的拒绝记录
+      const allDecl = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+      if (allDecl[playerNum]) {
+        delete allDecl[playerNum][String(oldId)];
+        localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(allDecl));
       }
       return true;
     } catch { return false; }

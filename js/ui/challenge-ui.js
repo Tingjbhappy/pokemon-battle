@@ -693,7 +693,7 @@ var ChallengeUI = {
                 const tier = window.GameData.getTier(p);
                 const exp = window.GameData.getExp(state.playerNum, p.id);
                 const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
-                const canEvolve = evoData && exp >= evoData.expLevel;
+                const canEvolve = window.GameData.canEvolve(state.playerNum, p.id);
                 // 同一只精灵只在第一次出现时显示进化提示
                 const showEvoBadge = canEvolve && !evoShownIds.has(p.id);
                 if (canEvolve) evoShownIds.add(p.id);
