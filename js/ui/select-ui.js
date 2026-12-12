@@ -380,6 +380,31 @@ var SelectUI = {
         }
 
         if (evolvedCount > 0) {
+          // 刷新所有玩家的内存队伍数据（从 localStorage 重新加载）
+          for (const pn of [1, 2]) {
+            const team = pn === 1 ? this.selectedP1 : this.selectedP2;
+            // 找到该玩家所有受影响的槽位
+            const slots = [0, 1, 2];
+            // 如果当前编辑的队伍就是该玩家，用 editSlot 的数据
+            for (const s of slots) {
+              const key = this.getPresetKey(pn, s);
+              const raw = localStorage.getItem(key);
+              if (raw) {
+                try {
+                  const ids = JSON.parse(raw);
+                  // 如果当前编辑槽位就是 s，更新内存队伍
+                  if (window.ModeUI && window.ModeUI.challengePlayer === pn && window.ModeUI.dexSelectedSlot === s) {
+                    team.length = 0;
+                    for (const id of ids) {
+                      const pokemon = window.PokemonData.createPokemon(id);
+                      if (pokemon) team.push(pokemon);
+                    }
+                  }
+                } catch {}
+              }
+            }
+          }
+
           // 同步更新当前正在编辑的队伍（如果有）
           if (window.ModeUI) {
             const editPlayer = window.ModeUI.challengePlayer || playerNum;
@@ -401,11 +426,20 @@ var SelectUI = {
                     }
                   } catch {}
                 }
-                this.updateSlots();
-                this.switchToPlayer(editPlayer);
               }
             }
           }
+
+          // 刷新 UI（队伍槽位 + 精灵列表网格）
+          this.updateSlots();
+          this.renderGrid();
+
+          // 图鉴浏览模式也刷新已绑定列表
+          if (this.dexBrowseMode) {
+            this.renderOwnedPokemonList();
+          }
+
+          this.showToast(`${oldData.name} 已进化为 ${newData.name}！`);
         }
       }
     });
