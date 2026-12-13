@@ -23,16 +23,23 @@ var GameData = {
 
   // 设置经验值
   setExp(playerNum, pokemonId, exp) {
+    let all = {};
     try {
-      const all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
+      all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
       const key = `${playerNum}-${pokemonId}`;
       all[key] = Math.round(exp * 100) / 100; // 保留2位小数
       localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
-      // 同步到云端数据库
+    } catch (e) {
+      console.warn('[DATA] 经验本地保存失败:', e);
+    }
+    // 同步到云端数据库（独立 try，避免本地异常阻断上传）
+    try {
       if (window.TeamSync && window.TeamSync.uploadExpData) {
         window.TeamSync.uploadExpData(all);
       }
-    } catch {}
+    } catch (e) {
+      console.warn('[DATA] 经验上传失败:', e);
+    }
   },
 
   // 增加经验值
@@ -88,6 +95,8 @@ var GameData = {
 
   // 检查精灵是否可进化（经验达到门槛且未被拒绝或已进化）
   canEvolve(playerNum, pokemonId) {
+    // 已进化过的形态不再提示进化（如绿毛虫→铁甲蛹后不再提示绿毛虫进化）
+    if (this.getEvolvedTo(playerNum, pokemonId)) return false;
     const exp = this.getExp(playerNum, pokemonId);
     const evoData = window.PokemonData.EVOLUTION_DATA[pokemonId];
     if (!evoData || exp < evoData.expLevel) return false;
@@ -134,6 +143,27 @@ var GameData = {
       // 迁移经验数据到新形态
       const oldExp = this.getExp(playerNum, oldId);
       this.setExp(playerNum, newId, oldExp);
+      // 清除旧形态的经验记录（避免旧id残留导致误判）
+      try {
+        const allExp = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
+        delete allExp[`${playerNum}-${oldId}`];
+        localStorage.setItem(this.EXP_KEY, JSON.stringify(allExp));
+      } catch {}
+      // 记录「已进化」状态：oldId → newId，防止进化后重复提示
+      try {
+        const allDone = JSON.parse(localStorage.getItem(this.EVO_DONE_KEY) || '{}');
+        if (!allDone[playerNum]) allDone[playerNum] = {};
+        allDone[playerNum][String(oldId)] = newId;
+        localStorage.setItem(this.EVO_DONE_KEY, JSON.stringify(allDone));
+      } catch {}
+      // 转移精灵归属：旧形态的归属转给新形态（保证新形态出现在玩家图鉴中）
+      try {
+        if (window.SelectUI && window.SelectUI.transferOwnership) {
+          window.SelectUI.transferOwnership(oldId, newId);
+        }
+      } catch (e) {
+        console.warn('[DATA] 进化时转移精灵归属失败:', e);
+      }
       // 记录进化时的经验基线，防止迁移经验恰好≥新门槛时重复提醒进化
       // 机制与拒绝列表相同：只有经验超过基线时才再次提示进化
       const newEvoData = window.PokemonData.EVOLUTION_DATA[newId];
@@ -151,6 +181,15 @@ var GameData = {
       }
       return true;
     } catch { return false; }
+  },
+
+  // 检查某只精灵是否已经进化过（返回新形态id，未进化返回null）
+  getEvolvedTo(playerNum, pokemonId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EVO_DONE_KEY) || '{}');
+      const map = all[playerNum] || {};
+      return map[String(pokemonId)] || null;
+    } catch { return null; }
   },
 
   // 获取所有可进化的精灵（遍历玩家所有队伍）

@@ -38,8 +38,9 @@ async function supabaseFetch(path, options) {
 }
 
 // 通用 upsert（插入或更新）
+// 必须带 on_conflict=id，否则 PostgREST 无法确定冲突目标，返回 409
 async function upsertRow(table, payload) {
-  return supabaseFetch('/' + table, {
+  return supabaseFetch(`/${table}?on_conflict=id`, {
     method: 'POST',
     headers: getHeaders('resolution=merge-duplicates, return=minimal'),
     body: JSON.stringify(payload)
@@ -47,14 +48,18 @@ async function upsertRow(table, payload) {
 }
 
 // 按 id 查询单行
+// 用 Accept: application/json 返回数组，兼容 0 行匹配（不返回 406）
 async function selectById(table, columns, id) {
-  return supabaseFetch(`/${table}?select=${encodeURIComponent(columns)}&id=eq.${encodeURIComponent(id)}`, {
+  const res = await supabaseFetch(`/${table}?select=${encodeURIComponent(columns)}&id=eq.${encodeURIComponent(id)}`, {
     method: 'GET',
     headers: {
       ...getHeaders(),
-      'Accept': 'application/vnd.pgrst.object+json'
+      'Accept': 'application/json'
     }
   });
+  // 返回数组时取第一行，无数据返回 null
+  if (Array.isArray(res)) return res.length > 0 ? res[0] : null;
+  return res;
 }
 
 // 生成云端key: preset_p1_s0
@@ -125,15 +130,43 @@ async function downloadWinCounts() {
   }
 }
 
+// === 徽章数据存储 ===
+// 云端没有独立的徽章表（badge_data 不存在），因此把徽章存进 exp_data 表的
+// __badges__ 特殊键，与经验数据共用同一行记录，实现"徽章+经验"同步上传
+const BADGES_STORE_KEY = '__badges__';
+
+// exp_data 表的读-改-写必须串行化，否则并发上传会互相覆盖
+let _expDataLock = Promise.resolve();
+function withExpDataLock(fn) {
+  const run = _expDataLock.then(fn, fn);
+  // 无论成功失败都继续释放锁
+  _expDataLock = run.then(() => {}, () => {});
+  return run;
+}
+
 // 上传经验数据到云端
+// 注意：exp_data 表同时存放徽章（__badges__ 键），上传时必须保留徽章部分
 async function uploadExpData(expData) {
-  try {
-    await upsertRow('exp_data', { id: 'global', data: JSON.stringify(expData) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传经验数据失败:', e.message);
-    return { success: false, error: e.message };
-  }
+  return withExpDataLock(async () => {
+    try {
+      let merged = { ...expData };
+      // 读取云端现有徽章数据，避免被经验上传覆盖
+      try {
+        const existing = await selectById('exp_data', 'data', 'global');
+        if (existing) {
+          const parsed = JSON.parse(existing.data) || {};
+          if (parsed[BADGES_STORE_KEY]) {
+            merged[BADGES_STORE_KEY] = parsed[BADGES_STORE_KEY];
+          }
+        }
+      } catch {}
+      await upsertRow('exp_data', { id: 'global', data: JSON.stringify(merged) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传经验数据失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
 }
 
 // 从云端拉取经验数据
@@ -151,23 +184,15 @@ async function downloadExpData() {
   }
 }
 
-// 上传徽章数据到云端
-async function uploadBadges(badgeData) {
-  try {
-    await upsertRow('badge_data', { id: 'global', data: JSON.stringify(badgeData) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传徽章数据失败:', e.message);
-    return { success: false, error: e.message };
-  }
-}
-
-// 从云端拉取徽章数据
+// 从 exp_data 表中读取徽章数据
 async function downloadBadges() {
   try {
-    const data = await selectById('badge_data', 'data', 'global');
+    const data = await selectById('exp_data', 'data', 'global');
     if (!data) return { success: false, error: '云端无徽章数据' };
-    return { success: true, badgeData: JSON.parse(data.data) };
+    const parsed = JSON.parse(data.data) || {};
+    const badges = parsed[BADGES_STORE_KEY];
+    if (!badges) return { success: false, error: '云端无徽章数据' };
+    return { success: true, badgeData: badges };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无徽章数据' };
@@ -175,6 +200,26 @@ async function downloadBadges() {
     console.error('拉取徽章数据失败:', e.message);
     return { success: false, error: e.message };
   }
+}
+
+// 上传徽章数据到云端（合并进 exp_data 同一行，不覆盖经验数据）
+async function uploadBadges(badgeData) {
+  return withExpDataLock(async () => {
+    try {
+      // 先读现有数据，保留经验部分
+      let merged = {};
+      const existing = await selectById('exp_data', 'data', 'global');
+      if (existing) {
+        try { merged = JSON.parse(existing.data) || {}; } catch { merged = {}; }
+      }
+      merged[BADGES_STORE_KEY] = badgeData;
+      await upsertRow('exp_data', { id: 'global', data: JSON.stringify(merged) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传徽章数据失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
 }
 
 // 上传精灵归属数据到云端

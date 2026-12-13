@@ -68,15 +68,51 @@ window.addEventListener('DOMContentLoaded', async () => {
     window.SpriteAnimator.init();
   }
 
+  // === 数据修复：补齐进化后精灵的归属（保证新形态出现在玩家图鉴中） ===
+  // 场景：旧版本进化时未转移归属，导致队伍里是「火恐龙」但图鉴里没有
+  try {
+    let ownership = {};
+    const ownRaw = localStorage.getItem('pokemon_ownership') || '{}';
+    try { ownership = JSON.parse(ownRaw); } catch { ownership = {}; }
+    let ownershipFixed = false;
+    for (let pn = 1; pn <= 2; pn++) {
+      for (let slot = 0; slot < 3; slot++) {
+        const key = `pokemon_preset_p${pn}_s${slot}`;
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        try {
+          const ids = JSON.parse(raw);
+          if (!Array.isArray(ids)) continue;
+          for (const id of ids) {
+            // 队伍里的精灵如果还没有归属记录，补上当前玩家
+            if (!ownership[String(id)]) {
+              ownership[String(id)] = pn;
+              ownershipFixed = true;
+            }
+          }
+        } catch {}
+      }
+    }
+    if (ownershipFixed) {
+      localStorage.setItem('pokemon_ownership', JSON.stringify(ownership));
+      console.log('[FIX] 已补齐队伍精灵的归属记录（进化后新形态加入图鉴）');
+    }
+  } catch (e) {
+    console.warn('[FIX] 归属补齐失败:', e);
+  }
+
   // 启动时从云端同步经验数据到本地（避免新设备/新浏览器打开时经验显示为0）
   if (window.TeamSync && window.TeamSync.downloadExpData) {
     try {
       const result = await window.TeamSync.downloadExpData();
       if (result.success && result.expData) {
+        // 剥离徽章特殊键（__badges__），避免污染本地经验数据
+        const cloudExp = { ...result.expData };
+        delete cloudExp.__badges__;
         const localRaw = localStorage.getItem('pokemon_exp_data') || '{}';
         const localExp = JSON.parse(localRaw);
-        // 云端数据覆盖本地空值；若本地已有值，保留本地（防止覆盖未同步的最新数据）
-        const merged = { ...result.expData, ...localExp };
+        // 合并：云端为基准，本地已有值优先（防止覆盖未同步的最新数据）
+        const merged = { ...cloudExp, ...localExp };
         localStorage.setItem('pokemon_exp_data', JSON.stringify(merged));
         console.log('[SYNC] 经验数据已从云端同步', merged);
       }
@@ -108,13 +144,17 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 启动时从云端同步精灵归属数据到本地
+  // 启动时从云端同步精灵归属数据到本地（合并：本地新增优先，不被云端覆盖）
   if (window.TeamSync && window.TeamSync.downloadOwnership) {
     try {
       const result = await window.TeamSync.downloadOwnership();
       if (result.success && result.ownershipData) {
-        localStorage.setItem('pokemon_ownership', JSON.stringify(result.ownershipData));
-        console.log('[SYNC] 精灵归属数据已从云端同步', result.ownershipData);
+        const localRaw = localStorage.getItem('pokemon_ownership') || '{}';
+        const localOwnership = JSON.parse(localRaw);
+        // 合并：云端为基准，本地新增覆盖（避免本地新增归属丢失）
+        const merged = { ...result.ownershipData, ...localOwnership };
+        localStorage.setItem('pokemon_ownership', JSON.stringify(merged));
+        console.log('[SYNC] 精灵归属数据已从云端同步', merged);
       }
     } catch (e) {
       console.warn('[SYNC] 云端同步精灵归属数据失败:', e);
@@ -122,14 +162,29 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
+  // 保护：本地已有队伍时不覆盖，避免本地进化结果被云端旧数据回退
   if (window.TeamSync) {
     for (let pn = 1; pn <= 2; pn++) {
       for (let slot = 0; slot < 3; slot++) {
         try {
+          const key = `pokemon_preset_p${pn}_s${slot}`;
+          const localRaw = localStorage.getItem(key);
+          const hasLocal = (() => {
+            if (!localRaw) return false;
+            try {
+              const ids = JSON.parse(localRaw);
+              return Array.isArray(ids) && ids.length > 0;
+            } catch { return false; }
+          })();
           const result = await window.TeamSync.download(pn, slot);
-          if (result.success && Array.isArray(result.ids)) {
-            const key = `pokemon_preset_p${pn}_s${slot}`;
-            localStorage.setItem(key, JSON.stringify(result.ids));
+          if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
+            if (!hasLocal) {
+              // 本地无队伍 → 用云端填充（新设备场景）
+              localStorage.setItem(key, JSON.stringify(result.ids));
+            } else {
+              // 本地已有队伍 → 仅当云端数据与本地不同且云端包含新内容时才更新
+              // 简单策略：本地优先，保留本地（进化结果不丢）
+            }
           }
         } catch (e) {
           console.warn(`[SYNC] 同步预设队伍 p${pn}_s${slot} 失败:`, e);
@@ -142,23 +197,39 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 启动时把本地数据回传云端（确保本设备上的新进度被上传）
   if (window.TeamSync) {
     try {
+      const uploadTasks = [];
       // 经验数据
       const localExpRaw = localStorage.getItem('pokemon_exp_data') || '{}';
       const localExp = JSON.parse(localExpRaw);
-      if (Object.keys(localExp).length > 0 && window.TeamSync.uploadExpData) {
-        window.TeamSync.uploadExpData(localExp);
-      }
-      // 徽章数据
+      // 徽章数据（注意：经验与徽章共用云端 exp_data 表的同一行，
+      // 必须串行上传，否则并发写入会互相覆盖）
       const localBadgesRaw = localStorage.getItem('pokemon_badges') || '{}';
       const localBadges = JSON.parse(localBadgesRaw);
-      if (Object.keys(localBadges).length > 0 && window.TeamSync.uploadBadges) {
-        window.TeamSync.uploadBadges(localBadges);
+      if (Object.keys(localExp).length > 0 && window.TeamSync.uploadExpData) {
+        uploadTasks.push(
+          window.TeamSync.uploadExpData(localExp).then(async r => {
+            // 等经验上传完成后再传徽章，确保两段数据都保留
+            if (Object.keys(localBadges).length > 0 && window.TeamSync.uploadBadges) {
+              const br = await window.TeamSync.uploadBadges(localBadges);
+              return { exp: r, badges: br };
+            }
+            return { exp: r, badges: null };
+          })
+        );
+      } else if (Object.keys(localBadges).length > 0 && window.TeamSync.uploadBadges) {
+        uploadTasks.push(window.TeamSync.uploadBadges(localBadges));
       }
       // 胜场数据
       const localWinsRaw = localStorage.getItem('pokemon_win_counts') || '{}';
       const localWins = JSON.parse(localWinsRaw);
       if (Object.keys(localWins).length > 0 && window.TeamSync.uploadWinCounts) {
-        window.TeamSync.uploadWinCounts(localWins);
+        uploadTasks.push(window.TeamSync.uploadWinCounts(localWins));
+      }
+      // 精灵归属数据（之前遗漏，导致本地归属变化未上传）
+      const localOwnershipRaw = localStorage.getItem('pokemon_ownership') || '{}';
+      const localOwnership = JSON.parse(localOwnershipRaw);
+      if (Object.keys(localOwnership).length > 0 && window.TeamSync.uploadOwnership) {
+        uploadTasks.push(window.TeamSync.uploadOwnership(localOwnership));
       }
       // 队伍预设
       for (let pn = 1; pn <= 2; pn++) {
@@ -169,13 +240,20 @@ window.addEventListener('DOMContentLoaded', async () => {
             try {
               const ids = JSON.parse(raw);
               if (Array.isArray(ids) && ids.length > 0) {
-                window.TeamSync.upload(pn, slot, ids);
+                uploadTasks.push(window.TeamSync.upload(pn, slot, ids));
               }
             } catch {}
           }
         }
       }
-      console.log('[SYNC] 本地数据已回传云端');
+      // 等待所有上传完成，确保失败可见
+      const results = await Promise.all(uploadTasks);
+      const failed = results.filter(r => r && r.success === false);
+      if (failed.length > 0) {
+        console.warn(`[SYNC] 本地数据回传云端：${failed.length}/${results.length} 项失败（已进入离线队列待重试）`);
+      } else {
+        console.log(`[SYNC] 本地数据已回传云端（${results.length} 项全部成功）`);
+      }
     } catch (e) {
       console.warn('[SYNC] 本地数据回传云端失败:', e);
     }

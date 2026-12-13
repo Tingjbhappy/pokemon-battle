@@ -314,14 +314,26 @@ var SelectUI = {
     if (!oldData || !newData) return;
 
     // 后台同步所有玩家所有队伍数据（不阻塞进化流程）
+    // 保护：本地已有队伍时不覆盖，避免云端旧数据回退掉本地的进化结果
     if (window.TeamSync) {
       (async () => {
         for (let pn = 1; pn <= 2; pn++) {
           for (let slot = 0; slot < 3; slot++) {
             try {
+              const key = this.getPresetKey(pn, slot);
+              // 检查本地是否已有队伍
+              let hasLocal = false;
+              const localRaw = localStorage.getItem(key);
+              if (localRaw) {
+                try {
+                  const ids = JSON.parse(localRaw);
+                  hasLocal = Array.isArray(ids) && ids.length > 0;
+                } catch {}
+              }
               const result = await window.TeamSync.download(pn, slot);
-              if (result.success && Array.isArray(result.ids)) {
-                localStorage.setItem(this.getPresetKey(pn, slot), JSON.stringify(result.ids));
+              if (result.success && Array.isArray(result.ids) && result.ids.length > 0 && !hasLocal) {
+                // 仅在本地无队伍时用云端填充
+                localStorage.setItem(key, JSON.stringify(result.ids));
               }
             } catch {}
           }
@@ -556,6 +568,18 @@ var SelectUI = {
 
   // 设置精灵归属
   setPokemonOwner(pokemonId, owner) {
+    this._writeOwnership(pokemonId, owner);
+    // 刷新详情页和已绑定列表
+    const pokemonData = window.PokemonData.POKEMON_DATA.find(p => p.id === pokemonId);
+    if (pokemonData) this.showDetail(pokemonData);
+    if (this.dexBrowseMode) {
+      this.renderOwnedPokemonList();
+      this.renderGrid();
+    }
+  },
+
+  // 写入归属数据（无 UI 副作用，供进化等数据层调用）
+  _writeOwnership(pokemonId, owner) {
     let data = {};
     const raw = localStorage.getItem('pokemon_ownership');
     if (raw) { try { data = JSON.parse(raw); } catch {} }
@@ -569,13 +593,15 @@ var SelectUI = {
     if (window.TeamSync && window.TeamSync.uploadOwnership) {
       window.TeamSync.uploadOwnership(data);
     }
-    // 刷新详情页和已绑定列表
-    const pokemonData = window.PokemonData.POKEMON_DATA.find(p => p.id === pokemonId);
-    if (pokemonData) this.showDetail(pokemonData);
-    if (this.dexBrowseMode) {
-      this.renderOwnedPokemonList();
-      this.renderGrid();
-    }
+    return data;
+  },
+
+  // 转移精灵归属：旧形态 → 新形态（进化时调用，无 UI 副作用）
+  transferOwnership(oldId, newId) {
+    const owner = this.getPokemonOwner(oldId);
+    if (!owner) return false;
+    this._writeOwnership(newId, owner);
+    return true;
   },
   
   // === 队伍槽位上移/下移(调整出战队列顺序) ===
