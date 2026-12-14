@@ -323,12 +323,15 @@ function testDraw(difficulty) {
       '<p class="lottery-subtitle">点击精灵球开球揭晓</p>' +
       '<div class="balls-row" id="balls-row">' +
         ballPrizes.map(function(item, i) {
+          var prizeHtml = (i === _winIndex && _winIndex >= 0)
+            ? '<div class="ball-prize" style="background-image:url(\'' + item.icon + '\')"></div>'
+            : '<div class="ball-prize"></div>';
           return '<div class="lottery-ball" onclick="selectBall(' + i + ')" data-index="' + i + '">' +
             '<div class="ball-top"></div>' +
             '<div class="ball-bottom"></div>' +
             '<div class="ball-center"></div>' +
             '<div class="ball-button"></div>' +
-            '<div class="ball-prize" style="background-image:url(\'' + item.icon + '\')"></div>' +
+            prizeHtml +
           '</div>';
         }).join('') +
       '</div>' +

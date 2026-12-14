@@ -108,7 +108,7 @@ var ItemLotteryUI = {
                   <div class="ball-bottom"></div>
                   <div class="ball-center"></div>
                   <div class="ball-button"></div>
-                  <div class="ball-prize" style="background-image: url('${item.icon}')"></div>
+                  ${this._winningBallIndex === i ? `<div class="ball-prize" style="background-image: url('${item.icon}')"></div>` : '<div class="ball-prize"></div>'}
                 </div>
               </div>
             `).join('')}
