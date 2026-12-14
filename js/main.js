@@ -447,6 +447,25 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     markInitDone('p2BoulderBadge');
   }
+
+  // === 一次性操作：玩家二补发草系道馆徽章（rainbow） ===
+  if (!initFlags.p2RainbowBadge && window.GameData) {
+    try {
+      const badges = window.GameData.getAllBadges();
+      if (!badges['2']) badges['2'] = [];
+      if (!badges['2'].includes('rainbow')) {
+        badges['2'].push('rainbow');
+        localStorage.setItem(window.GameData.BADGE_KEY, JSON.stringify(badges));
+        if (window.TeamSync && window.TeamSync.uploadBadges) {
+          window.TeamSync.uploadBadges(badges);
+        }
+        console.log('[INIT] 玩家二已补发莉佳徽章（rainbow）');
+      }
+    } catch (e) {
+      console.warn('[INIT] 玩家二彩虹徽章补录失败:', e);
+    }
+    markInitDone('p2RainbowBadge');
+  }
 });
 
 // === 离线缓存：收集所有资源URL并通知SW批量缓存 ===
