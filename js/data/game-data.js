@@ -9,6 +9,7 @@ var GameData = {
   EXP_KEY: 'pokemon_exp_data',              // 经验数据: { "playerNum-pokemonId": expValue }
   EVO_DECLINE_KEY: 'pokemon_evo_declined',   // 已拒绝进化: { "playerNum-pokemonId": declinedExpAt }
   EVO_DONE_KEY: 'pokemon_evo_done',          // 已进化完成: { "playerNum-oldId": newId }
+  ITEM_KEY: 'pokemon_items',                 // 道具背包: { playerNum: { itemId: count } }
 
   // ====== 经验系统 ======
 
@@ -336,6 +337,90 @@ var GameData = {
     const progress = this.getChallengeProgress(playerNum);
     const required = this.ELITE_FOUR.map(e => e.name);
     return required.every(n => progress.elite4Defeated.includes(n));
+  },
+
+  // ====== 道具背包系统 ======
+
+  // 获取玩家所有道具 { itemId: count }
+  getItems(playerNum) {
+    const all = JSON.parse(localStorage.getItem(this.ITEM_KEY) || '{}');
+    return all[String(playerNum)] || {};
+  },
+
+  // 获取玩家某道具数量
+  getItemCount(playerNum, itemId) {
+    return this.getItems(playerNum)[itemId] || 0;
+  },
+
+  // 增加道具（抽到时调用）
+  addItem(playerNum, itemId, count) {
+    count = count || 1;
+    const all = JSON.parse(localStorage.getItem(this.ITEM_KEY) || '{}');
+    if (!all[String(playerNum)]) all[String(playerNum)] = {};
+    all[String(playerNum)][itemId] = (all[String(playerNum)][itemId] || 0) + count;
+    localStorage.setItem(this.ITEM_KEY, JSON.stringify(all));
+    // 上传云端
+    if (window.TeamSync && window.TeamSync.uploadItems) {
+      window.TeamSync.uploadItems(all);
+    }
+    return all[String(playerNum)][itemId];
+  },
+
+  // 消耗道具（使用时调用）
+  useItem(playerNum, itemId) {
+    const all = JSON.parse(localStorage.getItem(this.ITEM_KEY) || '{}');
+    if (!all[String(playerNum)] || !all[String(playerNum)][itemId]) return false;
+    all[String(playerNum)][itemId]--;
+    if (all[String(playerNum)][itemId] <= 0) {
+      delete all[String(playerNum)][itemId];
+    }
+    localStorage.setItem(this.ITEM_KEY, JSON.stringify(all));
+    // 上传云端
+    if (window.TeamSync && window.TeamSync.uploadItems) {
+      window.TeamSync.uploadItems(all);
+    }
+    return true;
+  },
+
+  // 使用道具效果：对指定精灵生效
+  // pokemon: { currentHP, stats: { maxHP }, ... }
+  // 返回 { success, healAmount, revived }
+  applyItem(playerNum, itemId, pokemon) {
+    const item = window.ItemData ? window.ItemData.getItem(itemId) : null;
+    if (!item) return { success: false, reason: '未知道具' };
+
+    const count = this.getItemCount(playerNum, itemId);
+    if (count <= 0) return { success: false, reason: '道具不足' };
+
+    let healed = false;
+    let revived = false;
+    let healAmount = 0;
+
+    if (item.canRevive && pokemon.currentHP <= 0) {
+      // 复活药剂：复活阵亡精灵
+      healAmount = Math.floor(pokemon.stats.maxHP * item.healRatio);
+      pokemon.currentHP = healAmount;
+      if (pokemon.status) pokemon.status = null;
+      revived = true;
+      healed = true;
+    } else if (!item.canRevive && pokemon.currentHP > 0) {
+      // 恢复药：恢复存活精灵血量
+      const maxHP = pokemon.stats.maxHP;
+      if (pokemon.currentHP >= maxHP) {
+        return { success: false, reason: '血量已满' };
+      }
+      healAmount = Math.floor(maxHP * item.healRatio);
+      pokemon.currentHP = Math.min(maxHP, pokemon.currentHP + healAmount);
+      healed = true;
+    } else {
+      return { success: false, reason: '此道具无法对该精灵使用' };
+    }
+
+    if (healed) {
+      this.useItem(playerNum, itemId);
+    }
+
+    return { success: true, healAmount, revived, healed };
   },
 
   // ====== 3. 精灵档位划分（按种族值总和） ======

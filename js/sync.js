@@ -274,6 +274,32 @@ async function downloadLotteryHistory() {
   }
 }
 
+// 上传道具背包数据到云端
+async function uploadItems(itemsData) {
+  try {
+    await upsertRow('pokemon_items', { id: 'global', data: JSON.stringify(itemsData) });
+    return { success: true };
+  } catch (e) {
+    console.error('上传道具数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取道具背包数据
+async function downloadItems() {
+  try {
+    const data = await selectById('pokemon_items', 'data', 'global');
+    if (!data) return { success: false, error: '云端无道具数据' };
+    return { success: true, itemsData: JSON.parse(data.data) };
+  } catch (e) {
+    if (e.status === 404 || e.message.includes('PGRST116')) {
+      return { success: false, error: '云端无道具数据' };
+    }
+    console.error('拉取道具数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // === 离线上传队列：上传失败时暂存，联网后自动补传 ===
 const OFFLINE_QUEUE_KEY = 'offline_sync_queue';
 
@@ -306,6 +332,9 @@ async function uploadWithRetry(type, data) {
       break;
     case 'lotteryHistory':
       result = await uploadLotteryHistory(data.historyData);
+      break;
+    case 'items':
+      result = await uploadItems(data.itemsData);
       break;
     default:
       return { success: false, error: 'unknown type' };
@@ -371,6 +400,8 @@ window.TeamSync = {
   downloadOwnership,
   uploadLotteryHistory: (historyData) => uploadWithRetry('lotteryHistory', { historyData }),
   downloadLotteryHistory,
+  uploadItems: (itemsData) => uploadWithRetry('items', { itemsData }),
+  downloadItems,
   flushOfflineQueue,
   getOfflineQueue,
 };

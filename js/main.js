@@ -182,6 +182,34 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 从云端同步道具背包数据
+  if (window.TeamSync && window.TeamSync.downloadItems) {
+    try {
+      const result = await window.TeamSync.downloadItems();
+      if (result.success && result.itemsData) {
+        const localRaw = localStorage.getItem('pokemon_items') || '{}';
+        const localItems = JSON.parse(localRaw);
+        // 合并：取两者中数量较大值（避免覆盖）
+        const merged = {};
+        const allPlayers = new Set([...Object.keys(result.itemsData), ...Object.keys(localItems)]);
+        allPlayers.forEach(pn => {
+          const cloud = result.itemsData[pn] || {};
+          const local = localItems[pn] || {};
+          const allItemIds = new Set([...Object.keys(cloud), ...Object.keys(local)]);
+          const playerMerged = {};
+          allItemIds.forEach(id => {
+            playerMerged[id] = Math.max(cloud[id] || 0, local[id] || 0);
+          });
+          merged[pn] = playerMerged;
+        });
+        localStorage.setItem('pokemon_items', JSON.stringify(merged));
+        console.log('[SYNC] 道具数据已从云端同步', merged);
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步道具数据失败:', e);
+    }
+  }
+
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
   // 保护：本地已有队伍时不覆盖，避免本地进化结果被云端旧数据回退
   if (window.TeamSync) {

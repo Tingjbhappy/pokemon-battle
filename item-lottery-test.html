@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>道具抽奖测试页面</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', sans-serif; background: #1a1a2e; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+h1 { margin-bottom: 20px; font-size: 24px; }
+.test-controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.test-controls button { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: transform 0.2s; }
+.test-controls button:hover { transform: scale(1.05); }
+.btn-easy { background: #4caf50; color: #fff; }
+.btn-normal { background: #ff9800; color: #fff; }
+.btn-hard { background: #f44336; color: #fff; }
+.btn-reset { background: #9e9e9e; color: #fff; }
+.btn-show { background: #9b59b6; color: #fff; }
+
+/* 道具展示区 */
+.item-grid { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.item-card { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; text-align: center; width: 120px; }
+.item-card img { width: 48px; height: 48px; object-fit: contain; }
+.item-card .name { font-size: 13px; margin-top: 6px; font-weight: bold; }
+.item-card .desc { font-size: 11px; color: #aaa; margin-top: 4px; }
+.item-card .count { background: #e91e63; border-radius: 12px; padding: 2px 8px; font-size: 12px; display: inline-block; margin-top: 6px; }
+
+/* 抽奖浮层 */
+.lottery-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 9999; }
+.lottery-overlay.active { display: flex; }
+.lottery-container { max-width: 600px; width: 90%; text-align: center; }
+.lottery-title { font-size: 22px; margin-bottom: 8px; }
+.lottery-subtitle { font-size: 14px; color: #aaa; margin-bottom: 20px; }
+
+/* 道具展示行 */
+.intro-item-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
+.intro-item-card { width: 60px; height: 60px; border-radius: 8px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; animation: popIn 0.4s ease; }
+.intro-item-card img { width: 40px; height: 40px; object-fit: contain; }
+@keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* 精灵球 */
+.balls-row { display: flex; gap: 16px; justify-content: center; margin: 20px 0; }
+.lottery-ball { width: 60px; height: 60px; border-radius: 50%; cursor: pointer; position: relative; transition: transform 0.2s; }
+.lottery-ball:hover { transform: scale(1.1); }
+.ball-top { position: absolute; top: 0; left: 0; width: 60px; height: 30px; border-radius: 60px 60px 0 0; background: linear-gradient(135deg, #e53935, #c62828); }
+.ball-bottom { position: absolute; bottom: 0; left: 0; width: 60px; height: 30px; border-radius: 0 0 60px 60px; background: linear-gradient(135deg, #f5f5f5, #e0e0e0); }
+.ball-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 60px; height: 4px; background: #333; }
+.ball-button { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #333; z-index: 2; }
+.ball-prize { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(0); width: 40px; height: 40px; background-size: contain; background-repeat: no-repeat; background-position: center; z-index: 3; transition: transform 0.5s; }
+
+.ball-shaking { animation: shake 0.6s ease; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } 75% { transform: rotate(-10deg); } }
+.ball-opened .ball-prize { transform: translate(-50%,-50%) scale(1); }
+.ball-opened .ball-top { transform: translateY(-30px) rotate(-30deg); opacity: 0.8; transition: transform 0.5s; }
+.ball-win .ball-top { background: linear-gradient(135deg, #ffd700, #ff8f00); }
+
+.lottery-message { min-height: 80px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.lottery-message h2 { font-size: 20px; margin-bottom: 6px; }
+.lottery-message .win-item-icon { width: 64px; height: 64px; margin: 8px 0; }
+.lottery-message .win-item-desc { font-size: 13px; color: #aaa; }
+.lose-subtitle { font-size: 14px; color: #888; }
+
+.lottery-continue-btn { padding: 10px 30px; background: #4caf50; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin-top: 16px; }
+
+.win-flash-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 10000; pointer-events: none; animation: flashFade 1.5s ease forwards; }
+@keyframes flashFade { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 统计区 */
+.stats { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 16px; margin-top: 16px; width: 100%; max-width: 500px; }
+.stats h3 { font-size: 16px; margin-bottom: 10px; }
+.stats-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.stats-row span:last-child { font-weight: bold; }
+
+/* 历史记录 */
+.history { margin-top: 16px; width: 100%; max-width: 500px; }
+.history h3 { font-size: 16px; margin-bottom: 10px; }
+.history-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
+.history-item img { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+<h1>🎮 道具抽奖测试页面</h1>
+
+<!-- 道具图鉴 -->
+<div class="item-grid" id="item-grid"></div>
+
+<!-- 测试按钮 -->
+<div class="test-controls">
+  <button class="btn-easy" onclick="testDraw('easy')">简单训练师抽奖</button>
+  <button class="btn-normal" onclick="testDraw('normal')">普通训练师抽奖</button>
+  <button class="btn-hard" onclick="testDraw('hard')">困难训练师抽奖</button>
+  <button class="btn-show" onclick="showInventory()">查看背包</button>
+  <button class="btn-reset" onclick="resetData()">重置数据</button>
+</div>
+
+<!-- 统计 -->
+<div class="stats" id="stats"></div>
+
+<!-- 历史 -->
+<div class="history" id="history"></div>
+
+<!-- 抽奖浮层 -->
+<div class="lottery-overlay" id="lottery-overlay">
+  <div class="lottery-container" id="lottery-container"></div>
+</div>
+
+<script>
+// === 道具定义（与项目内 items.js 一致） ===
+var ITEMS = {
+  small_potion: {
+    id: 'small_potion', name: '小恢复药', icon: 'assets/items/Small Potion.png',
+    desc: '恢复单个小精灵1/4血量（25%）',
+    dropDifficulties: ['easy'], dropRate: 0.25,
+  },
+  large_potion: {
+    id: 'large_potion', name: '大恢复药', icon: 'assets/items/Large Potion.png',
+    desc: '恢复单个小精灵全部血量',
+    dropDifficulties: ['normal'], dropRate: 0.20,
+  },
+  revive_elixir: {
+    id: 'revive_elixir', name: '复活药剂', icon: 'assets/items/Revive Elixir.png',
+    desc: '复活已阵亡的小精灵并恢复一半血量',
+    dropDifficulties: ['normal', 'hard'], dropRate: 0.10,
+  },
+  mega_emblem: {
+    id: 'mega_emblem', name: 'Mega进化徽记', icon: 'assets/items/Mega Evolution Emblem.png',
+    desc: '使特定小精灵阵亡后Mega进化重新满血参与战斗（敬请期待）',
+    dropDifficulties: ['hard'], dropRate: 0.10,
+  },
+};
+
+var ITEM_LIST = Object.values(ITEMS);
+var STORAGE_KEY = 'pokemon_items';
+var HISTORY_KEY = 'item_lottery_test_history';
+
+// 获取道具背包
+function getInventory() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"1":{}}'); }
+  catch { return { "1": {} }; }
+}
+
+// 保存道具背包
+function saveInventory(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// 添加道具
+function addItem(itemId) {
+  var inv = getInventory();
+  if (!inv["1"]) inv["1"] = {};
+  inv["1"][itemId] = (inv["1"][itemId] || 0) + 1;
+  saveInventory(inv);
+}
+
+// 获取历史
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
+  catch { return []; }
+}
+
+// 添加历史
+function addHistory(record) {
+  var h = getHistory();
+  h.unshift(record);
+  if (h.length > 50) h.length = 50;
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+}
+
+// 根据难度抽奖
+function drawItem(difficulty) {
+  var droppable = ITEM_LIST.filter(function(item) {
+    return item.dropDifficulties && item.dropDifficulties.indexOf(difficulty) >= 0;
+  });
+  if (droppable.length === 0) return null;
+  var shuffled = droppable.slice().sort(function() { return Math.random() - 0.5; });
+  for (var i = 0; i < shuffled.length; i++) {
+    if (Math.random() < shuffled[i].dropRate) return shuffled[i];
+  }
+  if (Math.random() < 0.5) return shuffled[0];
+  return null;
+}
+
+// === 渲染道具图鉴 ===
+function renderItemGrid() {
+  var grid = document.getElementById('item-grid');
+  var inv = getInventory()["1"] || {};
+  grid.innerHTML = ITEM_LIST.map(function(item) {
+    var count = inv[item.id] || 0;
+    return '<div class="item-card">' +
+      '<img src="' + item.icon + '" onerror="this.src=\'assets/items/000.png\'">' +
+      '<div class="name">' + item.name + '</div>' +
+      '<div class="desc">' + item.desc + '</div>' +
+      '<div class="count">x' + count + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// === 渲染统计 ===
+function renderStats() {
+  var h = getHistory();
+  var stats = {};
+  h.forEach(function(r) {
+    if (r.won) {
+      stats[r.itemId] = (stats[r.itemId] || 0) + 1;
+    }
+  });
+  var totalWon = h.filter(function(r) { return r.won; }).length;
+  var totalDraws = h.length;
+
+  var html = '<h3>抽奖统计</h3>';
+  html += '<div class="stats-row"><span>总抽奖次数</span><span>' + totalDraws + '</span></div>';
+  html += '<div class="stats-row"><span>中奖次数</span><span>' + totalWon + '</span></div>';
+  html += '<div class="stats-row"><span>中奖率</span><span>' + (totalDraws > 0 ? Math.round(totalWon / totalDraws * 100) : 0) + '%</span></div>';
+  html += '<div style="margin-top:8px;font-size:13px;color:#aaa">各道具获得：</div>';
+  ITEM_LIST.forEach(function(item) {
+    html += '<div class="stats-row"><span>' + item.name + '</span><span>' + (stats[item.id] || 0) + ' 个</span></div>';
+  });
+  document.getElementById('stats').innerHTML = html;
+}
+
+// === 渲染历史 ===
+function renderHistory() {
+  var h = getHistory();
+  var el = document.getElementById('history');
+  if (h.length === 0) {
+    el.innerHTML = '<h3>抽奖历史</h3><div style="color:#888;font-size:13px">暂无记录</div>';
+    return;
+  }
+  var labels = { easy: '简单', normal: '普通', hard: '困难' };
+  var html = '<h3>抽奖历史（最近' + h.length + '条）</h3>';
+  h.forEach(function(r) {
+    var d = new Date(r.time);
+    var dateStr = (d.getMonth()+1) + '/' + d.getDate() + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+    if (r.won) {
+      html += '<div class="history-item">' +
+        '<img src="' + ITEMS[r.itemId].icon + '" onerror="this.src=\'assets/items/000.png\'">' +
+        '<span>获得 ' + ITEMS[r.itemId].name + '</span>' +
+        '<span style="color:#888;margin-left:auto">' + labels[r.difficulty] + ' · ' + dateStr + '</span>' +
+      '</div>';
+    } else {
+      html += '<div class="history-item">' +
+        '<span>未获得道具</span>' +
+        '<span style="color:#888;margin-left:auto">' + labels[r.difficulty] + ' · ' + dateStr + '</span>' +
+      '</div>';
+    }
+  });
+  el.innerHTML = html;
+}
+
+// === 刷新所有显示 ===
+function refreshAll() {
+  renderItemGrid();
+  renderStats();
+  renderHistory();
+}
+
+// === 查看背包 ===
+function showInventory() {
+  var inv = getInventory()["1"] || {};
+  var msg = '当前背包：\n';
+  ITEM_LIST.forEach(function(item) {
+    msg += item.name + ': ' + (inv[item.id] || 0) + ' 个\n';
+  });
+  alert(msg);
+}
+
+// === 重置数据 ===
+function resetData() {
+  if (!confirm('确认重置所有道具和抽奖历史？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(HISTORY_KEY);
+  refreshAll();
+}
+
+// === 抽奖逻辑 ===
+var _phase = 'idle';
+var _winIndex = -1;
+var _ballPrizes = [];
+
+function testDraw(difficulty) {
+  if (_phase !== 'idle') return;
+  _phase = 'intro';
+
+  var drawResult = drawItem(difficulty);
+  var ballPrizes = [];
+  var winIndex = -1;
+
+  if (drawResult) {
+    winIndex = Math.floor(Math.random() * 5);
+    for (var i = 0; i < 5; i++) {
+      ballPrizes.push(i === winIndex ? drawResult : ITEM_LIST[Math.floor(Math.random() * ITEM_LIST.length)]);
+    }
+  } else {
+    for (var i = 0; i < 5; i++) {
+      ballPrizes.push(ITEM_LIST[Math.floor(Math.random() * ITEM_LIST.length)]);
+    }
+  }
+
+  _winIndex = winIndex;
+  _ballPrizes = ballPrizes;
+
+  var overlay = document.getElementById('lottery-overlay');
+  var container = document.getElementById('lottery-container');
+  var labels = { easy: '简单', normal: '普通', hard: '困难' };
+
+  // 阶段1：展示道具
+  container.innerHTML =
+    '<h2 class="lottery-title">击败了' + labels[difficulty] + '训练师！</h2>' +
+    '<p class="lottery-subtitle">' + labels[difficulty] + '训练师掉落道具，选一个精灵球试试运气吧</p>' +
+    '<div class="intro-item-row" id="intro-row">' +
+      ballPrizes.map(function(item) {
+        return '<div class="intro-item-card"><img src="' + item.icon + '" onerror="this.src=\'assets/items/000.png\'"></div>';
+      }).join('') +
+    '</div>' +
+    '<div style="color:#aaa;font-size:13px">道具已展示！即将装入精灵球…</div>';
+
+  overlay.classList.add('active');
+
+  // 延迟切到球选择
+  setTimeout(function() {
+    container.innerHTML =
+      '<h2 class="lottery-title">选择一个精灵球</h2>' +
+      '<p class="lottery-subtitle">点击精灵球开球揭晓</p>' +
+      '<div class="balls-row" id="balls-row">' +
+        ballPrizes.map(function(item, i) {
+          return '<div class="lottery-ball" onclick="selectBall(' + i + ')" data-index="' + i + '">' +
+            '<div class="ball-top"></div>' +
+            '<div class="ball-bottom"></div>' +
+            '<div class="ball-center"></div>' +
+            '<div class="ball-button"></div>' +
+            '<div class="ball-prize" style="background-image:url(\'' + item.icon + '\')"></div>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<div class="lottery-message" id="lottery-message"></div>';
+    _phase = 'balls';
+  }, 1800);
+}
+
+function selectBall(index) {
+  if (_phase !== 'balls') return;
+  _phase = 'opening';
+
+  var balls = document.querySelectorAll('.lottery-ball');
+  var clickedBall = balls[index];
+  var isWin = _winIndex === index;
+
+  clickedBall.classList.add('ball-shaking');
+
+  setTimeout(function() {
+    clickedBall.classList.remove('ball-shaking');
+    clickedBall.classList.add('ball-opened');
+
+    if (isWin) {
+      clickedBall.classList.add('ball-win');
+      // 闪光
+      var flash = document.createElement('div');
+      flash.className = 'win-flash-overlay';
+      document.body.appendChild(flash);
+      setTimeout(function() { flash.remove(); }, 1500);
+
+      var item = _ballPrizes[index];
+      // 发放道具
+      addItem(item.id);
+      // 记录历史
+      addHistory({ time: Date.now(), won: true, itemId: item.id, difficulty: _getDifficulty() });
+
+      document.getElementById('lottery-message').innerHTML =
+        '<img class="win-item-icon" src="' + item.icon + '" onerror="this.src=\'assets/items/000.png\'">' +
+        '<h2 style="color:#ffd700">🎉 获得 ' + item.name + '！</h2>' +
+        '<p class="win-item-desc">' + item.desc + '</p>';
+
+      // 揭晓其他球
+      setTimeout(function() { revealOthers(index); }, 1200);
+    } else {
+      addHistory({ time: Date.now(), won: false, itemId: null, difficulty: _getDifficulty() });
+      document.getElementById('lottery-message').innerHTML =
+        '<h2 style="color:#888">很遗憾，没有获得道具</h2>' +
+        '<p class="lose-subtitle">下次挑战再试试运气吧</p>';
+      setTimeout(function() { revealOthers(index); }, 600);
+    }
+
+    // 显示继续按钮
+    setTimeout(function() {
+      var msgEl = document.getElementById('lottery-message');
+      if (msgEl) {
+        var btn = document.createElement('button');
+        btn.className = 'lottery-continue-btn';
+        btn.textContent = '继续 ▶';
+        btn.onclick = closeLottery;
+        msgEl.appendChild(btn);
+      }
+    }, 1600);
+  }, 600);
+}
+
+function _getDifficulty() {
+  // 从标题解析难度
+  var title = document.querySelector('.lottery-title');
+  if (!title) return 'normal';
+  var t = title.textContent;
+  if (t.indexOf('简单') >= 0) return 'easy';
+  if (t.indexOf('困难') >= 0) return 'hard';
+  return 'normal';
+}
+
+function revealOthers(excludeIndex) {
+  var balls = document.querySelectorAll('.lottery-ball');
+  balls.forEach(function(ball, i) {
+    if (i === excludeIndex) return;
+    setTimeout(function() {
+      ball.classList.add('ball-opened');
+    }, i * 150);
+  });
+}
+
+function closeLottery() {
+  var overlay = document.getElementById('lottery-overlay');
+  overlay.classList.remove('active');
+  _phase = 'idle';
+  refreshAll();
+}
+
+// 初始化
+refreshAll();
+</script>
+</body>
+</html>

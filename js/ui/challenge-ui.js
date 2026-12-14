@@ -212,6 +212,10 @@ var ChallengeUI = {
               ${state.playerAlive.map((p, i) => this.renderBetweenPokemon(p, i, 'player')).join('')}
             </div>
             ${state.activePlayer ? `<div class="active-pokemon">已派出: <strong>${state.activePlayer.name}</strong> (HP ${state.activePlayer.currentHP}/${state.activePlayer.stats.maxHP})</div>` : '<div class="active-pokemon waiting">选择你的宝可梦…</div>'}
+            <!-- 道具使用区 -->
+            <div class="item-use-section" id="item-use-section">
+              ${this._renderItemUseSection(state)}
+            </div>
           </div>
 
           <!-- NPC方 — 直接展示精灵 -->
@@ -236,9 +240,168 @@ var ChallengeUI = {
     document.getElementById('start-challenge-battle-btn').addEventListener('click', () => this.beginChallengeBattle());
     document.getElementById('challenge-abandon-btn').addEventListener('click', () => this.abandonChallenge());
 
+    // 绑定道具使用按钮
+    this._bindItemUseButtons(state);
+
     // 如果NPC已自动选派，且玩家也已选，则启用按钮
     const btn = document.getElementById('start-challenge-battle-btn');
     if (btn) btn.disabled = !(state.activePlayer && npc.currentNPC);
+  },
+
+  // 渲染道具使用区域
+  _renderItemUseSection(state) {
+    if (!window.ItemData) return '';
+    const playerNum = state.playerNum;
+    const items = window.GameData.getItems(playerNum);
+    const itemList = Object.entries(items).filter(([id, cnt]) => cnt > 0);
+    
+    if (itemList.length === 0) {
+      return '<div class="item-empty" style="font-size:12px;color:#888;padding:6px 0">暂无道具</div>';
+    }
+
+    // 本场战斗已使用道具标记
+    if (this._itemUsedThisBattle === undefined) this._itemUsedThisBattle = false;
+
+    const usedTag = this._itemUsedThisBattle ? '<span style="color:#f44;font-size:11px">（本场已用）</span>' : '';
+    
+    const buttons = itemList.map(([itemId, count]) => {
+      const item = window.ItemData.getItem(itemId);
+      if (!item) return '';
+      return `
+        <button class="item-use-btn" data-item-id="${itemId}" data-count="${count}"
+          style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;margin:2px;background:#fff;border:1px solid #ccc;border-radius:6px;cursor:pointer;font-size:12px"
+          title="${item.desc}">
+          <img src="${item.icon}" style="width:20px;height:20px" onerror="this.style.display='none'">
+          <span>${item.name}</span>
+          <span style="background:#e0e0e0;border-radius:8px;padding:0 5px;font-size:10px">${count}</span>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="item-buttons" style="margin-top:6px">
+        <div style="font-size:12px;color:#666;margin-bottom:3px">道具 ${usedTag}</div>
+        <div>${buttons}</div>
+      </div>
+    `;
+  },
+
+  // 绑定道具使用按钮事件
+  _bindItemUseButtons(state) {
+    const buttons = this.betweenScreen.querySelectorAll('.item-use-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this._itemUsedThisBattle) {
+          this._showItemToast('本场战斗已使用过道具', '#f44');
+          return;
+        }
+        const itemId = btn.dataset.itemId;
+        this._showItemUseDialog(state, itemId);
+      });
+    });
+  },
+
+  // 显示道具使用选择对话框（选择对哪只精灵使用）
+  _showItemUseDialog(state, itemId) {
+    const item = window.ItemData.getItem(itemId);
+    if (!item) return;
+    const playerNum = state.playerNum;
+
+    // 根据道具类型筛选可用精灵
+    let targetList;
+    if (item.canRevive) {
+      // 复活药剂：只能对已阵亡的精灵使用
+      targetList = state.playerAlive
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => p.currentHP <= 0);
+    } else if (item.healRatio > 0) {
+      // 恢复药：只能对存活且未满血的精灵使用
+      targetList = state.playerAlive
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => p.currentHP > 0 && p.currentHP < p.stats.maxHP);
+    } else {
+      this._showItemToast('该道具暂时无法使用', '#f44');
+      return;
+    }
+
+    if (targetList.length === 0) {
+      const msg = item.canRevive ? '没有已阵亡的精灵' : '所有精灵血量已满';
+      this._showItemToast(msg, '#f44');
+      return;
+    }
+
+    // 创建选择浮层
+    const dialog = document.createElement('div');
+    dialog.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center';
+    
+    dialog.innerHTML = `
+      <div style="background:#fff;border-radius:12px;padding:20px;width:380px;max-width:90vw">
+        <h3 style="margin:0 0 12px;display:flex;align-items:center;gap:8px">
+          <img src="${item.icon}" style="width:24px;height:24px">
+          使用 ${item.name}
+        </h3>
+        <p style="font-size:13px;color:#666;margin:0 0 12px">${item.desc}</p>
+        <p style="font-size:13px;margin:0 0 10px">选择目标精灵：</p>
+        <div style="max-height:300px;overflow-y:auto">
+          ${targetList.map(({ p, i }) => {
+            const hpRatio = p.currentHP > 0 ? p.currentHP / p.stats.maxHP : 0;
+            const hpColor = hpRatio > 0.5 ? '#4caf50' : hpRatio > 0.2 ? '#ff9800' : '#f44336';
+            return `
+              <div class="item-target-btn" data-index="${i}"
+                style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #eee;border-radius:8px;margin-bottom:6px;cursor:pointer"
+                onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='#fff'">
+                <div style="width:32px;height:32px;background:url('assets/sprites/front/${p.spriteId}.png') center/contain no-repeat"></div>
+                <div style="flex:1">
+                  <div style="font-weight:bold;font-size:13px">${p.name}</div>
+                  <div style="font-size:11px;color:#666">HP ${p.currentHP}/${p.stats.maxHP}</div>
+                  <div style="width:100%;height:4px;background:#e0e0e0;border-radius:2px;margin-top:2px">
+                    <div style="width:${hpRatio*100}%;height:100%;background:${hpColor};border-radius:2px"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button id="item-dialog-cancel" style="width:100%;padding:8px;margin-top:8px;background:#e0e0e0;border:none;border-radius:6px;cursor:pointer">取消</button>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    // 绑定选择
+    dialog.querySelectorAll('.item-target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index);
+        const pokemon = state.playerAlive[idx];
+        const result = window.GameData.applyItem(playerNum, itemId, pokemon);
+        if (result.success) {
+          this._itemUsedThisBattle = true;
+          const msg = result.revived
+            ? `${item.name} 复活了 ${pokemon.name}，恢复 ${result.healAmount} HP`
+            : `${item.name} 恢复了 ${pokemon.name} ${result.healAmount} HP`;
+          this._showItemToast(msg, '#4caf50');
+          dialog.remove();
+          // 刷新界面
+          this.showChallengeBetweenScreen();
+        } else {
+          this._showItemToast(result.reason || '使用失败', '#f44');
+        }
+      });
+    });
+
+    document.getElementById('item-dialog-cancel').addEventListener('click', () => dialog.remove());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.remove();
+    });
+  },
+
+  // 显示道具使用提示
+  _showItemToast(msg, color) {
+    const toast = document.createElement('div');
+    toast.style.cssText = `position:fixed;top:20px;left:50%;transform:translateX(-50%);background:${color || '#333'};color:#fff;padding:10px 20px;border-radius:8px;z-index:10000;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3)`;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
   },
 
   renderBetweenPokemon(p, i, side) {
@@ -299,6 +462,9 @@ var ChallengeUI = {
 
     if (!state.activePlayer || !npc.currentNPC) return;
 
+    // 重置本场战斗道具使用标记
+    this._itemUsedThisBattle = false;
+
     this.betweenScreen.style.display = 'none';
     this.battleScreen.style.display = 'flex';
 
@@ -351,6 +517,27 @@ var ChallengeUI = {
           p.currentHP = p.stats.maxHP;
           if (p.status) p.status = null;
         });
+
+        // 道具抽奖：每击败一个训练师后单独出现道具抽奖页面
+        const defeatedNpc = npc;
+        const onComplete = () => {
+          if (state.currentNPCIndex + 1 >= state.npcs.length) {
+            this.showChallengeFinalResult();
+          } else {
+            this.showNPCDefeatedScreen();
+          }
+        };
+        if (window.ItemLotteryUI) {
+          window.ItemLotteryUI.show(
+            defeatedNpc.difficulty,
+            defeatedNpc.trainer.name,
+            state.playerNum,
+            onComplete
+          );
+        } else {
+          onComplete();
+        }
+        return;
       }
 
       // 精英训练师模式：击败NPC后显示击败画面（含去抽奖按钮）
