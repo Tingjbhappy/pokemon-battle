@@ -224,10 +224,14 @@ var ItemLotteryUI = {
       overlay.innerHTML = '';
       overlay.style.display = 'none';
     }
+    this._phase = 'idle';
     const cb = this._onComplete;
     this._onComplete = null;
     if (cb) {
-      requestAnimationFrame(() => cb());
+      // 延迟一帧确保 overlay 完全关闭后再继续后续流程
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => cb());
+      });
     }
   },
 };
