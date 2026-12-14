@@ -111,8 +111,14 @@ window.addEventListener('DOMContentLoaded', async () => {
         delete cloudExp.__badges__;
         const localRaw = localStorage.getItem('pokemon_exp_data') || '{}';
         const localExp = JSON.parse(localRaw);
-        // 合并：云端为基准，本地已有值优先（防止覆盖未同步的最新数据）
-        const merged = { ...cloudExp, ...localExp };
+        // 合并：经验只增不减，取云端和本地的较大值
+        const merged = { ...cloudExp };
+        for (const key of Object.keys(localExp)) {
+          if (key === '__badges__') continue;
+          const localVal = parseFloat(localExp[key]) || 0;
+          const cloudVal = parseFloat(merged[key]) || 0;
+          merged[key] = Math.max(localVal, cloudVal);
+        }
         localStorage.setItem('pokemon_exp_data', JSON.stringify(merged));
         console.log('[SYNC] 经验数据已从云端同步', merged);
       }
