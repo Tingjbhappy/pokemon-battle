@@ -161,6 +161,27 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 从云端同步抽奖历史记录
+  if (window.TeamSync && window.TeamSync.downloadLotteryHistory) {
+    try {
+      const result = await window.TeamSync.downloadLotteryHistory();
+      if (result.success && result.historyData) {
+        const localHistory = window.LotteryUI ? window.LotteryUI.getHistory() : [];
+        // 合并：按时间戳去重，云端+本地取并集后按时间倒序排列
+        const all = [...result.historyData, ...localHistory];
+        const seen = new Set();
+        const merged = all
+          .filter(r => { const k = `${r.time}-${r.pokemonId}`; if (seen.has(k)) return false; seen.add(k); return true; })
+          .sort((a, b) => b.time - a.time)
+          .slice(0, 100);
+        localStorage.setItem('lottery_history', JSON.stringify(merged));
+        console.log('[SYNC] 抽奖历史已从云端同步', merged.length, '条');
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步抽奖历史失败:', e);
+    }
+  }
+
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
   // 保护：本地已有队伍时不覆盖，避免本地进化结果被云端旧数据回退
   if (window.TeamSync) {

@@ -700,6 +700,65 @@ var SelectUI = {
     expBtn.textContent = `玩家${playerNum} 全员经验+1`;
     expBtn.addEventListener('click', () => this.addExpToAllPokemon(playerNum));
     this.activeSlotsEl.appendChild(expBtn);
+
+    // 抽奖历史按钮
+    const lotteryBtn = document.createElement('button');
+    lotteryBtn.className = 'select-btn';
+    lotteryBtn.style.cssText = 'width:100%;margin-top:6px;padding:8px;background:#9b59b6;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px';
+    lotteryBtn.textContent = '🎲 抽奖历史';
+    lotteryBtn.addEventListener('click', () => this.showLotteryHistory());
+    this.activeSlotsEl.appendChild(lotteryBtn);
+  },
+
+  // 展示抽奖历史记录浮层
+  showLotteryHistory() {
+    let panel = document.getElementById('lottery-history-panel');
+    if (panel) panel.remove();
+
+    panel = document.createElement('div');
+    panel.id = 'lottery-history-panel';
+    panel.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel) panel.remove();
+    });
+
+    const history = window.LotteryUI ? window.LotteryUI.getHistory() : [];
+    const totalWins = history.length;
+
+    let listHtml;
+    if (history.length === 0) {
+      listHtml = '<div style="text-align:center;color:#888;padding:40px 0">暂无中奖记录<br><span style="font-size:12px">击败道馆馆主后抽奖即可获得</span></div>';
+    } else {
+      listHtml = history.map(r => {
+        const date = new Date(r.time);
+        const dateStr = `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        const guaranteedTag = r.guaranteed ? '<span style="color:#f1c40f;font-size:11px"> 保底</span>' : '';
+        return `
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #eee">
+            <div style="width:40px;height:40px;flex-shrink:0;background:url('assets/sprites/front/${r.spriteId}.png') center/contain no-repeat"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:bold;font-size:14px">${r.pokemonName}${guaranteedTag}</div>
+              <div style="font-size:12px;color:#666">${dateStr} · ${r.trainerName}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    panel.innerHTML = `
+      <div style="background:#fff;border-radius:12px;width:420px;max-width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:16px 20px;background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:18px;font-weight:bold">🎲 抽奖历史</div>
+            <div style="font-size:12px;opacity:0.8">累计中奖 ${totalWins} 次</div>
+          </div>
+          <button id="lottery-history-close" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer">×</button>
+        </div>
+        <div style="overflow-y:auto;flex:1">${listHtml}</div>
+      </div>
+    `;
+    document.body.appendChild(panel);
+    document.getElementById('lottery-history-close').addEventListener('click', () => panel.remove());
   },
 
   // 给指定玩家的所有绑定精灵经验+1并上传云端

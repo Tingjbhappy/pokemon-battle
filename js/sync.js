@@ -248,6 +248,32 @@ async function downloadOwnership() {
   }
 }
 
+// 上传抽奖历史记录到云端
+async function uploadLotteryHistory(historyData) {
+  try {
+    await upsertRow('lottery_history', { id: 'global', data: JSON.stringify(historyData) });
+    return { success: true };
+  } catch (e) {
+    console.error('上传抽奖历史失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取抽奖历史记录
+async function downloadLotteryHistory() {
+  try {
+    const data = await selectById('lottery_history', 'data', 'global');
+    if (!data) return { success: false, error: '云端无抽奖历史' };
+    return { success: true, historyData: JSON.parse(data.data) };
+  } catch (e) {
+    if (e.status === 404 || e.message.includes('PGRST116')) {
+      return { success: false, error: '云端无抽奖历史' };
+    }
+    console.error('拉取抽奖历史失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // === 离线上传队列：上传失败时暂存，联网后自动补传 ===
 const OFFLINE_QUEUE_KEY = 'offline_sync_queue';
 
@@ -277,6 +303,9 @@ async function uploadWithRetry(type, data) {
       break;
     case 'ownership':
       result = await uploadOwnership(data.ownershipData);
+      break;
+    case 'lotteryHistory':
+      result = await uploadLotteryHistory(data.historyData);
       break;
     default:
       return { success: false, error: 'unknown type' };
@@ -340,6 +369,8 @@ window.TeamSync = {
   downloadBadges,
   uploadOwnership: (ownershipData) => uploadWithRetry('ownership', { ownershipData }),
   downloadOwnership,
+  uploadLotteryHistory: (historyData) => uploadWithRetry('lotteryHistory', { historyData }),
+  downloadLotteryHistory,
   flushOfflineQueue,
   getOfflineQueue,
 };

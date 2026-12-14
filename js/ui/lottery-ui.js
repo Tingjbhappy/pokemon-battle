@@ -9,9 +9,10 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
 
 var LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
+  HISTORY_KEY: 'lottery_history',
   PITY_THRESHOLD: 10,
-  BASE_WIN_RATE: 1 / 10,
-  MIN_WIN_RATE: 1 / 50,
+  BASE_WIN_RATE: 1 / 3,
+  MIN_WIN_RATE: 1 / 15,
 
   getPityCount() {
     return parseInt(localStorage.getItem(this.PITY_KEY) || '0', 10);
@@ -23,6 +24,23 @@ var LotteryUI = {
   },
   resetPityCount() {
     localStorage.setItem(this.PITY_KEY, '0');
+  },
+
+  // === 中奖历史记录 ===
+  getHistory() {
+    try { return JSON.parse(localStorage.getItem(this.HISTORY_KEY) || '[]'); }
+    catch { return []; }
+  },
+
+  addHistory(record) {
+    const history = this.getHistory();
+    history.unshift(record); // 最新的在前
+    if (history.length > 100) history.length = 100; // 最多保留100条
+    localStorage.setItem(this.HISTORY_KEY, JSON.stringify(history));
+    // 上传到云端
+    if (window.TeamSync && window.TeamSync.uploadLotteryHistory) {
+      window.TeamSync.uploadLotteryHistory(history);
+    }
   },
   getTotalStats(p) {
     const s = p.baseStats;
@@ -417,6 +435,16 @@ var LotteryUI = {
   // 绑定中奖精灵
   async _bindWonPokemon(pokemon) {
     this.resetPityCount();
+    // 记录中奖历史
+    this.addHistory({
+      time: Date.now(),
+      pokemonId: pokemon.id,
+      pokemonName: pokemon.name,
+      spriteId: pokemon.spriteId,
+      trainerName: this._currentTrainer ? this._currentTrainer.name : '未知',
+      playerNum: this._currentPlayerNum,
+      guaranteed: !!this._drawResult && this._drawResult.guaranteed,
+    });
     // 先从云端同步最新归属数据，避免覆盖其他设备的修改
     if (window.TeamSync && window.TeamSync.downloadOwnership) {
       try {
