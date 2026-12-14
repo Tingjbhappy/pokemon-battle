@@ -90,7 +90,7 @@ async function downloadPreset(player, slot) {
   try {
     const data = await selectById('teams', 'player1', key);
     if (!data) return { success: false, error: '云端无此预设' };
-    const ids = JSON.parse(data.player1);
+    const ids = typeof data.player1 === 'string' ? JSON.parse(data.player1) : data.player1;
     if (!Array.isArray(ids) || ids.length === 0) {
       return { success: false, error: '云端预设为空' };
     }
@@ -120,7 +120,8 @@ async function downloadWinCounts() {
   try {
     const data = await selectById('win_counts', 'counts', 'global');
     if (!data) return { success: false, error: '云端无胜场数据' };
-    return { success: true, counts: JSON.parse(data.counts) };
+    const counts = typeof data.counts === 'string' ? JSON.parse(data.counts) : data.counts;
+    return { success: true, counts };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无胜场数据' };
@@ -154,7 +155,7 @@ async function uploadExpData(expData) {
       try {
         const existing = await selectById('exp_data', 'data', 'global');
         if (existing) {
-          const parsed = JSON.parse(existing.data) || {};
+          const parsed = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
           if (parsed[BADGES_STORE_KEY]) {
             merged[BADGES_STORE_KEY] = parsed[BADGES_STORE_KEY];
           }
@@ -174,7 +175,8 @@ async function downloadExpData() {
   try {
     const data = await selectById('exp_data', 'data', 'global');
     if (!data) return { success: false, error: '云端无经验数据' };
-    return { success: true, expData: JSON.parse(data.data) };
+    const expData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    return { success: true, expData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无经验数据' };
@@ -189,7 +191,7 @@ async function downloadBadges() {
   try {
     const data = await selectById('exp_data', 'data', 'global');
     if (!data) return { success: false, error: '云端无徽章数据' };
-    const parsed = JSON.parse(data.data) || {};
+    const parsed = typeof data.data === 'string' ? JSON.parse(data.data) : (data.data || {});
     const badges = parsed[BADGES_STORE_KEY];
     if (!badges) return { success: false, error: '云端无徽章数据' };
     return { success: true, badgeData: badges };
@@ -210,7 +212,7 @@ async function uploadBadges(badgeData) {
       let merged = {};
       const existing = await selectById('exp_data', 'data', 'global');
       if (existing) {
-        try { merged = JSON.parse(existing.data) || {}; } catch { merged = {}; }
+        try { merged = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {}); } catch { merged = {}; }
       }
       merged[BADGES_STORE_KEY] = badgeData;
       await upsertRow('exp_data', { id: 'global', data: JSON.stringify(merged) });
@@ -238,7 +240,8 @@ async function downloadOwnership() {
   try {
     const data = await selectById('pokemon_ownership', 'data', 'global');
     if (!data) return { success: false, error: '云端无归属数据' };
-    return { success: true, ownershipData: JSON.parse(data.data) };
+    const ownershipData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    return { success: true, ownershipData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无归属数据' };
@@ -264,7 +267,8 @@ async function downloadLotteryHistory() {
   try {
     const data = await selectById('lottery_history', 'data', 'global');
     if (!data) return { success: false, error: '云端无抽奖历史' };
-    return { success: true, historyData: JSON.parse(data.data) };
+    const historyData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    return { success: true, historyData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无抽奖历史' };
@@ -290,7 +294,8 @@ async function downloadItems() {
   try {
     const data = await selectById('pokemon_items', 'data', 'global');
     if (!data) return { success: false, error: '云端无道具数据' };
-    return { success: true, itemsData: JSON.parse(data.data) };
+    const itemsData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    return { success: true, itemsData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无道具数据' };
@@ -316,7 +321,8 @@ async function downloadEvoData() {
   try {
     const data = await selectById('pokemon_evo_data', 'data', 'global');
     if (!data) return { success: false, error: '云端无进化数据' };
-    return { success: true, evoData: JSON.parse(data.data) };
+    const evoData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    return { success: true, evoData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
       return { success: false, error: '云端无进化数据' };
