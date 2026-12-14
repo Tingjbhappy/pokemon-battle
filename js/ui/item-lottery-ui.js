@@ -96,7 +96,7 @@ var ItemLotteryUI = {
               </div>
             `).join('')}
           </div>
-          <div class="intro-loading-text">道具已展示！</div>
+          <div class="intro-loading-text">点击任意处或等待自动进入抽奖</div>
         </div>
         <!-- 阶段2: 精灵球选择 -->
         <div class="lottery-balls-stage" id="item-balls-stage" style="display:none">
@@ -120,13 +120,32 @@ var ItemLotteryUI = {
     `;
 
     // 延迟切换到球选择阶段
-    setTimeout(() => {
-      const introStage = document.getElementById('item-intro-stage');
-      const ballsStage = document.getElementById('item-balls-stage');
-      if (introStage) introStage.style.display = 'none';
-      if (ballsStage) ballsStage.style.display = 'block';
-      this._phase = 'balls';
-    }, 1800);
+    this._introTimer = setTimeout(() => {
+      this._enterBallsStage();
+    }, 1500);
+
+    // 点击跳过展示阶段
+    overlay.addEventListener('click', (e) => {
+      if (this._phase === 'intro') {
+        e.stopPropagation();
+        this._enterBallsStage();
+      }
+    }, { once: true });
+  },
+
+  // 进入精灵球选择阶段
+  _enterBallsStage() {
+    if (this._phase !== 'intro') return;
+    if (this._introTimer) {
+      clearTimeout(this._introTimer);
+      this._introTimer = null;
+    }
+    const introStage = document.getElementById('item-intro-stage');
+    const ballsStage = document.getElementById('item-balls-stage');
+    if (introStage) introStage.style.display = 'none';
+    if (ballsStage) ballsStage.style.display = 'block';
+    this._phase = 'balls';
+    console.log('[ItemLottery] 进入抽奖阶段');
   },
 
   // 选择一个球

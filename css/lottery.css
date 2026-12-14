@@ -83,6 +83,46 @@
   gap: 20px;
 }
 
+/* 道具抽奖展示阶段 */
+.intro-item-card {
+  width: 80px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: intro-item-appear 0.5s ease forwards;
+}
+
+.intro-item-card:nth-child(1) { animation-delay: 0.1s; }
+.intro-item-card:nth-child(2) { animation-delay: 0.2s; }
+.intro-item-card:nth-child(3) { animation-delay: 0.3s; }
+.intro-item-card:nth-child(4) { animation-delay: 0.4s; }
+.intro-item-card:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes intro-item-appear {
+  0% { opacity: 0; transform: translateY(30px) scale(0.3); }
+  60% { opacity: 1; transform: translateY(-5px) scale(1.15); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.intro-item-icon {
+  width: 64px;
+  height: 64px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+.intro-loading-text {
+  text-align: center;
+  color: #ffd700;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
 /* 每个槽位：精灵立绘在上，迷你精灵球在下 */
 .intro-slot {
   width: 80px;
