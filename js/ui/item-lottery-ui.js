@@ -100,9 +100,9 @@ var ItemLotteryUI = {
         </div>
         <!-- 阶段2: 精灵球选择 -->
         <div class="lottery-balls-stage" id="item-balls-stage" style="display:none">
-          <div class="balls-row">
+          <div class="lottery-balls">
             ${ballPrizes.map((item, i) => `
-              <div class="lottery-ball-wrapper" data-index="${i}">
+              <div class="lottery-ball-wrapper ball-pop-in" data-index="${i}" style="animation-delay: ${(i * 0.1).toFixed(1)}s">
                 <div class="lottery-ball" onclick="window.ItemLotteryUI.selectBall(${i})">
                   <div class="ball-top"></div>
                   <div class="ball-bottom"></div>
