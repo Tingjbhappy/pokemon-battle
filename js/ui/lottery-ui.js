@@ -11,8 +11,8 @@ var LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
   HISTORY_KEY: 'lottery_history',
   PITY_THRESHOLD: 10,
-  BASE_WIN_RATE: 1 / 3,
-  MIN_WIN_RATE: 1 / 15,
+  BASE_WIN_RATE: 1 / 7.7,   // 原始1/10，提升30% → 1/7.7
+  MIN_WIN_RATE: 1 / 38.5,  // 原始1/50，提升30% → 1/38.5
 
   getPityCount() {
     return parseInt(localStorage.getItem(this.PITY_KEY) || '0', 10);
