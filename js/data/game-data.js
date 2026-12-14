@@ -127,6 +127,19 @@ var GameData = {
       if (!all[playerNum]) all[playerNum] = {};
       all[playerNum][String(pokemonId)] = this.getExp(playerNum, pokemonId);
       localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(all));
+      this._syncEvoData();
+    } catch {}
+  },
+
+  // 上传进化数据（已进化+已拒绝）到云端
+  _syncEvoData() {
+    try {
+      const done = JSON.parse(localStorage.getItem(this.EVO_DONE_KEY) || '{}');
+      const declined = JSON.parse(localStorage.getItem(this.EVO_DECLINE_KEY) || '{}');
+      const evoData = { done, declined };
+      if (window.TeamSync && window.TeamSync.uploadEvoData) {
+        window.TeamSync.uploadEvoData(evoData);
+      }
     } catch {}
   },
 
@@ -149,6 +162,10 @@ var GameData = {
         const allExp = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
         delete allExp[`${playerNum}-${oldId}`];
         localStorage.setItem(this.EXP_KEY, JSON.stringify(allExp));
+        // 同步到云端，确保云端也清除旧ID经验
+        if (window.TeamSync && window.TeamSync.uploadExpData) {
+          window.TeamSync.uploadExpData(allExp);
+        }
       } catch {}
       // 记录「已进化」状态：oldId → newId，防止进化后重复提示
       try {
@@ -156,6 +173,8 @@ var GameData = {
         if (!allDone[playerNum]) allDone[playerNum] = {};
         allDone[playerNum][String(oldId)] = newId;
         localStorage.setItem(this.EVO_DONE_KEY, JSON.stringify(allDone));
+        // 上传进化状态到云端
+        this._syncEvoData();
       } catch {}
       // 转移精灵归属：旧形态的归属转给新形态（保证新形态出现在玩家图鉴中）
       try {
@@ -180,6 +199,8 @@ var GameData = {
         delete allDecl[playerNum][String(oldId)];
         localStorage.setItem(this.EVO_DECLINE_KEY, JSON.stringify(allDecl));
       }
+      // 同步进化数据到云端
+      this._syncEvoData();
       return true;
     } catch { return false; }
   },

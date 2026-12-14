@@ -300,6 +300,32 @@ async function downloadItems() {
   }
 }
 
+// 上传进化数据到云端
+async function uploadEvoData(evoData) {
+  try {
+    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(evoData) });
+    return { success: true };
+  } catch (e) {
+    console.error('上传进化数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// 从云端拉取进化数据
+async function downloadEvoData() {
+  try {
+    const data = await selectById('pokemon_evo_data', 'data', 'global');
+    if (!data) return { success: false, error: '云端无进化数据' };
+    return { success: true, evoData: JSON.parse(data.data) };
+  } catch (e) {
+    if (e.status === 404 || e.message.includes('PGRST116')) {
+      return { success: false, error: '云端无进化数据' };
+    }
+    console.error('拉取进化数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // === 离线上传队列：上传失败时暂存，联网后自动补传 ===
 const OFFLINE_QUEUE_KEY = 'offline_sync_queue';
 
@@ -335,6 +361,9 @@ async function uploadWithRetry(type, data) {
       break;
     case 'items':
       result = await uploadItems(data.itemsData);
+      break;
+    case 'evoData':
+      result = await uploadEvoData(data.evoData);
       break;
     default:
       return { success: false, error: 'unknown type' };
@@ -402,6 +431,8 @@ window.TeamSync = {
   downloadLotteryHistory,
   uploadItems: (itemsData) => uploadWithRetry('items', { itemsData }),
   downloadItems,
+  uploadEvoData: (evoData) => uploadWithRetry('evoData', { evoData }),
+  downloadEvoData,
   flushOfflineQueue,
   getOfflineQueue,
 };

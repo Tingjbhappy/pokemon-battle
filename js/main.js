@@ -210,6 +210,25 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 从云端同步进化数据
+  if (window.TeamSync && window.TeamSync.downloadEvoData) {
+    try {
+      const result = await window.TeamSync.downloadEvoData();
+      if (result.success && result.evoData) {
+        const localDone = JSON.parse(localStorage.getItem('pokemon_evo_done') || '{}');
+        const localDeclined = JSON.parse(localStorage.getItem('pokemon_evo_declined') || '{}');
+        // 合并：云端的进化记录补充到本地（本地优先，避免重复进化）
+        const mergedDone = { ...result.evoData.done, ...localDone };
+        const mergedDeclined = { ...result.evoData.declined, ...localDeclined };
+        localStorage.setItem('pokemon_evo_done', JSON.stringify(mergedDone));
+        localStorage.setItem('pokemon_evo_declined', JSON.stringify(mergedDeclined));
+        console.log('[SYNC] 进化数据已从云端同步');
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步进化数据失败:', e);
+    }
+  }
+
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
   // 保护：本地已有队伍时不覆盖，避免本地进化结果被云端旧数据回退
   if (window.TeamSync) {
