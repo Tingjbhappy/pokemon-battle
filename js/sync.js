@@ -105,14 +105,48 @@ async function downloadPreset(player, slot) {
 }
 
 // 上传胜场数据到云端
+// win_counts 表同时存储保底次数（__pity__ 键），上传时必须合并保留
+const PITY_STORE_KEY = '__pity__';
+
+// win_counts 表的读-改-写串行锁，防止并发覆盖
+let _winCountsLock = Promise.resolve();
+function withWinCountsLock(fn) {
+  const run = _winCountsLock.then(fn, fn);
+  _winCountsLock = run.then(() => {}, () => {});
+  return run;
+}
+
 async function uploadWinCounts(wins) {
-  try {
-    await upsertRow('win_counts', { id: 'global', counts: JSON.stringify(wins) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传胜场失败:', e.message);
-    return { success: false, error: e.message };
-  }
+  return withWinCountsLock(async () => {
+    try {
+      // 读取云端现有数据（胜场+保底）
+      let cloudData = {};
+      try {
+        const existing = await selectById('win_counts', 'counts', 'global');
+        if (existing) {
+          cloudData = typeof existing.counts === 'string' ? JSON.parse(existing.counts) : (existing.counts || {});
+        }
+      } catch {}
+      // 合并：胜场取较大值，保底取较大值
+      const merged = { ...cloudData };
+      for (const key of Object.keys(wins)) {
+        if (key === PITY_STORE_KEY) {
+          const localVal = parseInt(wins[key], 10) || 0;
+          const cloudVal = parseInt(cloudData[key], 10) || 0;
+          merged[key] = Math.max(localVal, cloudVal);
+          continue;
+        }
+        const localVal = parseInt(wins[key], 10) || 0;
+        const cloudVal = parseInt(cloudData[key], 10) || 0;
+        merged[key] = Math.max(localVal, cloudVal);
+      }
+      await upsertRow('win_counts', { id: 'global', counts: JSON.stringify(merged) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传胜场失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
 }
 
 // 从云端拉取胜场数据
@@ -440,6 +474,20 @@ window.TeamSync = {
   download: downloadPreset,
   uploadWinCounts: (counts) => uploadWithRetry('winCounts', { counts }),
   downloadWinCounts,
+  // 保底次数专用接口：存入 win_counts 表的 __pity__ 键
+  uploadPityCount: (pityCount) => uploadWithRetry('winCounts', { counts: { [PITY_STORE_KEY]: String(pityCount) } }),
+  downloadPityCount: async () => {
+    try {
+      const result = await downloadWinCounts();
+      if (result.success && result.counts) {
+        const pity = parseInt(result.counts[PITY_STORE_KEY] || '0', 10);
+        return { success: true, pityCount: pity };
+      }
+      return result;
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  },
   uploadExpData: (expData) => uploadWithRetry('expData', { expData }),
   downloadExpData,
   uploadBadges: (badgeData) => uploadWithRetry('badges', { badgeData }),

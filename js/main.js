@@ -167,6 +167,21 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 启动时从云端同步抽奖保底次数到本地（取较大值，避免跨设备丢失）
+  if (window.TeamSync && window.TeamSync.downloadPityCount) {
+    try {
+      const result = await window.TeamSync.downloadPityCount();
+      if (result.success && typeof result.pityCount === 'number') {
+        const localPity = parseInt(localStorage.getItem('lottery_pity_count') || '0', 10);
+        const mergedPity = Math.max(localPity, result.pityCount);
+        localStorage.setItem('lottery_pity_count', String(mergedPity));
+        console.log('[SYNC] 抽奖保底次数已从云端同步', { local: localPity, cloud: result.pityCount, merged: mergedPity });
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步保底次数失败:', e);
+    }
+  }
+
   // 从云端同步抽奖历史记录
   if (window.TeamSync && window.TeamSync.downloadLotteryHistory) {
     try {
@@ -298,6 +313,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       const localWins = JSON.parse(localWinsRaw);
       if (Object.keys(localWins).length > 0 && window.TeamSync.uploadWinCounts) {
         uploadTasks.push(window.TeamSync.uploadWinCounts(localWins));
+      }
+      // 抽奖保底次数
+      const localPity = parseInt(localStorage.getItem('lottery_pity_count') || '0', 10);
+      if (localPity > 0 && window.TeamSync.uploadPityCount) {
+        uploadTasks.push(window.TeamSync.uploadPityCount(localPity));
       }
       // 精灵归属数据（之前遗漏，导致本地归属变化未上传）
       const localOwnershipRaw = localStorage.getItem('pokemon_ownership') || '{}';

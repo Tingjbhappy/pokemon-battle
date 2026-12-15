@@ -20,10 +20,18 @@ var LotteryUI = {
   incrementPityCount() {
     const c = this.getPityCount() + 1;
     localStorage.setItem(this.PITY_KEY, String(c));
+    // 上传保底次数到云端
+    if (window.TeamSync && window.TeamSync.uploadPityCount) {
+      window.TeamSync.uploadPityCount(c);
+    }
     return c;
   },
   resetPityCount() {
     localStorage.setItem(this.PITY_KEY, '0');
+    // 上传保底次数到云端
+    if (window.TeamSync && window.TeamSync.uploadPityCount) {
+      window.TeamSync.uploadPityCount(0);
+    }
   },
 
   // === 中奖历史记录 ===
