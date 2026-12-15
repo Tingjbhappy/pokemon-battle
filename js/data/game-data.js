@@ -23,7 +23,8 @@ var GameData = {
   },
 
   // 设置经验值
-  setExp(playerNum, pokemonId, exp) {
+  // skipUpload: 批量操作时跳过上传，由调用方统一上传
+  setExp(playerNum, pokemonId, exp, skipUpload) {
     let all = {};
     try {
       all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
@@ -33,20 +34,22 @@ var GameData = {
     } catch (e) {
       console.warn('[DATA] 经验本地保存失败:', e);
     }
-    // 同步到云端数据库（独立 try，避免本地异常阻断上传）
-    try {
-      if (window.TeamSync && window.TeamSync.uploadExpData) {
-        window.TeamSync.uploadExpData(all);
+    if (!skipUpload) {
+      // 同步到云端数据库（独立 try，避免本地异常阻断上传）
+      try {
+        if (window.TeamSync && window.TeamSync.uploadExpData) {
+          window.TeamSync.uploadExpData(all);
+        }
+      } catch (e) {
+        console.warn('[DATA] 经验上传失败:', e);
       }
-    } catch (e) {
-      console.warn('[DATA] 经验上传失败:', e);
     }
   },
 
   // 增加经验值
-  addExp(playerNum, pokemonId, amount) {
+  addExp(playerNum, pokemonId, amount, skipUpload) {
     const current = this.getExp(playerNum, pokemonId);
-    this.setExp(playerNum, pokemonId, current + amount);
+    this.setExp(playerNum, pokemonId, current + amount, skipUpload);
     return current + amount;
   },
 
@@ -72,7 +75,8 @@ var GameData = {
     const results = [];
     for (const p of team) {
       const expBefore = this.getExp(playerNum, p.id);
-      const expAfter = this.addExp(playerNum, p.id, expAmount);
+      // 批量操作：循环内只写本地不上传，循环结束后统一上传一次
+      const expAfter = this.addExp(playerNum, p.id, expAmount, true);
       const evoData = window.PokemonData.EVOLUTION_DATA[p.id];
       // 检测是否本次新达到进化条件（跨越门槛 或 拒绝后经验再次增加达到新条件）
       const justReached = evoData && expAfter >= evoData.expLevel && expBefore < evoData.expLevel;
@@ -90,6 +94,15 @@ var GameData = {
         canEvolve,
         evolution: canEvolve ? evoData : null,
       });
+    }
+    // 批量操作结束，统一上传一次经验数据到云端
+    try {
+      const all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
+      if (window.TeamSync && window.TeamSync.uploadExpData) {
+        window.TeamSync.uploadExpData(all);
+      }
+    } catch (e) {
+      console.warn('[DATA] 批量经验上传失败:', e);
     }
     return results;
   },

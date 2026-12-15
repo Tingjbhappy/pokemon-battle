@@ -147,20 +147,33 @@ function withExpDataLock(fn) {
 
 // 上传经验数据到云端
 // 注意：exp_data 表同时存放徽章（__badges__ 键），上传时必须保留徽章部分
+// 且必须与云端现有经验合并（取较大值），避免多设备互相覆盖
 async function uploadExpData(expData) {
   return withExpDataLock(async () => {
     try {
-      let merged = { ...expData };
-      // 读取云端现有徽章数据，避免被经验上传覆盖
+      // 读取云端现有数据（经验+徽章）
+      let cloudData = {};
       try {
         const existing = await selectById('exp_data', 'data', 'global');
         if (existing) {
-          const parsed = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
-          if (parsed[BADGES_STORE_KEY]) {
-            merged[BADGES_STORE_KEY] = parsed[BADGES_STORE_KEY];
-          }
+          cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
         }
       } catch {}
+      // 合并：经验取较大值，徽章保留
+      const merged = { ...cloudData };
+      for (const key of Object.keys(expData)) {
+        if (key === BADGES_STORE_KEY) {
+          // 徽章交给 uploadBadges 处理，这里保留云端值
+          continue;
+        }
+        const localVal = parseFloat(expData[key]) || 0;
+        const cloudVal = parseFloat(cloudData[key]) || 0;
+        merged[key] = Math.max(localVal, cloudVal);
+      }
+      // 保留云端徽章（如果本地没传徽章）
+      if (cloudData[BADGES_STORE_KEY] && !expData[BADGES_STORE_KEY]) {
+        merged[BADGES_STORE_KEY] = cloudData[BADGES_STORE_KEY];
+      }
       await upsertRow('exp_data', { id: 'global', data: JSON.stringify(merged) });
       return { success: true };
     } catch (e) {
