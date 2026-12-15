@@ -139,12 +139,15 @@ var BattleUI = {
 
     // 设置精灵图：优先使用精灵表动画，回退到原有静态精灵图
     const SPRITE_SCALE = 5; // 战斗精灵缩放比例（略微缩小）
-    if (window.SpriteAnimator && window.SpriteAnimator.hasSpriteData(p.spriteId)) {
+    // Mega形态精灵使用megaSpriteId（不使用精灵表动画）
+    const isMega = p.isMega && p.megaSpriteId;
+    const effectiveSpriteId = isMega ? p.megaSpriteId : p.spriteId;
+    if (!isMega && window.SpriteAnimator && window.SpriteAnimator.hasSpriteData(p.spriteId)) {
       // 使用精灵表：先设置 idle 首帧，等滑入动画完成后启动循环
       window.SpriteAnimator.setStaticSprite(sprite, p.spriteId, direction, SPRITE_SCALE);
     } else {
-      // 回退到原有精灵图
-      sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${p.spriteId}.png')`;
+      // 回退到原有精灵图（mega精灵使用megaSpriteId）
+      sprite.style.backgroundImage = `url('assets/sprites/${isP1 ? 'back' : 'front'}/${effectiveSpriteId}.png')`;
       sprite.style.backgroundPosition = 'center';
       sprite.style.backgroundSize = 'contain';
       sprite.style.backgroundRepeat = 'no-repeat';

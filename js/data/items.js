@@ -40,10 +40,10 @@ var ItemData = {
       id: 'mega_emblem',
       name: 'Mega进化徽记',
       icon: 'assets/items/Mega Evolution Emblem.png',
-      desc: '使特定小精灵阵亡后Mega进化重新满血参与战斗（敬请期待）',
+      desc: '使已最高形态的特定小精灵阵亡后Mega进化，满血参与下一回合战斗（战后恢复原形态并空血）',
       healRatio: 0,
       canRevive: false,
-      megaEvolution: true, // mega进化标记，后续开发
+      megaEvolution: true,
       dropDifficulties: ['hard'],
       dropRate: 0.10, // 10%掉落率
     },

@@ -310,7 +310,22 @@ var ChallengeUI = {
 
     // 根据道具类型筛选可用精灵
     let targetList;
-    if (item.canRevive) {
+    if (item.megaEvolution) {
+      // Mega进化徽记：只能对已阵亡且处于最高形态的拥有mega进化能力的精灵使用
+      targetList = state.playerAlive
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => {
+          if (p.currentHP > 0) return false; // 必须已阵亡
+          if (!window.MegaData) return false;
+          // 检查是否是最高形态（没有进化路径）
+          const hasEvo = window.PokemonData.EVOLUTION_DATA[p.id];
+          if (hasEvo) return false; // 还能进化，不是最高形态
+          // 检查是否已mega进化过（防止重复mega）
+          if (p.isMega) return false;
+          // 检查是否拥有mega进化能力
+          return window.MegaData.hasMegaEvolution(p.id);
+        });
+    } else if (item.canRevive) {
       // 复活药剂：只能对已阵亡的精灵使用
       targetList = state.playerAlive
         .map((p, i) => ({ p, i }))
@@ -326,7 +341,14 @@ var ChallengeUI = {
     }
 
     if (targetList.length === 0) {
-      const msg = item.canRevive ? '没有已阵亡的精灵' : '所有精灵血量已满';
+      let msg;
+      if (item.megaEvolution) {
+        msg = '没有可Mega进化的精灵（需阵亡且为最高形态的特定精灵）';
+      } else if (item.canRevive) {
+        msg = '没有已阵亡的精灵';
+      } else {
+        msg = '所有精灵血量已满';
+      }
       this._showItemToast(msg, '#f44');
       return;
     }
@@ -373,6 +395,27 @@ var ChallengeUI = {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.index);
         const pokemon = state.playerAlive[idx];
+
+        // Mega进化徽记特殊处理
+        if (item.megaEvolution) {
+          // 检查是否有多种mega形态（如喷火龙、超梦）
+          const forms = window.MegaData.getMegaForms(pokemon.id);
+          if (forms.length === 0) {
+            this._showItemToast('该精灵无法Mega进化', '#f44');
+            return;
+          }
+          dialog.remove();
+
+          if (forms.length === 1) {
+            // 只有一种mega形态，直接触发
+            this._triggerMegaEvolution(state, idx, forms[0].megaForm, playerNum, item);
+          } else {
+            // 多种mega形态，让玩家选择
+            this._showMegaFormSelectDialog(state, idx, forms, playerNum, item);
+          }
+          return;
+        }
+
         const result = window.GameData.applyItem(playerNum, itemId, pokemon);
         if (result.success) {
           this._itemUsedThisBattle = true;
@@ -404,6 +447,108 @@ var ChallengeUI = {
     setTimeout(() => toast.remove(), 2500);
   },
 
+  // 显示Mega形态选择对话框（当宝可梦有多种mega形态时）
+  _showMegaFormSelectDialog(state, idx, forms, playerNum, item) {
+    const pokemon = state.playerAlive[idx];
+    const dialog = document.createElement('div');
+    dialog.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:10001;display:flex;align-items:center;justify-content:center';
+
+    dialog.innerHTML = `
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:2px solid #ffd700;border-radius:16px;padding:24px;width:420px;max-width:90vw">
+        <h3 style="margin:0 0 16px;color:#ffd700;text-align:center;font-size:18px">选择Mega进化形态</h3>
+        <div style="display:flex;gap:12px;justify-content:center">
+          ${forms.map(f => `
+            <div class="mega-form-btn" data-form="${f.megaForm}"
+              style="cursor:pointer;background:#fff;border:2px solid #ffd700;border-radius:12px;padding:16px;text-align:center;flex:1;transition:transform 0.2s"
+              onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+              <div style="width:80px;height:80px;margin:0 auto 8px;background:url('assets/sprites/front/${f.spriteId}_${f.megaForm}.png') center/contain no-repeat;image-rendering:pixelated"></div>
+              <div style="font-weight:bold;font-size:14px">${f.name}</div>
+              <div style="font-size:11px;color:#666;margin-top:4px">${f.types.join('/')}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button id="mega-form-cancel" style="width:100%;padding:8px;margin-top:16px;background:#333;color:#fff;border:none;border-radius:8px;cursor:pointer">取消</button>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    dialog.querySelectorAll('.mega-form-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const form = btn.dataset.form;
+        dialog.remove();
+        this._triggerMegaEvolution(state, idx, form, playerNum, item);
+      });
+    });
+
+    dialog.querySelector('#mega-form-cancel').addEventListener('click', () => dialog.remove());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.remove();
+    });
+  },
+
+  // 触发Mega进化：播放动画 + 替换精灵为mega形态
+  _triggerMegaEvolution(state, idx, megaForm, playerNum, item) {
+    const pokemon = state.playerAlive[idx];
+    const oldName = pokemon.name;
+    const oldSpriteId = pokemon.spriteId;
+
+    // 创建mega形态精灵
+    const megaPokemon = window.MegaData.createMegaPokemon(pokemon.id, megaForm);
+    if (!megaPokemon) {
+      this._showItemToast('Mega进化失败：数据错误', '#f44');
+      return;
+    }
+
+    // 消耗道具
+    window.GameData.useItem(playerNum, 'mega_emblem');
+    this._itemUsedThisBattle = true;
+
+    const newName = megaPokemon.name;
+    const newSpriteId = megaPokemon.megaSpriteId;
+
+    // 播放Mega进化动画
+    if (window.MegaEvolutionAnimation) {
+      window.MegaEvolutionAnimation.play({
+        oldSpriteId: oldSpriteId,
+        newSpriteId: newSpriteId,
+        oldName: oldName,
+        newName: newName,
+        onComplete: () => {
+          // 动画完成：保存原始精灵引用（用于战后恢复）
+          megaPokemon._originalPokemon = JSON.parse(JSON.stringify(pokemon));
+          // 在playerAlive中替换为mega形态（保持索引位置）
+          state.playerAlive[idx] = megaPokemon;
+          // 如果原来activePlayer就是这个位置，更新引用
+          if (state.activePlayer === pokemon) {
+            state.activePlayer = megaPokemon;
+          }
+          // 在playerTeam中也替换
+          const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
+          if (teamIdx >= 0) {
+            state.playerTeam[teamIdx] = megaPokemon;
+          }
+
+          this._showItemToast(`${oldName} Mega进化为 ${newName}！满血参战！`, '#ffd700');
+          // 刷新界面，mega形态精灵可直接选派上场
+          this.showChallengeBetweenScreen();
+        }
+      });
+    } else {
+      // 无动画模块时直接替换
+      megaPokemon._originalPokemon = JSON.parse(JSON.stringify(pokemon));
+      state.playerAlive[idx] = megaPokemon;
+      if (state.activePlayer === pokemon) {
+        state.activePlayer = megaPokemon;
+      }
+      const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
+      if (teamIdx >= 0) {
+        state.playerTeam[teamIdx] = megaPokemon;
+      }
+      this._showItemToast(`${oldName} Mega进化为 ${newName}！满血参战！`, '#ffd700');
+      this.showChallengeBetweenScreen();
+    }
+  },
+
   renderBetweenPokemon(p, i, side) {
     const fainted = p.currentHP <= 0;
     const hpRatio = p.currentHP > 0 ? p.currentHP / p.stats.maxHP : 0;
@@ -421,11 +566,15 @@ var ChallengeUI = {
     };
     const typeTags = (p.types || []).map(t => `<span class="bp-type type-${t.toLowerCase()}">${typeMap[t] || t}</span>`).join('');
 
+    const megaSpriteId = p.isMega ? p.megaSpriteId : null;
+    const displaySpriteId = megaSpriteId || p.spriteId;
+    const megaBadge = p.isMega ? '<span style="background:#ffd700;color:#333;font-size:9px;padding:1px 4px;border-radius:3px;margin-left:4px;font-weight:bold">MEGA</span>' : '';
+
     return `
       <div class="between-pokemon ${fainted ? 'fainted' : ''} ${isActive ? 'active-selected' : ''} ${side === 'npc' ? 'npc-pokemon-visible' : ''}"
            onclick="${fainted || side !== 'player' ? '' : `window.ChallengeUI.selectPlayerPokemon(${i})`}">
-        <div class="bp-sprite" style="background-image: url('assets/sprites/front/${p.spriteId}.png')"></div>
-        <div class="bp-name">${p.name} <span class="tier-badge tier-${tier}">${tier}</span></div>
+        <div class="bp-sprite" style="background-image: url('assets/sprites/front/${displaySpriteId}.png')"></div>
+        <div class="bp-name">${p.name}${megaBadge} <span class="tier-badge tier-${tier}">${tier}</span></div>
         <div class="bp-types">${typeTags}</div>
         <div class="bp-hp-bar"><div class="bp-hp-fill" style="width:${hpRatio*100}%;background:${hpColor}"></div></div>
         <div class="bp-hp">${p.currentHP}/${p.stats.maxHP}</div>
@@ -493,6 +642,67 @@ var ChallengeUI = {
         npc.currentNPC = null;
       }
     }
+
+    // Mega精灵战后恢复原形态（无论胜负）
+    // Mega进化只持续一场战斗，战后恢复原形态并空血
+    if (state.activePlayer && state.activePlayer.isMega) {
+      const megaPkm = state.activePlayer;
+      const originalPkm = megaPkm._originalPokemon;
+      if (originalPkm) {
+        // 找到playerAlive中mega精灵的索引
+        const idx = state.playerAlive.findIndex(p => p === megaPkm || (p.isMega && p._originalPokemon === originalPkm));
+        if (idx >= 0) {
+          // 恢复原形态，设为空血
+          const restored = JSON.parse(JSON.stringify(originalPkm));
+          restored.currentHP = 0;
+          restored.status = null;
+          restored.statStages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, evasion: 0 };
+          restored.flinched = false;
+          restored.protected = false;
+          restored.rechargeTurns = 0;
+          restored.twoTurnMove = null;
+          restored.lockedOn = false;
+          restored.trapped = 0;
+          restored.trappedBy = null;
+          restored.disableMove = null;
+          restored.disableTurns = 0;
+          state.playerAlive[idx] = restored;
+          // 同步playerTeam
+          const teamIdx = state.playerTeam.findIndex(p => p === megaPkm || (p.isMega && p._originalPokemon === originalPkm));
+          if (teamIdx >= 0) {
+            state.playerTeam[teamIdx] = restored;
+          }
+        }
+      }
+      // 清空activePlayer，让玩家重新选派
+      state.activePlayer = null;
+    }
+    // 也检查playerAlive中其他位置的mega精灵（可能在场间未被选上场就到下场了）
+    state.playerAlive.forEach((p, i) => {
+      if (p && p.isMega) {
+        const originalPkm = p._originalPokemon;
+        if (originalPkm) {
+          const restored = JSON.parse(JSON.stringify(originalPkm));
+          restored.currentHP = 0;
+          restored.status = null;
+          restored.statStages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, evasion: 0 };
+          restored.flinched = false;
+          restored.protected = false;
+          restored.rechargeTurns = 0;
+          restored.twoTurnMove = null;
+          restored.lockedOn = false;
+          restored.trapped = 0;
+          restored.trappedBy = null;
+          restored.disableMove = null;
+          restored.disableTurns = 0;
+          state.playerAlive[i] = restored;
+          const teamIdx = state.playerTeam.findIndex(tp => tp === p || (tp.isMega && tp._originalPokemon === originalPkm));
+          if (teamIdx >= 0) {
+            state.playerTeam[teamIdx] = restored;
+          }
+        }
+      }
+    });
 
     // 玩家精灵失败后需重新选择
     if (state.activePlayer && state.activePlayer.currentHP <= 0) {

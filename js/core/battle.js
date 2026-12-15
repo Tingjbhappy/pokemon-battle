@@ -81,7 +81,10 @@ function clonePokemonSummary(p) {
   return {
     name: p.name, enName: p.enName, types: p.types, level: p.level,
     currentHP: p.currentHP, maxHP: p.stats.maxHP,
-    status: p.status, spriteId: p.spriteId
+    status: p.status, spriteId: p.spriteId,
+    isMega: p.isMega || false,
+    megaSpriteId: p.megaSpriteId || null,
+    id: p.id
   };
 }
 
