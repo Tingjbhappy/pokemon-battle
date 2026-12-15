@@ -38,7 +38,7 @@ const MEGA_DATA = [
     types: ['Fire', 'Dragon'],
     ability: 'tough-claws', abilityName: '硬爪',
     baseStats: { hp: 78, atk: 130, def: 111, spa: 130, spd: 85, spe: 100 },
-    moves: ['WingAttack', 'Slash', 'DragonRage', 'FireSpin'],
+    moves: ['DragonDance', 'Outrage', 'Slash', 'Earthquake'],
     spriteId: '006', megaForm: 'mega_x'
   },
   {
@@ -46,7 +46,7 @@ const MEGA_DATA = [
     types: ['Fire', 'Flying'],
     ability: 'drought', abilityName: '日照',
     baseStats: { hp: 78, atk: 104, def: 78, spa: 159, spd: 115, spe: 100 },
-    moves: ['WingAttack', 'Slash', 'DragonRage', 'FireSpin'],
+    moves: ['SunnyDay', 'FireBlast', 'HeatWave', 'Flamethrower'],
     spriteId: '006', megaForm: 'mega_y'
   },
   {
@@ -134,7 +134,7 @@ const MEGA_DATA = [
     types: ['Psychic', 'Fighting'],
     ability: 'steadfast', abilityName: '不屈之心',
     baseStats: { hp: 106, atk: 190, def: 100, spa: 154, spd: 100, spe: 130 },
-    moves: ['Psychic', 'PsychUp', 'FutureSight', 'Amnesia'],
+    moves: ['Superpower', 'CrossChop', 'Psychic', 'SwordsDance'],
     spriteId: '150', megaForm: 'mega_x'
   },
   {
@@ -142,7 +142,7 @@ const MEGA_DATA = [
     types: ['Psychic'],
     ability: 'insomnia', abilityName: '不眠',
     baseStats: { hp: 106, atk: 110, def: 90, spa: 194, spd: 120, spe: 140 },
-    moves: ['Psychic', 'PsychUp', 'FutureSight', 'Amnesia'],
+    moves: ['Psychic', 'FutureSight', 'CalmMind', 'FireBlast'],
     spriteId: '150', megaForm: 'mega_y'
   },
 ];
