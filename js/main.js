@@ -29,6 +29,35 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (window.ChallengeUI) window.ChallengeUI.init();
   if (window.TeamShowcaseUI) window.TeamShowcaseUI.init();
   if (window.BattleController) window.BattleController.init();
+
+  // === 音频初始化：移动端需要用户首次交互后才能播放 ===
+  // 监听全局首次交互（click/touchend/keydown），恢复 AudioContext 并触发 BGM 文件加载
+  if (window.AudioManager) {
+    window.AudioManager.init();
+    const _initAudioOnInteraction = () => {
+      window.AudioManager.resume();
+      if (window.PokemonBGM) {
+        window.PokemonBGM.resume();
+        // 用户交互后强制触发 BGM 文件的 load()（移动端 preload='auto' 不会自动加载）
+        for (const key of Object.keys(window.PokemonBGM.audioFiles)) {
+          const entry = window.PokemonBGM.audioFiles[key];
+          if (entry && entry.el && !entry.loaded && entry.loading) {
+            try { entry.el.load(); } catch {}
+          }
+        }
+      }
+      // 仅在首页（模式选择画面）可见时播放 Opening BGM
+      const modeScreen = document.getElementById('mode-screen');
+      if (modeScreen && modeScreen.classList.contains('active')) {
+        if (window.AudioManager.playOpeningBGM) {
+          window.AudioManager.playOpeningBGM();
+        }
+      }
+    };
+    document.addEventListener('click', _initAudioOnInteraction, { once: true });
+    document.addEventListener('touchend', _initAudioOnInteraction, { once: true });
+    document.addEventListener('keydown', _initAudioOnInteraction, { once: true });
+  }
   // 初始化精灵表动画系统（异步加载 sprites.json）
   if (window.SpriteAnimator) {
     window.SpriteAnimator.init().then(() => {
@@ -487,9 +516,15 @@ function collectAllResourceUrls() {
     const id = String(i).padStart(3, '0');
     urls.push(`assets/cries/${id}.ogg`);
   }
-  // BGM
-  urls.push('assets/bgm/battle.m4a');
-  urls.push('assets/bgm/victory.m4a');
+  // BGM（文件名必须与 pokemon-bgm.js 中 loadAudioFile 的路径完全一致）
+  urls.push('assets/bgm/battle-gsc.m4a');
+  urls.push('assets/bgm/battle-wild-frlg.m4a');
+  urls.push('assets/bgm/battle-trainer-frlg.m4a');
+  urls.push('assets/bgm/select-cerulean.m4a');
+  urls.push('assets/bgm/ending-gen1.m4a');
+  urls.push('assets/bgm/opening-yellow.m4a');
+  urls.push('assets/bgm/victory-trainer.m4a');
+  urls.push('assets/bgm/defeat-challenge.m4a');
   // 战斗背景
   const bgs = ['beige','grass','green','lightblue','plain','pool','purple','sand','water','white'];
   bgs.forEach(b => urls.push(`assets/bg/fgbg_${b}.png`));

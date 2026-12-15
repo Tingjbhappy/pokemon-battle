@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v114';
+const CACHE_NAME = 'pokemon-battle-v115';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
@@ -39,6 +39,15 @@ const CORE_ASSETS = [
   './assets/pmd/sprites.json',
   './assets/bg/pokeball-icon-192.png',
   './assets/bg/pokeball-icon-512.png',
+  // BGM 音频文件（预缓存确保离线可播放）
+  './assets/bgm/battle-gsc.m4a',
+  './assets/bgm/battle-wild-frlg.m4a',
+  './assets/bgm/battle-trainer-frlg.m4a',
+  './assets/bgm/select-cerulean.m4a',
+  './assets/bgm/ending-gen1.m4a',
+  './assets/bgm/opening-yellow.m4a',
+  './assets/bgm/victory-trainer.m4a',
+  './assets/bgm/defeat-challenge.m4a',
 ];
 
 // install: 预缓存核心文件 + 通知客户端缓存进度

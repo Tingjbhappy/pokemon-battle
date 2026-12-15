@@ -311,19 +311,28 @@ const PokemonBGM = {
   // 播放指定曲目的音频文件
   playAudioFile(trackName) {
     const entry = this.audioFiles[trackName];
-    if (!entry || !entry.loaded || !entry.el || !this.ctx || !this.bgmEnabled) return false;
+    if (!entry || !entry.el || !this.bgmEnabled) return false;
     this.stopAudioFile();
-    // 创建 MediaElementSource（每个 audio 元素只能创建一次）
-    if (!entry.mediaSource) {
-      try {
-        entry.mediaSource = this.ctx.createMediaElementSource(entry.el);
-        entry.mediaSource.connect(this.bgmGain);
-      } catch {
-        return false;
+    // 如果文件已加载完成，走 MediaElementSource（可通过 gain 节点控制音量）
+    if (entry.loaded && this.ctx) {
+      if (!entry.mediaSource) {
+        try {
+          entry.mediaSource = this.ctx.createMediaElementSource(entry.el);
+          entry.mediaSource.connect(this.bgmGain);
+        } catch {
+          // MediaElementSource 创建失败（可能已创建过），回退到直接播放
+          entry.loaded = false;
+        }
       }
     }
+    // 文件未加载完成或 MediaElementSource 不可用时，直接用 <audio> 元素播放
+    // 移动端（特别是 iOS Safari）首次播放需要用户交互，此处依赖调用前已 resume()
+    if (!entry.mediaSource) {
+      entry.el.volume = 0.12; // 直接控制音量（不经过 gain 节点）
+    }
     entry.el.currentTime = 0;
-    entry.el.play().catch(() => {});
+    const playPromise = entry.el.play();
+    if (playPromise && playPromise.catch) playPromise.catch(() => {});
     this.currentAudioKey = trackName;
     return true;
   },
