@@ -214,9 +214,14 @@ window.MegaEvolutionAnimation = {
       spriteOld.style.animation = 'megaShake 2.5s ease-in forwards';
     }, 1500);
 
-    // === 阶段3: 强烈白光爆发 + 新形态显现 (3.5s~6s) ===
+    // === 阶段3: 强烈白光爆发 + 旧形态消失 + 新形态显现 (3.5s~6s) ===
     setTimeout(() => {
       flashOverlay.style.animation = 'megaFlash 2s ease-out forwards';
+      // 停止旧形态震动动画，在白光中淡出消失
+      spriteOld.style.animation = 'none';
+      spriteOld.style.transition = 'opacity 0.5s ease-out, filter 0.5s ease-out';
+      spriteOld.style.opacity = '0';
+      spriteOld.style.filter = 'brightness(15) blur(8px)';
       spriteNew.style.animation = 'megaReveal 2.5s ease-out forwards';
     }, 3500);
 

@@ -123,6 +123,88 @@ var ModeUI = {
         this.showTeamEditEntry();
       };
     }
+
+    // 道具背包
+    const itemsCard = document.getElementById('dex-hub-items');
+    if (itemsCard) {
+      itemsCard.onclick = () => {
+        this.showItemsBag();
+      };
+    }
+  },
+
+  // === 道具背包页面 ===
+  showItemsBag() {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = '';
+    });
+
+    let screen = document.getElementById('items-bag-screen');
+    if (screen) screen.remove();
+
+    screen = document.createElement('div');
+    screen.id = 'items-bag-screen';
+    screen.className = 'screen active';
+    screen.innerHTML = `
+      <div class="dex-entry-content">
+        <h1 class="entry-title">🎒 道具背包</h1>
+        <button class="back-btn" id="items-bag-back-btn" style="margin-bottom:16px">← 返回</button>
+        <div id="items-bag-list"></div>
+      </div>
+    `;
+    document.getElementById('app').appendChild(screen);
+
+    document.getElementById('items-bag-back-btn').onclick = () => {
+      screen.remove();
+      this.showDexHub();
+    };
+
+    this._renderItemsBag();
+  },
+
+  _renderItemsBag() {
+    const container = document.getElementById('items-bag-list');
+    if (!container) return;
+    if (window.ItemData) window.ItemData.init();
+
+    const players = [
+      { num: 1, name: '玩家1 · 超' },
+      { num: 2, name: '玩家2 · 图南' },
+    ];
+
+    container.innerHTML = players.map(p => {
+      const items = window.GameData ? window.GameData.getItems(p.num) : {};
+      const itemIds = Object.keys(items);
+      const total = itemIds.reduce((sum, id) => sum + items[id], 0);
+
+      const itemCards = itemIds.length > 0
+        ? itemIds.map(id => {
+            const item = window.ItemData ? window.ItemData.getItem(id) : null;
+            if (!item) return '';
+            return `
+              <div style="display:flex;align-items:center;gap:12px;background:#f8f9ff;border:2px solid #e0e6f0;border-radius:12px;padding:12px 16px;">
+                <img src="${item.icon}" style="width:40px;height:40px;object-fit:contain" onerror="this.style.display='none'">
+                <div style="flex:1">
+                  <div style="font-size:16px;font-weight:bold;color:#333">${item.name}</div>
+                  <div style="font-size:12px;color:#888">${item.desc}</div>
+                </div>
+                <div style="font-size:20px;font-weight:bold;color:#4a90d9;min-width:40px;text-align:right">×${items[id]}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div style="text-align:center;color:#aaa;padding:20px">暂无道具</div>';
+
+      return `
+        <div style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h2 style="font-size:20px;color:#333;margin:0">${p.name}</h2>
+            <span style="font-size:14px;color:#888">共 ${total} 个道具</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">${itemCards}</div>
+        </div>
+      `;
+    }).join('');
   },
 
   // === 精英训练家子菜单：选择道馆馆主或四天王 ===
