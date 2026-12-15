@@ -355,6 +355,10 @@ var GameData = {
     if (!all[playerNum].elite4Defeated.includes(eliteName)) {
       all[playerNum].elite4Defeated.push(eliteName);
       localStorage.setItem(this.CHALLENGE_KEY, JSON.stringify(all));
+      // 上传挑战进度到云端
+      if (window.TeamSync && window.TeamSync.uploadChallengeProgress) {
+        window.TeamSync.uploadChallengeProgress(all);
+      }
     }
   },
 
@@ -364,6 +368,10 @@ var GameData = {
     if (!all[playerNum]) all[playerNum] = { elite4Defeated: [], rivalDefeated: false };
     all[playerNum].rivalDefeated = true;
     localStorage.setItem(this.CHALLENGE_KEY, JSON.stringify(all));
+    // 上传挑战进度到云端
+    if (window.TeamSync && window.TeamSync.uploadChallengeProgress) {
+      window.TeamSync.uploadChallengeProgress(all);
+    }
   },
 
   // 检查四天王是否全部击败

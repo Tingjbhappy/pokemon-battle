@@ -298,10 +298,32 @@ async function downloadOwnership() {
   }
 }
 
-// 上传抽奖历史记录到云端
+// === 抽奖历史存储 ===
+// 云端没有 lottery_history 表（PGRST205），因此把抽奖历史存入 pokemon_evo_data 表的
+// __lottery_history__ 键，与进化数据共用同一行记录
+const LOTTERY_HISTORY_STORE_KEY = '__lottery_history__';
+
+// 上传抽奖历史记录到云端（合并模式：本地+云端取并集，按时间戳去重）
 async function uploadLotteryHistory(historyData) {
   try {
-    await upsertRow('lottery_history', { id: 'global', data: JSON.stringify(historyData) });
+    // 读取云端现有进化数据，保留 done/declined + 合并抽奖历史
+    let cloudData = {};
+    try {
+      const existing = await selectById('pokemon_evo_data', 'data', 'global');
+      if (existing) {
+        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
+      }
+    } catch {}
+    // 合并抽奖历史：按 time+pokemonId 去重，取并集后按时间倒序，最多100条
+    const cloudHistory = cloudData[LOTTERY_HISTORY_STORE_KEY] || [];
+    const all = [...cloudHistory, ...historyData];
+    const seen = new Set();
+    const merged = all
+      .filter(r => { const k = `${r.time}-${r.pokemonId}`; if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => b.time - a.time)
+      .slice(0, 100);
+    cloudData[LOTTERY_HISTORY_STORE_KEY] = merged;
+    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(cloudData) });
     return { success: true };
   } catch (e) {
     console.error('上传抽奖历史失败:', e.message);
@@ -312,9 +334,10 @@ async function uploadLotteryHistory(historyData) {
 // 从云端拉取抽奖历史记录
 async function downloadLotteryHistory() {
   try {
-    const data = await selectById('lottery_history', 'data', 'global');
+    const data = await selectById('pokemon_evo_data', 'data', 'global');
     if (!data) return { success: false, error: '云端无抽奖历史' };
-    const historyData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    const parsed = typeof data.data === 'string' ? JSON.parse(data.data) : (data.data || {});
+    const historyData = parsed[LOTTERY_HISTORY_STORE_KEY] || [];
     return { success: true, historyData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
@@ -325,10 +348,29 @@ async function downloadLotteryHistory() {
   }
 }
 
-// 上传道具背包数据到云端
+// 上传道具背包数据到云端（合并模式：各玩家各道具取较大值）
 async function uploadItems(itemsData) {
   try {
-    await upsertRow('pokemon_items', { id: 'global', data: JSON.stringify(itemsData) });
+    let cloudData = {};
+    try {
+      const existing = await selectById('pokemon_items', 'data', 'global');
+      if (existing) {
+        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
+      }
+    } catch {}
+    // 合并：各玩家各道具取较大值
+    const merged = { ...cloudData };
+    const allPlayers = new Set([...Object.keys(itemsData), ...Object.keys(cloudData)]);
+    allPlayers.forEach(pn => {
+      const local = itemsData[pn] || {};
+      const cloud = merged[pn] || {};
+      const playerMerged = { ...cloud };
+      for (const id of Object.keys(local)) {
+        playerMerged[id] = Math.max(parseInt(local[id], 10) || 0, parseInt(cloud[id], 10) || 0);
+      }
+      merged[pn] = playerMerged;
+    });
+    await upsertRow('pokemon_items', { id: 'global', data: JSON.stringify(merged) });
     return { success: true };
   } catch (e) {
     console.error('上传道具数据失败:', e.message);
@@ -352,10 +394,21 @@ async function downloadItems() {
   }
 }
 
-// 上传进化数据到云端
+// 上传进化数据到云端（合并模式：done/declined 本地优先，保留抽奖历史）
 async function uploadEvoData(evoData) {
   try {
-    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(evoData) });
+    let cloudData = {};
+    try {
+      const existing = await selectById('pokemon_evo_data', 'data', 'global');
+      if (existing) {
+        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
+      }
+    } catch {}
+    // 合并：done/declined 以本地为准（本地优先避免重复进化），保留云端抽奖历史
+    const merged = { ...cloudData };
+    if (evoData.done) merged.done = { ...(merged.done || {}), ...evoData.done };
+    if (evoData.declined) merged.declined = { ...(merged.declined || {}), ...evoData.declined };
+    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(merged) });
     return { success: true };
   } catch (e) {
     console.error('上传进化数据失败:', e.message);
@@ -375,6 +428,60 @@ async function downloadEvoData() {
       return { success: false, error: '云端无进化数据' };
     }
     console.error('拉取进化数据失败:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// === 挑战进度存储 ===
+// 云端没有 challenge_progress 表（PGRST205），因此把挑战进度存入 win_counts 表的
+// __challenge__ 键，与胜场+保底数据共用同一行记录
+const CHALLENGE_STORE_KEY = '__challenge__';
+
+// 上传挑战进度到云端（合并模式：elite4Defeated 取并集，rivalDefeated 取或）
+async function uploadChallengeProgress(progressData) {
+  return withWinCountsLock(async () => {
+    try {
+      let cloudData = {};
+      try {
+        const existing = await selectById('win_counts', 'counts', 'global');
+        if (existing) {
+          cloudData = typeof existing.counts === 'string' ? JSON.parse(existing.counts) : (existing.counts || {});
+        }
+      } catch {}
+      const cloudChallenge = cloudData[CHALLENGE_STORE_KEY] || {};
+      const merged = {};
+      const allPlayers = new Set([...Object.keys(progressData), ...Object.keys(cloudChallenge)]);
+      allPlayers.forEach(pn => {
+        const local = progressData[pn] || { elite4Defeated: [], rivalDefeated: false };
+        const cloud = cloudChallenge[pn] || { elite4Defeated: [], rivalDefeated: false };
+        merged[pn] = {
+          elite4Defeated: [...new Set([...(cloud.elite4Defeated || []), ...(local.elite4Defeated || [])])],
+          rivalDefeated: !!(cloud.rivalDefeated || local.rivalDefeated),
+        };
+      });
+      cloudData[CHALLENGE_STORE_KEY] = merged;
+      await upsertRow('win_counts', { id: 'global', counts: JSON.stringify(cloudData) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传挑战进度失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
+}
+
+// 从云端拉取挑战进度
+async function downloadChallengeProgress() {
+  try {
+    const data = await selectById('win_counts', 'counts', 'global');
+    if (!data) return { success: false, error: '云端无挑战进度' };
+    const parsed = typeof data.counts === 'string' ? JSON.parse(data.counts) : (data.counts || {});
+    const progressData = parsed[CHALLENGE_STORE_KEY] || {};
+    return { success: true, progressData };
+  } catch (e) {
+    if (e.status === 404 || e.message.includes('PGRST116')) {
+      return { success: false, error: '云端无挑战进度' };
+    }
+    console.error('拉取挑战进度失败:', e.message);
     return { success: false, error: e.message };
   }
 }
@@ -417,6 +524,9 @@ async function uploadWithRetry(type, data) {
       break;
     case 'evoData':
       result = await uploadEvoData(data.evoData);
+      break;
+    case 'challengeProgress':
+      result = await uploadChallengeProgress(data.progressData);
       break;
     default:
       return { success: false, error: 'unknown type' };
@@ -500,6 +610,8 @@ window.TeamSync = {
   downloadItems,
   uploadEvoData: (evoData) => uploadWithRetry('evoData', { evoData }),
   downloadEvoData,
+  uploadChallengeProgress: (progressData) => uploadWithRetry('challengeProgress', { progressData }),
+  downloadChallengeProgress,
   flushOfflineQueue,
   getOfflineQueue,
 };

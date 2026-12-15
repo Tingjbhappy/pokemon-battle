@@ -250,6 +250,32 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // 从云端同步挑战进度（四天王+小茂）
+  if (window.TeamSync && window.TeamSync.downloadChallengeProgress) {
+    try {
+      const result = await window.TeamSync.downloadChallengeProgress();
+      if (result.success && result.progressData) {
+        const localRaw = localStorage.getItem('pokemon_challenge_progress') || '{}';
+        const localProgress = JSON.parse(localRaw);
+        // 合并：elite4Defeated 取并集，rivalDefeated 取或
+        const merged = {};
+        const allPlayers = new Set([...Object.keys(result.progressData), ...Object.keys(localProgress)]);
+        allPlayers.forEach(pn => {
+          const cloud = result.progressData[pn] || { elite4Defeated: [], rivalDefeated: false };
+          const local = localProgress[pn] || { elite4Defeated: [], rivalDefeated: false };
+          merged[pn] = {
+            elite4Defeated: [...new Set([...(cloud.elite4Defeated || []), ...(local.elite4Defeated || [])])],
+            rivalDefeated: !!(cloud.rivalDefeated || local.rivalDefeated),
+          };
+        });
+        localStorage.setItem('pokemon_challenge_progress', JSON.stringify(merged));
+        console.log('[SYNC] 挑战进度已从云端同步', merged);
+      }
+    } catch (e) {
+      console.warn('[SYNC] 云端同步挑战进度失败:', e);
+    }
+  }
+
   // 启动时从云端同步所有预设队伍到本地（确保新设备/清缓存后能加载队伍）
   // 保护：本地已有队伍时不覆盖，避免本地进化结果被云端旧数据回退
   if (window.TeamSync) {
@@ -339,6 +365,32 @@ window.addEventListener('DOMContentLoaded', async () => {
             } catch {}
           }
         }
+      }
+      // 抽奖历史
+      const localHistoryRaw = localStorage.getItem('lottery_history') || '[]';
+      const localHistory = JSON.parse(localHistoryRaw);
+      if (Array.isArray(localHistory) && localHistory.length > 0 && window.TeamSync.uploadLotteryHistory) {
+        uploadTasks.push(window.TeamSync.uploadLotteryHistory(localHistory));
+      }
+      // 道具背包
+      const localItemsRaw = localStorage.getItem('pokemon_items') || '{}';
+      const localItems = JSON.parse(localItemsRaw);
+      if (Object.keys(localItems).length > 0 && window.TeamSync.uploadItems) {
+        uploadTasks.push(window.TeamSync.uploadItems(localItems));
+      }
+      // 进化数据（done + declined）
+      const localEvoDone = JSON.parse(localStorage.getItem('pokemon_evo_done') || '{}');
+      const localEvoDeclined = JSON.parse(localStorage.getItem('pokemon_evo_declined') || '{}');
+      if (Object.keys(localEvoDone).length > 0 || Object.keys(localEvoDeclined).length > 0) {
+        if (window.TeamSync.uploadEvoData) {
+          uploadTasks.push(window.TeamSync.uploadEvoData({ done: localEvoDone, declined: localEvoDeclined }));
+        }
+      }
+      // 挑战进度（四天王+小茂）
+      const localChallengeRaw = localStorage.getItem('pokemon_challenge_progress') || '{}';
+      const localChallenge = JSON.parse(localChallengeRaw);
+      if (Object.keys(localChallenge).length > 0 && window.TeamSync.uploadChallengeProgress) {
+        uploadTasks.push(window.TeamSync.uploadChallengeProgress(localChallenge));
       }
       // 等待所有上传完成，确保失败可见
       const results = await Promise.all(uploadTasks);
