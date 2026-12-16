@@ -33,6 +33,10 @@ var BattleController = {
   },
   
   startBattle(p1, p2, weather) {
+    // 重置结算标记（防止上一轮的重复调用遗留）
+    this._battleEnded = false;
+    this._animCompleted = false;
+    if (window.BattleUI) window.BattleUI._resultShown = false;
     // 按需预加载参战精灵的精灵表
     if (window.SpriteAnimator && window.SpriteAnimator.preloadSheets) {
       const ids = [];
@@ -53,7 +57,11 @@ var BattleController = {
     // 找到battle_end事件
     const endEvent = this.currentEvents.find(e => e.type === 'battle_end');
     if (!endEvent) return;
-    
+
+    // 防重复：同一场战斗的动画完成回调只处理一次
+    if (this._animCompleted) return;
+    this._animCompleted = true;
+
     const winner = endEvent.winner;
     
     // 停止战斗BGM，播放胜利BGM
@@ -82,8 +90,16 @@ var BattleController = {
   // 战斗结束后的流程分流
   proceedAfterBattle(winner) {
     clearTimeout(this._resultTimer);
+    // 防重复调用：同一轮战斗结算只处理一次
+    if (this._battleEnded) return;
+    this._battleEnded = true;
 
     const gs = window.gameState;
+    // 锦标赛模式
+    if (gs && gs.isTournament && window.TournamentUI) {
+      window.TournamentUI.onBattleEnd(winner);
+      return;
+    }
     // 挑战模式
     if (gs && gs.isChallengeMode && window.ChallengeUI) {
       window.ChallengeUI.onChallengeBattleEnd(winner);

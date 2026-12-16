@@ -47,6 +47,17 @@ var ItemData = {
       dropDifficulties: ['hard'],
       dropRate: 0.10, // 10%掉落率
     },
+    champion_credential: {
+      id: 'champion_credential',
+      name: '巅峰冠军凭证',
+      icon: 'assets/items/champion-credential.png',
+      desc: '击败小茂后获得的至高荣誉凭证，持有后方可参加巅峰锦标赛（可使用3次）',
+      healRatio: 0,
+      canRevive: false,
+      isCredential: true,
+      dropDifficulties: [], // 不参与普通掉落，仅击败小茂获得
+      dropRate: 0,
+    },
   },
 
   // 道具图标列表（用于抽奖页面展示）

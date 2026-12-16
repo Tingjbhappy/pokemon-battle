@@ -245,6 +245,13 @@ var ModeUI = {
               <p>闯关四天王，挑战冠军小茂</p>
             </div>
           </div>
+          <div class="elite-submenu-card" id="elite-choice-tournament">
+            <div class="elite-submenu-icon elite-icon-tournament"></div>
+            <div class="elite-submenu-card-body">
+              <h2>巅峰锦标赛</h2>
+              <p>16人单淘汰赛，角逐巅峰冠军</p>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -265,6 +272,23 @@ var ModeUI = {
       // 解锁检查在选玩家后进行
       this.showPlayerSelect('elitefour');
     };
+
+    const tournamentCard = document.getElementById('elite-choice-tournament');
+    if (tournamentCard) {
+      // 检查是否拥有巅峰冠军凭证（两个玩家任一持有即可）
+      const p1Has = window.GameData.getItemCount(1, 'champion_credential') > 0;
+      const p2Has = window.GameData.getItemCount(2, 'champion_credential') > 0;
+      if (!p1Has && !p2Has) {
+        tournamentCard.classList.add('card-locked');
+        tournamentCard.querySelector('.elite-submenu-card-body').insertAdjacentHTML('beforeend',
+          '<div class="lock-hint" style="color:#f44;font-size:12px;margin-top:4px">🔒 拥有【宠物小精灵巅峰冠军凭证】道具</div>');
+      } else {
+        tournamentCard.onclick = () => {
+          this.eliteSubmenuMode = 'tournament';
+          this.showPlayerSelect('tournament');
+        };
+      }
+    }
   },
 
   // === 道馆馆主选择页面 ===
@@ -1240,6 +1264,20 @@ var ModeUI = {
       return;
     }
 
+    // 锦标赛模式：检查凭证后进入队伍选择
+    if (mode === 'tournament') {
+      if (window.TournamentUI && !window.TournamentUI.hasCredential(playerNum)) {
+        if (window.SelectUI) {
+          window.SelectUI.showToast('需要「巅峰冠军凭证」才能参加锦标赛（击败小茂后获得）');
+        }
+        this.showPlayerSelect('tournament');
+        return;
+      }
+      // 进入队伍选择
+      this.showModifyTeamDialog(mode, playerNum);
+      return;
+    }
+
     // 预生成NPC（仅普通训练家挑战模式）
     if (mode === 'trainer' && window.ChallengeUI) {
       window.ChallengeUI.preGenerateNPCs(mode);
@@ -1336,6 +1374,14 @@ var ModeUI = {
               this.closePresetDialog();
               this.challengePlayer = playerNum;
               this.dexSelectedSlot = p.slot;
+              // 锦标赛模式：选完预设后直接启动锦标赛，跳过队伍展示页
+              if (mode === 'tournament') {
+                const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
+                if (team && team.length > 0 && window.TournamentUI) {
+                  window.TournamentUI.startTournament(playerNum, team);
+                  return;
+                }
+              }
               // 直接进入队伍展示页面
               this.enterTeamShowcase();
               console.log('[showModifyTeamDialog] enterTeamShowcase 调用完毕');
@@ -1722,6 +1768,20 @@ var ModeUI = {
 
   getChallengePlayer() {
     return this.challengePlayer || 1;
+  },
+
+  // 返回模式选择界面
+  backToModeSelect() {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+    });
+    // 移除动态创建的界面
+    ['tournament-screen', 'tournament-result-screen', 'challenge-entry-screen', 'elite-submenu-screen'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    if (this.modeScreen) this.modeScreen.classList.add('active');
+    this.currentMode = null;
   },
 };
 

@@ -889,3 +889,466 @@
 .gym-victory-continue-btn:active {
   transform: scale(0.95);
 }
+
+/* === 锦标赛样式 === */
+.tournament-screen {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  background: #0f0f1e;
+}
+
+/* 锦标赛各页面内容容器：宽度自适应且不超出视口 */
+.tournament-between {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 12px 24px;
+  box-sizing: border-box;
+}
+
+/* 全屏固定背景层 */
+.tournament-bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('../assets/bg/tournament-bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tournament-screen > *:not(.tournament-bg-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+.tournament-container {
+  width: 100%;
+  max-width: 1200px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.tournament-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 12px 20px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.tournament-title {
+  font-size: 24px;
+  color: #ffd700;
+  text-shadow: 0 2px 8px rgba(255,215,0,0.3);
+  margin: 0;
+}
+
+.tournament-progress {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.tournament-bracket {
+  background: rgba(0,0,0,0.4);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.bracket-rounds {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  min-width: 800px;
+}
+
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  max-width: 220px;
+}
+
+.bracket-round-name {
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffd700;
+  padding: 8px;
+  background: rgba(255,215,0,0.1);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.current-round .bracket-round-name {
+  background: rgba(255,215,0,0.25);
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+}
+
+.bracket-match {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.bracket-match.player-match {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255,215,0,0.2);
+  background: rgba(255,215,0,0.08);
+}
+
+.bracket-participant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.08);
+  transition: all 0.3s;
+  position: relative;
+}
+
+.bracket-participant.eliminated {
+  filter: grayscale(1) brightness(0.4);
+  opacity: 0.5;
+}
+
+.bracket-participant.is-player {
+  border: 1px solid #ffd700;
+}
+
+.bracket-participant.placeholder {
+  justify-content: center;
+  color: #555;
+  font-size: 12px;
+}
+
+.participant-portrait {
+  width: 36px;
+  height: 36px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  flex-shrink: 0;
+}
+
+.participant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 玩家立绘旁的"进入战斗"按钮 */
+.bracket-start-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #1a1a2e;
+  background: linear-gradient(135deg, #ffd700, #ffa500);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 165, 0, 0.4);
+  transition: all 0.2s;
+  white-space: nowrap;
+  align-self: flex-start;
+  animation: bracketBtnPulse 1.6s ease-in-out infinite;
+}
+
+.bracket-start-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 3px 14px rgba(255, 165, 0, 0.6);
+}
+
+/* === 锦标赛场间页底部按钮区 === */
+.tournament-between-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.tournament-between-sub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.tournament-between-buttons .start-round-btn {
+  margin: 0;
+  padding: 10px 24px;
+  font-size: 15px;
+}
+
+.tournament-between-buttons .sub-btn {
+  flex: 1 1 130px;
+  max-width: 190px;
+  background: #2196f3;
+}
+
+.tournament-between-buttons .sub-btn:hover:not(:disabled) {
+  background: #1976d2;
+}
+
+.tournament-between-buttons .ghost-btn {
+  background: #5a5a6e;
+}
+
+.tournament-between-buttons .ghost-btn:hover:not(:disabled) {
+  background: #6a6a80;
+}
+
+.tournament-between-buttons .main-btn {
+  width: 100%;
+  max-width: 280px;
+  padding: 13px 40px;
+  font-size: 18px;
+}
+
+/* 锦标赛队伍编辑页 */
+.team-edit-layout {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.team-edit-layout > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.team-edit-current,
+.team-edit-available {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.team-edit-current h3,
+.team-edit-available h3 {
+  color: #ffd700;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+/* 赛程图玩家操作按钮组 */
+.bracket-player-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.bracket-player-actions .bracket-start-btn {
+  margin-top: 0;
+  align-self: flex-start;
+}
+
+.bracket-start-btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes bracketBtnPulse {
+  0%, 100% { box-shadow: 0 2px 8px rgba(255, 165, 0, 0.4); }
+  50% { box-shadow: 0 2px 16px rgba(255, 215, 0, 0.75); }
+}
+
+.participant-name {
+  font-size: 13px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.participant-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #fff;
+  width: fit-content;
+}
+.tag-player { background: #ffd700; color: #333; }
+.tag-rival { background: #e74c3c; }
+.tag-elite4 { background: #9b59b6; }
+.tag-gym { background: #3498db; }
+.tag-trainer { background: #95a5a6; }
+
+.bracket-score {
+  text-align: center;
+  font-size: 12px;
+  color: #ffd700;
+  font-weight: bold;
+  padding: 2px;
+}
+
+.bracket-score.pending {
+  color: #555;
+  font-weight: normal;
+}
+
+.bracket-connector {
+  height: 2px;
+  background: rgba(255,255,255,0.15);
+  margin: 8px 0;
+}
+
+/* BO3场间界面 */
+.bo3-score {
+  background: rgba(255,215,0,0.2);
+  padding: 2px 12px;
+  border-radius: 8px;
+  color: #ffd700;
+  font-size: 18px;
+  margin-left: 8px;
+}
+
+/* 轮次结果 */
+.tournament-result-container {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 30px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 16px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.result-title {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+
+.result-bo3 {
+  font-size: 18px;
+  color: #ffd700;
+  margin-bottom: 20px;
+}
+
+.sim-results {
+  text-align: left;
+  margin: 20px 0;
+}
+
+.sim-results h3 {
+  font-size: 16px;
+  color: #aaa;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.sim-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.sim-p1.winner, .sim-p2.winner { color: #4caf50; font-weight: bold; }
+.sim-p1.loser, .sim-p2.loser { color: #666; text-decoration: line-through; }
+.sim-score { color: #ffd700; }
+
+.champion-banner {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,170,0,0.2));
+  border-radius: 12px;
+  margin: 20px 0;
+}
+
+.champion-banner h2 {
+  color: #ffd700;
+  font-size: 22px;
+}
+
+.eliminated-banner {
+  padding: 20px;
+  background: rgba(244,67,54,0.1);
+  border-radius: 12px;
+  margin: 20px 0;
+}
+
+.eliminated-banner h2 {
+  color: #f44336;
+}
+
+.tournament-final-container {
+  position: relative;
+  z-index: 1;
+  max-width: 500px;
+  margin: 60px auto;
+  padding: 40px;
+  background: rgba(0,0,0,0.7);
+  border-radius: 16px;
+  text-align: center;
+}
+
+/* 玩家场次高亮 */
+.player-sim-item {
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  background: rgba(255, 215, 0, 0.08);
+}
+
+.final-title {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.final-stats {
+  margin: 20px 0;
+  color: #aaa;
+  font-size: 16px;
+}
+
+.final-stats p { margin: 6px 0; }
+
+.final-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.lock-hint {
+  color: #f44;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.card-locked {
+  opacity: 0.5;
+  pointer-events: none;
+}
+

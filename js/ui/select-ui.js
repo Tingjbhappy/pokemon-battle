@@ -1240,6 +1240,16 @@ var SelectUI = {
         }
       }
 
+      // 锦标赛模式：编辑完队伍后直接启动锦标赛，跳过队伍展示页
+      if (mode === 'tournament' && window.TournamentUI) {
+        const team = playerNum === 1 ? this.selectedP1 : this.selectedP2;
+        if (team && team.length > 0) {
+          this.selectScreen.classList.remove('active');
+          window.TournamentUI.startTournament(playerNum, team);
+          return;
+        }
+      }
+
       // 进入队伍展示页面
       this.selectScreen.classList.remove('active');
       if (window.TeamShowcaseUI) window.TeamShowcaseUI.show();

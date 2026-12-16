@@ -82,6 +82,13 @@ var BattleUI = {
         typePref = npc.trainer.typePref;
       }
     }
+    // 锦标赛模式：同样按对手属性偏好选择地形
+    if (!typePref && window.TournamentMode && window.TournamentMode.state) {
+      const tmNpc = window.TournamentMode.getCurrentNPC();
+      if (tmNpc && tmNpc.trainer && tmNpc.trainer.typePref) {
+        typePref = tmNpc.trainer.typePref;
+      }
+    }
 
     let terrain;
     if (typePref && typeTerrainMap[typePref]) {
@@ -319,9 +326,13 @@ var BattleUI = {
   },
   
   showResult(winner) {
+    // 防重复：同一场战斗的结算画面只显示一次
+    if (this._resultShown) return;
+    this._resultShown = true;
+
     const overlay = document.getElementById('result-overlay');
     const resultText = document.getElementById('result-text');
-    
+
     // 获取双方活跃精灵
     const p1Pokemon = window.gameState.activeP1;
     const p2Pokemon = window.gameState.activeP2;

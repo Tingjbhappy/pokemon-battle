@@ -321,6 +321,8 @@
 .elite-icon-gym::after { content: '🏆'; }
 .elite-icon-elitefour { background: rgba(180, 100, 255, 0.15); }
 .elite-icon-elitefour::after { content: '👑'; }
+.elite-icon-tournament { background: rgba(255, 200, 50, 0.15); }
+.elite-icon-tournament::after { content: ''; display: block; width: 100%; height: 100%; background-image: url('../assets/items/champion-credential.png'); background-size: contain; background-position: center; background-repeat: no-repeat; }
 
 .elite-submenu-card-body h2 {
   font-size: 18px;

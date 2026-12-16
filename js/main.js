@@ -27,6 +27,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (window.ModeUI) window.ModeUI.init();
   if (window.SelectUI) window.SelectUI.init();
   if (window.ChallengeUI) window.ChallengeUI.init();
+  if (window.TournamentUI) window.TournamentUI.init();
   if (window.TeamShowcaseUI) window.TeamShowcaseUI.init();
   if (window.BattleController) window.BattleController.init();
 
@@ -445,31 +446,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     markInitDone('charmanderMigrated');
   }
 
-  // === 一次性设置：玩家二所有队伍精灵经验设为1.5 ===
-  if (!initFlags.p2ExpSet15 && window.GameData) {
-    const TARGET_EXP = 1.5;
-    let setIds = new Set();
-    for (let slot = 0; slot < 3; slot++) {
-      const key = `pokemon_preset_p2_s${slot}`;
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        try {
-          const ids = JSON.parse(raw);
-          if (Array.isArray(ids)) {
-            ids.forEach(id => setIds.add(id));
-          }
-        } catch {}
-      }
-    }
-    if (setIds.size > 0) {
-      setIds.forEach(id => {
-        window.GameData.setExp(2, id, TARGET_EXP);
-      });
-      console.log(`[INIT] 玩家二 ${setIds.size} 只精灵经验已设置为 ${TARGET_EXP}`);
-    }
-    markInitDone('p2ExpSet15');
-  }
-
   // === 一次性操作：删除玩家一所有徽章 ===
   if (!initFlags.p1BadgesCleared && window.GameData) {
     const badges = window.GameData.getAllBadges();
@@ -480,31 +456,6 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.log('[INIT] 玩家一所有徽章已删除');
     }
     markInitDone('p1BadgesCleared');
-  }
-
-  // === 一次性操作：玩家二所有队伍精灵经验设为3 ===
-  if (!initFlags.p2ExpSet3 && window.GameData) {
-    const TARGET_EXP_P2 = 3;
-    let p2Ids = new Set();
-    for (let slot = 0; slot < 3; slot++) {
-      const key = `pokemon_preset_p2_s${slot}`;
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        try {
-          const ids = JSON.parse(raw);
-          if (Array.isArray(ids)) {
-            ids.forEach(id => p2Ids.add(id));
-          }
-        } catch {}
-      }
-    }
-    if (p2Ids.size > 0) {
-      p2Ids.forEach(id => {
-        window.GameData.setExp(2, id, TARGET_EXP_P2);
-      });
-      console.log(`[INIT] 玩家二 ${p2Ids.size} 只精灵经验已设置为 ${TARGET_EXP_P2}`);
-    }
-    markInitDone('p2ExpSet3');
   }
 
   // === 数据补录：玩家二补发小刚的灰色徽章（iPad 上击败但未上传云端的结果） ===

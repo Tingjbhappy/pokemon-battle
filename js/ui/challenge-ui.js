@@ -424,8 +424,8 @@ var ChallengeUI = {
             : `${item.name} 恢复了 ${pokemon.name} ${result.healAmount} HP`;
           this._showItemToast(msg, '#4caf50');
           dialog.remove();
-          // 刷新界面
-          this.showChallengeBetweenScreen();
+          // 刷新界面（锦标赛模式刷新锦标赛场间页）
+          this._refreshAfterItemUse();
         } else {
           this._showItemToast(result.reason || '使用失败', '#f44');
         }
@@ -522,15 +522,17 @@ var ChallengeUI = {
           if (state.activePlayer === pokemon) {
             state.activePlayer = megaPokemon;
           }
-          // 在playerTeam中也替换
-          const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
-          if (teamIdx >= 0) {
-            state.playerTeam[teamIdx] = megaPokemon;
+          // playerTeam 与 playerAlive 可能是同一数组（锦标赛模式），需按索引同步
+          if (state.playerTeam !== state.playerAlive) {
+            const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
+            if (teamIdx >= 0) {
+              state.playerTeam[teamIdx] = megaPokemon;
+            }
           }
 
           this._showItemToast(`${oldName} Mega进化为 ${newName}！满血参战！`, '#ffd700');
           // 刷新界面，mega形态精灵可直接选派上场
-          this.showChallengeBetweenScreen();
+          this._refreshAfterItemUse();
         }
       });
     } else {
@@ -540,11 +542,22 @@ var ChallengeUI = {
       if (state.activePlayer === pokemon) {
         state.activePlayer = megaPokemon;
       }
-      const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
-      if (teamIdx >= 0) {
-        state.playerTeam[teamIdx] = megaPokemon;
+      if (state.playerTeam !== state.playerAlive) {
+        const teamIdx = state.playerTeam.findIndex(p => p === pokemon || (p.id === pokemon.id && p.currentHP === pokemon.currentHP));
+        if (teamIdx >= 0) {
+          state.playerTeam[teamIdx] = megaPokemon;
+        }
       }
       this._showItemToast(`${oldName} Mega进化为 ${newName}！满血参战！`, '#ffd700');
+      this._refreshAfterItemUse();
+    }
+  },
+
+  // 使用道具后刷新当前场间界面（兼容锦标赛模式）
+  _refreshAfterItemUse() {
+    if (window.TournamentMode && window.TournamentMode.state) {
+      if (window.TournamentUI) window.TournamentUI.showBetweenScreen();
+    } else {
       this.showChallengeBetweenScreen();
     }
   },
@@ -948,9 +961,18 @@ var ChallengeUI = {
         }
       } else if (state.mode === 'rival') {
         specialTitle = '击败了小茂！';
+        // 检查是否首次击败（获得凭证）
+        const hasCredential = window.GameData.getItemCount(state.playerNum, 'champion_credential');
+        const credentialBanner = hasCredential > 0
+          ? `<div style="margin-top:12px;padding:10px 20px;background:linear-gradient(135deg,#ffd700,#ffaa00);border-radius:8px;color:#fff;font-size:15px;box-shadow:0 2px 8px rgba(255,170,0,0.4)">
+               <img src="assets/items/champion-credential.png" style="width:28px;height:28px;vertical-align:middle;margin-right:8px">
+               获得「巅峰冠军凭证」×3！可参加巅峰锦标赛
+             </div>`
+          : '';
         specialBanner = `
           <div class="rival-defeated-banner">
             <h2>🎉 恭喜你获得最强小精灵训练师称号！ 🎉</h2>
+            ${credentialBanner}
           </div>
         `;
       }

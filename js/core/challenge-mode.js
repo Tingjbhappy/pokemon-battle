@@ -173,6 +173,11 @@ var ChallengeMode = {
       // 小茂挑战成功 → 记录通关
       if (state.mode === 'rival') {
         window.GameData.recordRivalDefeat(state.playerNum);
+        // 首次击败小茂 → 获得巅峰冠军凭证×3（可参加3次锦标赛）
+        const hasCredential = window.GameData.getItemCount(state.playerNum, 'champion_credential');
+        if (hasCredential === 0) {
+          window.GameData.addItem(state.playerNum, 'champion_credential', 3);
+        }
       }
     }
 

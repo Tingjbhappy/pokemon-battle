@@ -22,15 +22,19 @@ var GameData = {
     } catch { return 0; }
   },
 
-  // 设置经验值
+  // 设置经验值（取较大值，避免覆盖已有的更高经验）
   // skipUpload: 批量操作时跳过上传，由调用方统一上传
   setExp(playerNum, pokemonId, exp, skipUpload) {
     let all = {};
     try {
       all = JSON.parse(localStorage.getItem(this.EXP_KEY) || '{}');
       const key = `${playerNum}-${pokemonId}`;
-      all[key] = Math.round(exp * 100) / 100; // 保留2位小数
-      localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
+      const newVal = Math.round(exp * 100) / 100; // 保留2位小数
+      // 取较大值：防止任何场景下用低值覆盖已有的高经验（如云端同步后的一次性脚本）
+      if (!(key in all) || newVal > all[key]) {
+        all[key] = newVal;
+        localStorage.setItem(this.EXP_KEY, JSON.stringify(all));
+      }
     } catch (e) {
       console.warn('[DATA] 经验本地保存失败:', e);
     }

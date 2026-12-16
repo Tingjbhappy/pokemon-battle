@@ -84,6 +84,17 @@ var TeamShowcaseUI = {
         opponentTitle = `玩家${oppPlayerNum} · ${oppPlayerNum === 1 ? '超' : '图南'}`;
         opponentHtml = this.renderTeamGrid(oppTeam);
       }
+    } else if (mode === 'tournament') {
+      // 锦标赛模式：不应进入展示页，但作为兜底直接启动锦标赛
+      const team = playerNum === 1 ? window.SelectUI.selectedP1 : window.SelectUI.selectedP2;
+      if (team && team.length > 0 && window.TournamentUI) {
+        this.screen.classList.remove('active');
+        window.TournamentUI.startTournament(playerNum, team);
+        return;
+      }
+      // 队伍为空则回模式选择
+      opponentTitle = '锦标赛';
+      opponentHtml = '<p class="showcase-empty">队伍为空，无法参加锦标赛</p>';
     } else {
       // 挑战模式: 对手是NPC
       if (mode === 'gym' && window.ModeUI.pendingGymLeader) {
@@ -182,7 +193,7 @@ var TeamShowcaseUI = {
       ? "url('assets/trainers/trainer-male.png?v=2')"
       : "url('assets/trainers/trainer-female.png?v=2')";
 
-    const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elitefour: '挑战四天王', elite: '挑战四天王' };
+    const modeLabels = { pvp: '玩家对战', trainer: '挑战普通训练家', gym: '挑战道馆馆主', elitefour: '挑战四天王', elite: '挑战四天王', tournament: '巅峰锦标赛' };
     const modeLabel = modeLabels[mode] || '';
 
     console.log('[TeamShowcaseUI._doShow] 开始渲染, screen exists=', !!this.screen, 'mode=', mode, 'playerNum=', playerNum, 'team.length=', team.length);
@@ -371,6 +382,13 @@ var TeamShowcaseUI = {
   startChallengeBattle(team) {
     const mode = window.ModeUI.getMode();
     this.screen.classList.remove('active');
+
+    // 锦标赛模式
+    if (mode === 'tournament') {
+      const playerNum = window.ModeUI.challengePlayer || 1;
+      window.TournamentUI.startTournament(playerNum, team);
+      return;
+    }
 
     // 道馆模式: 生成馆主队伍后直接进入挑战
     if (mode === 'gym' && window.ModeUI.pendingGymLeader) {
