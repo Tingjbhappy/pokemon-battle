@@ -116,7 +116,7 @@ function withWinCountsLock(fn) {
   return run;
 }
 
-async function uploadWinCounts(wins) {
+async function uploadWinCounts(wins, pityReset) {
   return withWinCountsLock(async () => {
     try {
       // 读取云端现有数据（胜场+保底）
@@ -127,12 +127,20 @@ async function uploadWinCounts(wins) {
           cloudData = typeof existing.counts === 'string' ? JSON.parse(existing.counts) : (existing.counts || {});
         }
       } catch {}
-      // 合并：胜场取较大值，保底次数本地优先（中奖后重置为0必须覆盖云端）
+      // 合并：胜场取较大值，保底次数取较大值（保留真实累计次数）
+      // 特殊：pityReset=true 时保底强制为0（中奖重置，覆盖云端任何值）
       const merged = { ...cloudData };
       for (const key of Object.keys(wins)) {
         if (key === PITY_STORE_KEY) {
-          // 保底次数：本地优先，直接覆盖（resetPityCount(0) 必须能重置云端）
-          merged[key] = wins[key];
+          if (pityReset) {
+            // 中奖重置：强制为本地值（0），覆盖云端
+            merged[key] = wins[key];
+          } else {
+            // 递增上传：取较大值，保留真实的累计保底次数
+            const localVal = parseInt(wins[key], 10) || 0;
+            const cloudVal = parseInt(cloudData[key], 10) || 0;
+            merged[key] = Math.max(localVal, cloudVal);
+          }
           continue;
         }
         const localVal = parseInt(wins[key], 10) || 0;
@@ -517,7 +525,7 @@ async function uploadWithRetry(type, data) {
       result = await uploadPreset(data.player, data.slot, data.ids);
       break;
     case 'winCounts':
-      result = await uploadWinCounts(data.counts);
+      result = await uploadWinCounts(data.counts, data.pityReset);
       break;
     case 'expData':
       result = await uploadExpData(data.expData);
@@ -597,7 +605,8 @@ window.TeamSync = {
   uploadWinCounts: (counts) => uploadWithRetry('winCounts', { counts }),
   downloadWinCounts,
   // 保底次数专用接口：存入 win_counts 表的 __pity__ 键
-  uploadPityCount: (pityCount) => uploadWithRetry('winCounts', { counts: { [PITY_STORE_KEY]: String(pityCount) } }),
+  // isReset=true 时强制覆盖为0（中奖重置），否则取 Math.max（保留真实累计次数）
+  uploadPityCount: (pityCount, isReset) => uploadWithRetry('winCounts', { counts: { [PITY_STORE_KEY]: String(pityCount) }, pityReset: !!isReset }),
   downloadPityCount: async () => {
     try {
       const result = await downloadWinCounts();

@@ -28,9 +28,9 @@ var LotteryUI = {
   },
   resetPityCount() {
     localStorage.setItem(this.PITY_KEY, '0');
-    // 上传保底次数到云端
+    // 上传保底次数到云端（isReset=true 强制覆盖云端为0）
     if (window.TeamSync && window.TeamSync.uploadPityCount) {
-      window.TeamSync.uploadPityCount(0);
+      window.TeamSync.uploadPityCount(0, true);
     }
   },
 
