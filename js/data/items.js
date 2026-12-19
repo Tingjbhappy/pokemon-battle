@@ -14,7 +14,7 @@ var ItemData = {
       canRevive: false,
       // 掉落配置：哪些难度掉落
       dropDifficulties: ['easy'],
-      dropRate: 0.25, // 25%掉落率
+      dropRate: 0.35, // 35%掉落率
     },
     large_potion: {
       id: 'large_potion',
@@ -24,7 +24,7 @@ var ItemData = {
       healRatio: 1.0, // 恢复满血
       canRevive: false,
       dropDifficulties: ['normal'],
-      dropRate: 0.20, // 20%掉落率
+      dropRate: 0.30, // 30%掉落率
     },
     revive_elixir: {
       id: 'revive_elixir',
@@ -34,7 +34,7 @@ var ItemData = {
       healRatio: 0.5, // 复活后恢复50%血量
       canRevive: true,
       dropDifficulties: ['normal', 'hard'],
-      dropRate: 0.10, // 10%掉落率
+      dropRate: 0.18, // 18%掉落率
     },
     mega_emblem: {
       id: 'mega_emblem',
@@ -45,7 +45,7 @@ var ItemData = {
       canRevive: false,
       megaEvolution: true,
       dropDifficulties: ['hard'],
-      dropRate: 0.10, // 10%掉落率
+      dropRate: 0.18, // 18%掉落率
     },
     champion_credential: {
       id: 'champion_credential',
@@ -90,8 +90,8 @@ var ItemData = {
         return item;
       }
     }
-    // 都没掉，有50%几率掉第一个（保底感）
-    if (Math.random() < 0.5) {
+    // 都没掉，有70%几率掉第一个（保底感）
+    if (Math.random() < 0.7) {
       return shuffled[0];
     }
     return null;

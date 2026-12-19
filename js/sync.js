@@ -301,34 +301,44 @@ async function downloadOwnership() {
 // === 抽奖历史存储 ===
 // 云端没有 lottery_history 表（PGRST205），因此把抽奖历史存入 pokemon_evo_data 表的
 // __lottery_history__ 键，与进化数据共用同一行记录
+// 注意：uploadLotteryHistory 和 uploadEvoData 都写 pokemon_evo_data 同一行，
+// 必须串行化，否则并发写入会互相覆盖
 const LOTTERY_HISTORY_STORE_KEY = '__lottery_history__';
+let _evoDataLock = Promise.resolve();
+function withEvoDataLock(fn) {
+  const run = _evoDataLock.then(fn, fn);
+  _evoDataLock = run.then(() => {}, () => {});
+  return run;
+}
 
 // 上传抽奖历史记录到云端（合并模式：本地+云端取并集，按时间戳去重）
 async function uploadLotteryHistory(historyData) {
-  try {
-    // 读取云端现有进化数据，保留 done/declined + 合并抽奖历史
-    let cloudData = {};
+  return withEvoDataLock(async () => {
     try {
-      const existing = await selectById('pokemon_evo_data', 'data', 'global');
-      if (existing) {
-        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
-      }
-    } catch {}
-    // 合并抽奖历史：按 time+pokemonId 去重，取并集后按时间倒序，最多100条
-    const cloudHistory = cloudData[LOTTERY_HISTORY_STORE_KEY] || [];
-    const all = [...cloudHistory, ...historyData];
-    const seen = new Set();
-    const merged = all
-      .filter(r => { const k = `${r.time}-${r.pokemonId}`; if (seen.has(k)) return false; seen.add(k); return true; })
-      .sort((a, b) => b.time - a.time)
-      .slice(0, 100);
-    cloudData[LOTTERY_HISTORY_STORE_KEY] = merged;
-    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(cloudData) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传抽奖历史失败:', e.message);
-    return { success: false, error: e.message };
-  }
+      // 读取云端现有进化数据，保留 done/declined + 合并抽奖历史
+      let cloudData = {};
+      try {
+        const existing = await selectById('pokemon_evo_data', 'data', 'global');
+        if (existing) {
+          cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
+        }
+      } catch {}
+      // 合并抽奖历史：按 time+pokemonId 去重，取并集后按时间倒序，最多100条
+      const cloudHistory = cloudData[LOTTERY_HISTORY_STORE_KEY] || [];
+      const all = [...cloudHistory, ...historyData];
+      const seen = new Set();
+      const merged = all
+        .filter(r => { const k = `${r.time}-${r.pokemonId}`; if (seen.has(k)) return false; seen.add(k); return true; })
+        .sort((a, b) => b.time - a.time)
+        .slice(0, 100);
+      cloudData[LOTTERY_HISTORY_STORE_KEY] = merged;
+      await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(cloudData) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传抽奖历史失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
 }
 
 // 从云端拉取抽奖历史记录
@@ -395,25 +405,28 @@ async function downloadItems() {
 }
 
 // 上传进化数据到云端（合并模式：done/declined 本地优先，保留抽奖历史）
+// 必须与 uploadLotteryHistory 共用 withEvoDataLock 串行锁（都写 pokemon_evo_data 同一行）
 async function uploadEvoData(evoData) {
-  try {
-    let cloudData = {};
+  return withEvoDataLock(async () => {
     try {
-      const existing = await selectById('pokemon_evo_data', 'data', 'global');
-      if (existing) {
-        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
-      }
-    } catch {}
-    // 合并：done/declined 以本地为准（本地优先避免重复进化），保留云端抽奖历史
-    const merged = { ...cloudData };
-    if (evoData.done) merged.done = { ...(merged.done || {}), ...evoData.done };
-    if (evoData.declined) merged.declined = { ...(merged.declined || {}), ...evoData.declined };
-    await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(merged) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传进化数据失败:', e.message);
-    return { success: false, error: e.message };
-  }
+      let cloudData = {};
+      try {
+        const existing = await selectById('pokemon_evo_data', 'data', 'global');
+        if (existing) {
+          cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
+        }
+      } catch {}
+      // 合并：done/declined 以本地为准（本地优先避免重复进化），保留云端抽奖历史
+      const merged = { ...cloudData };
+      if (evoData.done) merged.done = { ...(merged.done || {}), ...evoData.done };
+      if (evoData.declined) merged.declined = { ...(merged.declined || {}), ...evoData.declined };
+      await upsertRow('pokemon_evo_data', { id: 'global', data: JSON.stringify(merged) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传进化数据失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
 }
 
 // 从云端拉取进化数据

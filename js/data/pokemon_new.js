@@ -279,7 +279,7 @@ const POKEMON_DATA = [
     id: 38, name: '九尾', enName: 'ninetales', types: ['Fire'],
     ability: 'flash-fire', abilityName: '引火',
     baseStats: { hp: 73, atk: 76, def: 75, spa: 81, spd: 100, spe: 100 },
-    moves: ['QuickAttack', 'ConfuseRay', 'Safeguard', 'FireSpin'],
+    moves: ['Flamethrower', 'FireBlast', 'QuickAttack', 'ConfuseRay'],
     spriteId: '038'
   },
   {
@@ -650,7 +650,7 @@ const POKEMON_DATA = [
     id: 91, name: '刺甲贝', enName: 'cloyster', types: ['Water', 'Ice'],
     ability: 'shell-armor', abilityName: '贝壳盔甲',
     baseStats: { hp: 50, atk: 95, def: 180, spa: 85, spd: 45, spe: 70 },
-    moves: ['Withdraw', 'Protect', 'Spikes', 'SpikeCannon'],
+    moves: ['HydroPump', 'IceBeam', 'SpikeCannon', 'Protect'],
     spriteId: '091'
   },
   {

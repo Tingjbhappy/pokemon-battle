@@ -10,9 +10,9 @@ if (window.SelectUI && typeof SelectUI === 'undefined') {
 var LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
   HISTORY_KEY: 'lottery_history',
-  PITY_THRESHOLD: 10,
-  BASE_WIN_RATE: 1 / 7.7,   // 原始1/10，提升30% → 1/7.7
-  MIN_WIN_RATE: 1 / 38.5,  // 原始1/50，提升30% → 1/38.5
+  PITY_THRESHOLD: 8,
+  BASE_WIN_RATE: 1 / 5.5,   // 提升至约18%
+  MIN_WIN_RATE: 1 / 22,    // 提升至约4.5%
 
   getPityCount() {
     return parseInt(localStorage.getItem(this.PITY_KEY) || '0', 10);
