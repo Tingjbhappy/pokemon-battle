@@ -887,32 +887,35 @@ var SelectUI = {
   },
 
   async loadPreset(player, slot) {
-    // 优先从云端拉取
-    if (window.TeamSync) {
-      this.showToast(`正在从云端拉取玩家${player}预设${slot + 1}...`);
-      const cloudResult = await window.TeamSync.download(player, slot);
-      if (cloudResult.success) {
-        await this.applyPreset(player, slot, cloudResult.ids, true);
-        return;
-      }
-      // 云端没有，尝试本地
-      this.showToast('云端无此预设，尝试本地...');
-    }
-    
-    // 本地读取
+    // 优先用本地数据（本地编辑优先，不被云端覆盖）
     let ids;
+    let fromCloud = false;
     try {
       const raw = localStorage.getItem(this.getPresetKey(player, slot));
-      if (!raw) {
-        this.showToast(`玩家${player} 预设${slot + 1} 为空`);
-        return;
+      if (raw) {
+        ids = JSON.parse(raw);
       }
-      ids = JSON.parse(raw);
-    } catch(e) {
-      this.showToast('读取预设失败');
+    } catch(e) {}
+
+    // 本地无数据时才从云端拉取
+    if (!Array.isArray(ids) || ids.length === 0) {
+      if (window.TeamSync) {
+        this.showToast(`本地无此预设，正在从云端拉取玩家${player}预设${slot + 1}...`);
+        const cloudResult = await window.TeamSync.download(player, slot);
+        if (cloudResult.success && Array.isArray(cloudResult.ids) && cloudResult.ids.length > 0) {
+          ids = cloudResult.ids;
+          fromCloud = true;
+          // 保存到本地
+          localStorage.setItem(this.getPresetKey(player, slot), JSON.stringify(ids));
+        }
+      }
+    }
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      this.showToast(`玩家${player} 预设${slot + 1} 为空`);
       return;
     }
-    await this.applyPreset(player, slot, ids, false);
+    await this.applyPreset(player, slot, ids, fromCloud);
   },
 
   // 应用预设（ids -> 重建队伍）

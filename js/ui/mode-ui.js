@@ -1409,25 +1409,24 @@ var ModeUI = {
     // 1. 立即用本地数据渲染弹窗
     renderDialog();
 
-    // 2. 后台从云端同步预设数据，如果有更新则刷新弹窗
+    // 2. 后台从云端同步预设数据：仅在本地为空时用云端填充，不覆盖本地已有数据
     if (window.TeamSync) {
       let cloudUpdated = false;
       for (let slot = 0; slot < 3; slot++) {
         try {
+          const key = window.SelectUI.getPresetKey(playerNum, slot);
+          const localRaw = localStorage.getItem(key);
+          const localHasData = localRaw && JSON.parse(localRaw).length > 0;
+          // 本地已有数据时不从云端覆盖（本地编辑优先）
+          if (localHasData) continue;
           const result = await window.TeamSync.download(playerNum, slot);
-          if (result.success && Array.isArray(result.ids)) {
-            const key = window.SelectUI.getPresetKey(playerNum, slot);
-            const oldRaw = localStorage.getItem(key);
-            const oldIds = oldRaw ? JSON.parse(oldRaw) : [];
-            // 只有数据真正变化时才更新
-            if (JSON.stringify(oldIds) !== JSON.stringify(result.ids)) {
-              localStorage.setItem(key, JSON.stringify(result.ids));
-              cloudUpdated = true;
-            }
+          if (result.success && Array.isArray(result.ids) && result.ids.length > 0) {
+            localStorage.setItem(key, JSON.stringify(result.ids));
+            cloudUpdated = true;
           }
         } catch {}
       }
-      // 如果云端数据有变化，刷新弹窗内容
+      // 如果从云端获取了新数据，刷新弹窗内容
       if (cloudUpdated) {
         const existing = document.getElementById('preset-choice-dialog');
         if (existing) {
