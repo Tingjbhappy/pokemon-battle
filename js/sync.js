@@ -127,13 +127,12 @@ async function uploadWinCounts(wins) {
           cloudData = typeof existing.counts === 'string' ? JSON.parse(existing.counts) : (existing.counts || {});
         }
       } catch {}
-      // 合并：胜场取较大值，保底取较大值
+      // 合并：胜场取较大值，保底次数本地优先（中奖后重置为0必须覆盖云端）
       const merged = { ...cloudData };
       for (const key of Object.keys(wins)) {
         if (key === PITY_STORE_KEY) {
-          const localVal = parseInt(wins[key], 10) || 0;
-          const cloudVal = parseInt(cloudData[key], 10) || 0;
-          merged[key] = Math.max(localVal, cloudVal);
+          // 保底次数：本地优先，直接覆盖（resetPityCount(0) 必须能重置云端）
+          merged[key] = wins[key];
           continue;
         }
         const localVal = parseInt(wins[key], 10) || 0;

@@ -341,9 +341,9 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (Object.keys(localWins).length > 0 && window.TeamSync.uploadWinCounts) {
         uploadTasks.push(window.TeamSync.uploadWinCounts(localWins));
       }
-      // 抽奖保底次数
+      // 抽奖保底次数（包括0也上传，确保中奖后重置能同步到云端）
       const localPity = parseInt(localStorage.getItem('lottery_pity_count') || '0', 10);
-      if (localPity > 0 && window.TeamSync.uploadPityCount) {
+      if (window.TeamSync.uploadPityCount) {
         uploadTasks.push(window.TeamSync.uploadPityCount(localPity));
       }
       // 精灵归属数据（之前遗漏，导致本地归属变化未上传）
