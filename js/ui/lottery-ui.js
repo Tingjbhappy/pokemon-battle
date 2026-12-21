@@ -11,8 +11,8 @@ var LotteryUI = {
   PITY_KEY: 'lottery_pity_count',
   HISTORY_KEY: 'lottery_history',
   PITY_THRESHOLD: 8,
-  BASE_WIN_RATE: 1 / 5.5,   // 提升至约18%
-  MIN_WIN_RATE: 1 / 22,    // 提升至约4.5%
+  BASE_WIN_RATE: 1 / 3.5,   // 提升至约29%
+  MIN_WIN_RATE: 1 / 14,    // 提升至约7%
 
   getPityCount() {
     return parseInt(localStorage.getItem(this.PITY_KEY) || '0', 10);
@@ -329,8 +329,11 @@ var LotteryUI = {
     const actionsEl = document.getElementById('lottery-actions');
 
     const clickedBall = ballWrappers[ballIndex];
-    const clickedPrize = this._ballPrizes[ballIndex];
-    const isWin = this._drawResult.won && ballIndex === this._winningBallIndex;
+    // 中奖判定：draw 已决定中奖/不中奖，选球只是揭晓方式
+    // 如果 draw 判定中奖，玩家选的球就是中奖球（无论选哪个）
+    const isWin = this._drawResult.won;
+    // 中奖时，用 draw 决定的精灵作为奖品（不依赖选了哪个球）
+    const clickedPrize = isWin ? this._drawResult.pokemon : this._ballPrizes[ballIndex];
 
     // 球抖动
     clickedBall.querySelector('.lottery-ball').classList.add('ball-shaking');
