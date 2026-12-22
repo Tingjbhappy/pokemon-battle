@@ -42,13 +42,11 @@ var SpriteAnimator = {
   },
 
   // 检查某只宝可梦是否有精灵表动画数据
-  // PNG 文件已确认存在（assets/pmd/001.png ~ 151.png），直接返回 true
+  // 当前已禁用 PMD 像素动画，统一使用 assets/sprites/ 下的静态贴图
+  // pmd-shiny 目录保留以备后续启用，但 hasSpriteData 始终返回 false
   _checkedPngs: {},
   hasSpriteData(spriteId) {
-    if (!this.spriteData) return false;
-    const numId = String(parseInt(spriteId, 10));
-    if (!this.spriteData[numId]) return false;
-    return true;
+    return false;
   },
 
   // 获取精灵表图片 URL

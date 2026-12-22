@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v130';
+const CACHE_NAME = 'pokemon-battle-v132';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
@@ -109,9 +109,23 @@ self.addEventListener('fetch', e => {
   }
 
   // 静态资源（图片/音频）：缓存优先，未命中再走网络
+  // 音频文件需确保 Content-Type 正确，否则浏览器无法解码
   e.respondWith(
     caches.match(req).then(cached => {
-      if (cached) return cached;
+      if (cached) {
+        // 确保 .m4a 响应有正确的 Content-Type
+        if (url.pathname.endsWith('.m4a') && (!cached.headers.get('Content-Type') || !cached.headers.get('Content-Type').includes('audio'))) {
+          // 缓存中的响应类型不正确，重新从网络获取
+          return fetch(req).then(resp => {
+            if (resp.ok && resp.type === 'basic') {
+              const clone = resp.clone();
+              caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+            }
+            return resp;
+          }).catch(() => cached);
+        }
+        return cached;
+      }
       return fetch(req).then(resp => {
         // 只缓存同源的成功响应
         if (resp.ok && resp.type === 'basic') {
@@ -119,7 +133,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => cached);
+      }).catch(() => cached)
     })
   );
 });

@@ -297,7 +297,9 @@ const PokemonBGM = {
     audio.src = url;
     audio.loop = true;
     audio.preload = 'auto';
-    audio.crossOrigin = 'anonymous';
+    // 注意：不设 crossOrigin='anonymous'
+    // 同源请求下 crossOrigin 会导致 SW 返回的缓存响应触发 CORS 校验失败，
+    // canplaythrough 事件不触发，音频永远无法播放
     audio.addEventListener('canplaythrough', () => {
       entry.loaded = true;
       entry.loading = false;
@@ -350,46 +352,47 @@ const PokemonBGM = {
     this.resume();
     this.stopBGM();
 
-    // 战斗 BGM：从已加载的音频文件中随机选一首播放
+    // 战斗 BGM：从音频文件中随机选一首播放
     if (trackName === 'wild' || trackName === 'trainer') {
       this.currentTrack = trackName;
-      // 收集所有已加载完成的战斗音频
-      const battleTracks = ['battle-gsc', 'battle-wild-frlg', 'battle-trainer-frlg']
-        .filter(key => this.audioFiles[key] && this.audioFiles[key].loaded);
-      if (battleTracks.length > 0) {
-        const pick = battleTracks[Math.floor(Math.random() * battleTracks.length)];
+      // 优先选已加载完成的，否则选正在加载的（浏览器可边加载边播放）
+      const allKeys = ['battle-gsc', 'battle-wild-frlg', 'battle-trainer-frlg'];
+      const loaded = allKeys.filter(key => this.audioFiles[key] && this.audioFiles[key].loaded);
+      const candidates = loaded.length > 0 ? loaded : allKeys.filter(key => this.audioFiles[key]);
+      if (candidates.length > 0) {
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        // 确保文件已开始加载
+        if (!this.audioFiles[pick]) this.loadAudioFile(pick, `assets/bgm/${pick}.m4a`);
         if (this.playAudioFile(pick)) return;
+      } else {
+        // 首次进入：触发加载并尝试播放
+        if (!this.audioFiles['battle-gsc']) this.loadAudioFile('battle-gsc', 'assets/bgm/battle-gsc.m4a');
+        if (!this.audioFiles['battle-wild-frlg']) this.loadAudioFile('battle-wild-frlg', 'assets/bgm/battle-wild-frlg.m4a');
+        if (!this.audioFiles['battle-trainer-frlg']) this.loadAudioFile('battle-trainer-frlg', 'assets/bgm/battle-trainer-frlg.m4a');
+        // 尝试播放第一个（即使未加载完成，浏览器会缓冲后自动播放）
+        if (this.playAudioFile('battle-gsc')) return;
       }
-      // 确保文件已开始加载（首次进入时触发）
-      if (!this.audioFiles['battle-gsc']) this.loadAudioFile('battle-gsc', 'assets/bgm/battle-gsc.m4a');
-      if (!this.audioFiles['battle-wild-frlg']) this.loadAudioFile('battle-wild-frlg', 'assets/bgm/battle-wild-frlg.m4a');
-      if (!this.audioFiles['battle-trainer-frlg']) this.loadAudioFile('battle-trainer-frlg', 'assets/bgm/battle-trainer-frlg.m4a');
       // 合成 BGM 作为过渡（加载完成后下次播放会切换）
     }
 
     // 小精灵选择/图鉴编辑 BGM：播放华蓝市背景音乐
     if (trackName === 'select') {
       this.currentTrack = trackName;
-      if (this.audioFiles['select-cerulean'] && this.audioFiles['select-cerulean'].loaded) {
-        if (this.playAudioFile('select-cerulean')) return;
-      }
-      // 触发加载
       if (!this.audioFiles['select-cerulean']) {
         this.loadAudioFile('select-cerulean', 'assets/bgm/select-cerulean.m4a');
       }
+      // 即使未加载完成也尝试播放（浏览器会缓冲后自动播放）
+      if (this.playAudioFile('select-cerulean')) return;
       // 合成 BGM 作为过渡（加载完成后下次播放会切换）
     }
 
     // 通关 Ending BGM：四天王/小茂挑战胜利时播放
     if (trackName === 'ending') {
       this.currentTrack = trackName;
-      if (this.audioFiles['ending-gen1'] && this.audioFiles['ending-gen1'].loaded) {
-        if (this.playAudioFile('ending-gen1')) return;
-      }
-      // 触发加载
       if (!this.audioFiles['ending-gen1']) {
         this.loadAudioFile('ending-gen1', 'assets/bgm/ending-gen1.m4a');
       }
+      if (this.playAudioFile('ending-gen1')) return;
       // 无合成 fallback，直接返回
       return;
     }
@@ -397,39 +400,30 @@ const PokemonBGM = {
     // 首页模式选择 BGM：Opening 黄版
     if (trackName === 'opening') {
       this.currentTrack = trackName;
-      if (this.audioFiles['opening-yellow'] && this.audioFiles['opening-yellow'].loaded) {
-        if (this.playAudioFile('opening-yellow')) return;
-      }
-      // 触发加载
       if (!this.audioFiles['opening-yellow']) {
         this.loadAudioFile('opening-yellow', 'assets/bgm/opening-yellow.m4a');
       }
+      if (this.playAudioFile('opening-yellow')) return;
       return;
     }
 
     // 挑战普通训练师胜利 BGM：循环播放
     if (trackName === 'victory-trainer') {
       this.currentTrack = trackName;
-      if (this.audioFiles['victory-trainer'] && this.audioFiles['victory-trainer'].loaded) {
-        if (this.playAudioFile('victory-trainer')) return;
-      }
-      // 触发加载
       if (!this.audioFiles['victory-trainer']) {
         this.loadAudioFile('victory-trainer', 'assets/bgm/victory-trainer.m4a');
       }
+      if (this.playAudioFile('victory-trainer')) return;
       return;
     }
 
     // 挑战战败 BGM：循环播放
     if (trackName === 'defeat-challenge') {
       this.currentTrack = trackName;
-      if (this.audioFiles['defeat-challenge'] && this.audioFiles['defeat-challenge'].loaded) {
-        if (this.playAudioFile('defeat-challenge')) return;
-      }
-      // 触发加载
       if (!this.audioFiles['defeat-challenge']) {
         this.loadAudioFile('defeat-challenge', 'assets/bgm/defeat-challenge.m4a');
       }
+      if (this.playAudioFile('defeat-challenge')) return;
       return;
     }
 
