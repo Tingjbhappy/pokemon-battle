@@ -648,10 +648,15 @@ var TournamentUI = {
       return;
     }
 
-    // 否则回到锦标赛比分页面（赛程图），玩家可选择编辑队伍或进入下场子战斗
-    // 清除局结束标记
-    state.bo3._roundJustEnded = false;
-    this.showBracketScreen();
+    // 局结束（一方全灭）→ 回赛程图，玩家可编辑队伍或进入下场子战斗
+    if (state.bo3._roundJustEnded) {
+      state.bo3._roundJustEnded = false;
+      this.showBracketScreen();
+      return;
+    }
+
+    // 子战斗内换人（一方精灵倒下但未全灭）→ 留在场间选派页继续换人
+    this.showBetweenScreen();
   },
 
   // === 轮次结果页面 ===
