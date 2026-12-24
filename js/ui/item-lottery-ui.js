@@ -160,8 +160,9 @@ var ItemLotteryUI = {
     const messageEl = document.getElementById('item-message');
     const actionsEl = document.getElementById('item-actions');
 
-    // 判断是否中奖：如果选中的球是中奖球
-    const isWin = this._winningBallIndex === index;
+    // 判断是否中奖：drawItem 已决定是否掉落，选球只是揭晓方式
+    // 如果有掉落（_drawResult 不为 null），无论选哪个球都中奖
+    const isWin = !!this._drawResult;
 
     // 球抖动
     clickedBall.querySelector('.lottery-ball').classList.add('ball-shaking');
@@ -169,11 +170,12 @@ var ItemLotteryUI = {
       clickedBall.querySelector('.lottery-ball').classList.add('ball-opened');
 
       if (isWin) {
-        // 中奖：展示道具图标 + 资料卡
+        // 中奖：展示道具图标 + 资料卡（用 drawResult 作为奖品，不依赖选了哪个球）
+        const wonItem = this._drawResult;
         clickedBall.classList.add('ball-win');
         this._showWinFlash();
-        this._showWinResult(clickedBall, ballPrizes[index], messageEl, actionsEl);
-        this._grantWonItem(ballPrizes[index]);
+        this._showWinResult(clickedBall, wonItem, messageEl, actionsEl);
+        this._grantWonItem(wonItem);
         setTimeout(() => this._revealOtherBalls(index), 1200);
       } else {
         // 未中奖
