@@ -3,7 +3,7 @@
 window.addEventListener('DOMContentLoaded', async () => {
   // === 注册 Service Worker（静默注册，无进度条） ===
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=13', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=14', { updateViaCache: 'none' }).then(reg => {
       reg.update().catch(() => {});
       // SW 后台静默缓存资源，不显示任何UI
       if (reg.active) {

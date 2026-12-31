@@ -1,5 +1,5 @@
 // Service Worker: 预缓存所有资源，支持完全离线运行
-const CACHE_NAME = 'pokemon-battle-v134';
+const CACHE_NAME = 'pokemon-battle-v135';
 
 // 核心 JS/CSS（必须先缓存）
 const CORE_ASSETS = [
@@ -34,6 +34,7 @@ const CORE_ASSETS = [
   './js/ui/team-showcase-ui.js',
   './js/ui/evolution-animation.js',
   './js/ui/lottery-ui.js',
+  './js/ui/elite-reward-ui.js',
   './js/ui/mode-ui.js',
   './js/main.js',
   './assets/pmd/sprites.json',

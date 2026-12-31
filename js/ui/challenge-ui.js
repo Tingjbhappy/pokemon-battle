@@ -778,6 +778,24 @@ var ChallengeUI = {
         return;
       }
 
+      // 四天王模式：击败每位四天王后跳出奖励页面，随机获得一件道具
+      if (state.mode === 'elitefour') {
+        const defeatedNpc = npc;
+        const onComplete = () => {
+          if (state.currentNPCIndex + 1 >= state.npcs.length) {
+            this.showChallengeFinalResult();
+          } else {
+            this.showNPCDefeatedScreen();
+          }
+        };
+        if (window.EliteRewardUI) {
+          window.EliteRewardUI.show(defeatedNpc.trainer.name, state.playerNum, onComplete);
+        } else {
+          onComplete();
+        }
+        return;
+      }
+
       if (state.currentNPCIndex + 1 >= state.npcs.length) {
         this.showChallengeFinalResult();
         return;
