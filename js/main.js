@@ -3,7 +3,7 @@
 window.addEventListener('DOMContentLoaded', async () => {
   // === 注册 Service Worker（静默注册，无进度条） ===
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=12', { updateViaCache: 'none' }).then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=13', { updateViaCache: 'none' }).then(reg => {
       reg.update().catch(() => {});
       // SW 后台静默缓存资源，不显示任何UI
       if (reg.active) {
@@ -204,28 +204,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 从云端同步道具背包数据
+  // 从云端同步道具背包数据（增量事件重放后的权威快照直接覆盖本地，
+  // 不再用 Math.max 合并，否则已消耗的道具会被云端旧值还原）
   if (window.TeamSync && window.TeamSync.downloadItems) {
     try {
+      // 先把离线期间未上传的道具增减补传，再拉取权威快照，避免覆盖掉离线消耗
+      if (window.TeamSync.flushOfflineQueue) await window.TeamSync.flushOfflineQueue();
       const result = await window.TeamSync.downloadItems();
       if (result.success && result.itemsData) {
-        const localRaw = localStorage.getItem('pokemon_items') || '{}';
-        const localItems = JSON.parse(localRaw);
-        // 合并：取两者中数量较大值（避免覆盖）
-        const merged = {};
-        const allPlayers = new Set([...Object.keys(result.itemsData), ...Object.keys(localItems)]);
-        allPlayers.forEach(pn => {
-          const cloud = result.itemsData[pn] || {};
-          const local = localItems[pn] || {};
-          const allItemIds = new Set([...Object.keys(cloud), ...Object.keys(local)]);
-          const playerMerged = {};
-          allItemIds.forEach(id => {
-            playerMerged[id] = Math.max(cloud[id] || 0, local[id] || 0);
-          });
-          merged[pn] = playerMerged;
-        });
-        localStorage.setItem('pokemon_items', JSON.stringify(merged));
-        console.log('[SYNC] 道具数据已从云端同步', merged);
+        localStorage.setItem('pokemon_items', JSON.stringify(result.itemsData));
+        console.log('[SYNC] 道具数据已从云端同步', result.itemsData);
       }
     } catch (e) {
       console.warn('[SYNC] 云端同步道具数据失败:', e);
@@ -373,12 +361,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (Array.isArray(localHistory) && localHistory.length > 0 && window.TeamSync.uploadLotteryHistory) {
         uploadTasks.push(window.TeamSync.uploadLotteryHistory(localHistory));
       }
-      // 道具背包
-      const localItemsRaw = localStorage.getItem('pokemon_items') || '{}';
-      const localItems = JSON.parse(localItemsRaw);
-      if (Object.keys(localItems).length > 0 && window.TeamSync.uploadItems) {
-        uploadTasks.push(window.TeamSync.uploadItems(localItems));
-      }
+      // 道具背包：增减均通过 uploadItemDelta 实时上报，启动时不再整份快照回传，
+      // 避免旧的本地快照覆盖云端增量日志、把已消耗的道具还原
       // 进化数据（done + declined）
       const localEvoDone = JSON.parse(localStorage.getItem('pokemon_evo_done') || '{}');
       const localEvoDeclined = JSON.parse(localStorage.getItem('pokemon_evo_declined') || '{}');

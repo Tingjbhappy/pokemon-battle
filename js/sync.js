@@ -365,42 +365,118 @@ async function downloadLotteryHistory() {
   }
 }
 
-// 上传道具背包数据到云端（合并模式：各玩家各道具取较大值）
-async function uploadItems(itemsData) {
-  try {
-    let cloudData = {};
-    try {
-      const existing = await selectById('pokemon_items', 'data', 'global');
-      if (existing) {
-        cloudData = typeof existing.data === 'string' ? JSON.parse(existing.data) : (existing.data || {});
-      }
-    } catch {}
-    // 合并：各玩家各道具取较大值
-    const merged = { ...cloudData };
-    const allPlayers = new Set([...Object.keys(itemsData), ...Object.keys(cloudData)]);
-    allPlayers.forEach(pn => {
-      const local = itemsData[pn] || {};
-      const cloud = merged[pn] || {};
-      const playerMerged = { ...cloud };
-      for (const id of Object.keys(local)) {
-        playerMerged[id] = Math.max(parseInt(local[id], 10) || 0, parseInt(cloud[id], 10) || 0);
-      }
-      merged[pn] = playerMerged;
-    });
-    await upsertRow('pokemon_items', { id: 'global', data: JSON.stringify(merged) });
-    return { success: true };
-  } catch (e) {
-    console.error('上传道具数据失败:', e.message);
-    return { success: false, error: e.message };
-  }
+// === 道具背包存储（增量事件日志，解决"消耗被 Math.max 还原"的漏洞） ===
+// 云端 data 结构（兼容旧版纯玩家快照）：
+//   { "1": {...}, "2": {...}, "__base__": {...}, "__deltas__": [{id,p,i,d,t}] }
+// 首次增量写入时把当前玩家快照固定为 __base__，之后所有获得(+N)/消耗(-N)都记为增量事件，
+// 最终数量 = __base__ + 全部 __deltas__ 累加。这样消耗不会被旧的大值覆盖，
+// 且跨设备增减、离线补传都能正确收敛。
+const ITEMS_BASE_KEY = '__base__';
+const ITEMS_DELTAS_KEY = '__deltas__';
+
+// pokemon_items 同一行的读-改-写串行锁，防止并发上传互相覆盖
+let _itemsLock = Promise.resolve();
+function withItemsLock(fn) {
+  const run = _itemsLock.then(fn, fn);
+  _itemsLock = run.then(() => {}, () => {});
+  return run;
 }
 
-// 从云端拉取道具背包数据
+function parseItemsRaw(raw) {
+  if (!raw) return {};
+  try { return typeof raw === 'string' ? (JSON.parse(raw) || {}) : (raw || {}); }
+  catch { return {}; }
+}
+
+// 提取纯玩家道具快照（剔除增量元数据）
+function getItemsSnapshot(data) {
+  const out = {};
+  for (const k of Object.keys(data || {})) {
+    if (k === ITEMS_BASE_KEY || k === ITEMS_DELTAS_KEY) continue;
+    const v = data[k];
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = { ...v };
+  }
+  return out;
+}
+
+function applyItemDeltaToSnapshot(snapshot, delta) {
+  const pn = String(delta.p);
+  if (!snapshot[pn]) snapshot[pn] = {};
+  const next = (parseInt(snapshot[pn][delta.i], 10) || 0) + (parseInt(delta.d, 10) || 0);
+  if (next <= 0) delete snapshot[pn][delta.i];
+  else snapshot[pn][delta.i] = next;
+}
+
+// 由基线 + 增量日志重放出权威道具快照
+function replayItems(data) {
+  const baseData = data[ITEMS_BASE_KEY] || getItemsSnapshot(data);
+  const snapshot = getItemsSnapshot(baseData);
+  const deltas = Array.isArray(data[ITEMS_DELTAS_KEY]) ? data[ITEMS_DELTAS_KEY] : [];
+  for (const e of deltas) applyItemDeltaToSnapshot(snapshot, e);
+  return snapshot;
+}
+
+// 上传一条道具增减增量（delta 为 +N 获得 / -N 消耗）
+async function uploadItemDelta(delta) {
+  return withItemsLock(async () => {
+    try {
+      const existing = await selectById('pokemon_items', 'data', 'global');
+      const data = parseItemsRaw(existing && existing.data);
+      // 首次使用增量机制：把当前云端玩家快照固定为基线
+      if (!data[ITEMS_BASE_KEY]) data[ITEMS_BASE_KEY] = getItemsSnapshot(data);
+      const deltas = Array.isArray(data[ITEMS_DELTAS_KEY]) ? data[ITEMS_DELTAS_KEY] : [];
+      // 幂等：同一事件 id 只应用一次
+      if (!deltas.some(e => e.id === delta.id)) deltas.push(delta);
+      // 日志过长时把最早事件折叠进基线，避免无限增长
+      if (deltas.length > 1000) {
+        const dropped = deltas.splice(0, deltas.length - 1000);
+        const folded = getItemsSnapshot(data[ITEMS_BASE_KEY]);
+        for (const e of dropped) applyItemDeltaToSnapshot(folded, e);
+        data[ITEMS_BASE_KEY] = folded;
+      }
+      data[ITEMS_DELTAS_KEY] = deltas;
+      const snapshot = replayItems(data);
+      await upsertRow('pokemon_items', {
+        id: 'global',
+        data: JSON.stringify({
+          ...snapshot,
+          [ITEMS_BASE_KEY]: data[ITEMS_BASE_KEY],
+          [ITEMS_DELTAS_KEY]: deltas,
+        })
+      });
+      return { success: true, itemsData: snapshot };
+    } catch (e) {
+      console.error('上传道具增量失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
+}
+
+// 兼容旧调用：整份道具快照覆盖云端（保留增量元数据，仅用于离线队列中的历史 items 任务）
+async function uploadItems(itemsData) {
+  return withItemsLock(async () => {
+    try {
+      const existing = await selectById('pokemon_items', 'data', 'global');
+      const data = parseItemsRaw(existing && existing.data);
+      const snapshot = getItemsSnapshot(itemsData);
+      const payload = { ...snapshot };
+      if (data[ITEMS_BASE_KEY]) payload[ITEMS_BASE_KEY] = data[ITEMS_BASE_KEY];
+      if (data[ITEMS_DELTAS_KEY]) payload[ITEMS_DELTAS_KEY] = data[ITEMS_DELTAS_KEY];
+      await upsertRow('pokemon_items', { id: 'global', data: JSON.stringify(payload) });
+      return { success: true };
+    } catch (e) {
+      console.error('上传道具数据失败:', e.message);
+      return { success: false, error: e.message };
+    }
+  });
+}
+
+// 从云端拉取道具背包数据（按基线+增量重放得到权威快照）
 async function downloadItems() {
   try {
     const data = await selectById('pokemon_items', 'data', 'global');
     if (!data) return { success: false, error: '云端无道具数据' };
-    const itemsData = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+    const itemsData = replayItems(parseItemsRaw(data.data));
     return { success: true, itemsData };
   } catch (e) {
     if (e.status === 404 || e.message.includes('PGRST116')) {
@@ -409,6 +485,15 @@ async function downloadItems() {
     console.error('拉取道具数据失败:', e.message);
     return { success: false, error: e.message };
   }
+}
+
+// 从云端重放权威道具快照并覆盖本地
+async function syncItemsLocalFromCloud() {
+  const result = await downloadItems();
+  if (result.success && result.itemsData) {
+    localStorage.setItem('pokemon_items', JSON.stringify(result.itemsData));
+  }
+  return result;
 }
 
 // 上传进化数据到云端（合并模式：done/declined 本地优先，保留抽奖历史）
@@ -542,6 +627,9 @@ async function uploadWithRetry(type, data) {
     case 'items':
       result = await uploadItems(data.itemsData);
       break;
+    case 'itemDelta':
+      result = await uploadItemDelta(data.delta);
+      break;
     case 'evoData':
       result = await uploadEvoData(data.evoData);
       break;
@@ -553,7 +641,11 @@ async function uploadWithRetry(type, data) {
   }
   if (!result.success) {
     const queue = getOfflineQueue();
-    const filtered = queue.filter(item => item.type !== type || (type === 'preset' && (item.data.player !== data.player || item.data.slot !== data.slot)));
+    const filtered = queue.filter(item =>
+      item.type !== type ||
+      (type === 'preset' && (item.data.player !== data.player || item.data.slot !== data.slot)) ||
+      (type === 'itemDelta' && item.data && item.data.delta && item.data.delta.id !== data.delta.id)
+    );
     filtered.push({ type, data, timestamp: Date.now() });
     setOfflineQueue(filtered);
     console.warn(`[SYNC] ${type} 上传失败，已加入离线队列（共${filtered.length}条待同步）`);
@@ -571,6 +663,7 @@ async function flushOfflineQueue() {
   _flushing = true;
   console.log(`[SYNC] 开始补传离线队列（${queue.length}条）`);
   const remaining = [];
+  let itemDeltaSynced = false;
 
   for (const item of queue) {
     const result = await uploadWithRetry(item.type, item.data);
@@ -578,6 +671,7 @@ async function flushOfflineQueue() {
       remaining.push(item);
     } else {
       console.log(`[SYNC] 补传成功: ${item.type}`);
+      if (item.type === 'itemDelta') itemDeltaSynced = true;
     }
   }
 
@@ -586,6 +680,10 @@ async function flushOfflineQueue() {
     console.log('[SYNC] 离线队列全部补传完成');
   } else {
     console.warn(`[SYNC] ${remaining.length}条仍待补传`);
+  }
+  // 道具增量补传成功后，用云端重放结果校正本地，避免离线期间的多设备差异
+  if (itemDeltaSynced) {
+    try { await syncItemsLocalFromCloud(); } catch (e) { console.warn('[SYNC] 补传后校正道具本地数据失败:', e); }
   }
   _flushing = false;
 }
@@ -628,7 +726,9 @@ window.TeamSync = {
   uploadLotteryHistory: (historyData) => uploadWithRetry('lotteryHistory', { historyData }),
   downloadLotteryHistory,
   uploadItems: (itemsData) => uploadWithRetry('items', { itemsData }),
+  uploadItemDelta: (delta) => uploadWithRetry('itemDelta', { delta }),
   downloadItems,
+  syncItemsLocalFromCloud,
   uploadEvoData: (evoData) => uploadWithRetry('evoData', { evoData }),
   downloadEvoData,
   uploadChallengeProgress: (progressData) => uploadWithRetry('challengeProgress', { progressData }),

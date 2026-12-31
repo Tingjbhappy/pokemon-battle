@@ -398,6 +398,20 @@ var GameData = {
     return this.getItems(playerNum)[itemId] || 0;
   },
 
+  // 上报道具增减增量到云端（获得 +N / 消耗 -N，带唯一 id 保证幂等）
+  _syncItemDelta(playerNum, itemId, delta) {
+    if (window.TeamSync && window.TeamSync.uploadItemDelta) {
+      const event = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        p: String(playerNum),
+        i: itemId,
+        d: delta,
+        t: Date.now(),
+      };
+      window.TeamSync.uploadItemDelta(event);
+    }
+  },
+
   // 增加道具（抽到时调用）
   addItem(playerNum, itemId, count) {
     count = count || 1;
@@ -405,10 +419,7 @@ var GameData = {
     if (!all[String(playerNum)]) all[String(playerNum)] = {};
     all[String(playerNum)][itemId] = (all[String(playerNum)][itemId] || 0) + count;
     localStorage.setItem(this.ITEM_KEY, JSON.stringify(all));
-    // 上传云端
-    if (window.TeamSync && window.TeamSync.uploadItems) {
-      window.TeamSync.uploadItems(all);
-    }
+    this._syncItemDelta(playerNum, itemId, count);
     return all[String(playerNum)][itemId];
   },
 
@@ -421,10 +432,7 @@ var GameData = {
       delete all[String(playerNum)][itemId];
     }
     localStorage.setItem(this.ITEM_KEY, JSON.stringify(all));
-    // 上传云端
-    if (window.TeamSync && window.TeamSync.uploadItems) {
-      window.TeamSync.uploadItems(all);
-    }
+    this._syncItemDelta(playerNum, itemId, -1);
     return true;
   },
 
